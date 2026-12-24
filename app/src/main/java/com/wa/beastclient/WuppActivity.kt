@@ -428,13 +428,6 @@ open class WuppActivity : FragmentActivity() {
                 }
             }
 
-            LaunchedEffect(intent?.getBooleanExtra("open_update_prompt", false)) {
-                if (intent?.getBooleanExtra("open_update_prompt", false) == true) {
-                    intent?.removeExtra("open_update_prompt")
-                    vm.openUpdatePrompt()
-                }
-            }
-
             val smoothModeOn = com.wa.beastclient.core.perf.DevicePerformance.smoothModeActive(this, stealth.smoothMode)
             androidx.compose.runtime.SideEffect {
                 com.wa.beastclient.core.perf.FrameJankMonitor.watchForSlowScrolling =

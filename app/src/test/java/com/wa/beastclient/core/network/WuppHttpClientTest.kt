@@ -13,8 +13,6 @@ class WuppHttpClientTest {
         val derived = listOf(
             WuppHttpClient.nativeBridgeClient,
             WuppHttpClient.linkPreviewClient,
-            WuppHttpClient.updaterApiClient,
-            WuppHttpClient.updaterDownloadClient,
             WuppHttpClient.versionManifestClient
         )
         for (client in derived) {
@@ -28,7 +26,7 @@ class WuppHttpClientTest {
         assertEquals(false, WuppHttpClient.nativeBridgeClient.followRedirects)
         assertEquals(false, WuppHttpClient.nativeBridgeClient.followSslRedirects)
         assertEquals(false, WuppHttpClient.linkPreviewClient.followRedirects)
-        assertEquals(true, WuppHttpClient.updaterDownloadClient.followRedirects)
+        assertEquals(true, WuppHttpClient.versionManifestClient.followRedirects)
     }
 
     @Test

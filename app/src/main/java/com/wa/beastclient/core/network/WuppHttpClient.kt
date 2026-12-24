@@ -53,30 +53,6 @@ object WuppHttpClient {
     }
 
     /**
-     * Used by `WuppUpdater` for GitHub Releases API JSON lookups.
-     */
-    val updaterApiClient: OkHttpClient by lazy {
-        shared.newBuilder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(12, TimeUnit.SECONDS)
-            .writeTimeout(12, TimeUnit.SECONDS)
-            .build()
-    }
-
-    /**
-     * Used by `WuppUpdater` for downloading release APKs across GitHub CDN redirects.
-     */
-    val updaterDownloadClient: OkHttpClient by lazy {
-        shared.newBuilder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(45, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .followSslRedirects(true)
-            .build()
-    }
-
-    /**
      * Used by `WaRealtimeService` for short-timeout version manifest checks.
      */
     val versionManifestClient: OkHttpClient by lazy {

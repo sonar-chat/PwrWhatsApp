@@ -342,22 +342,7 @@
     <string name="ui_full_screen_media_viewer_video_couldn_t_play_tap">Video couldn\'t play. Tap play to retry.</string>
     <string name="ui_full_screen_status_viewer_mark_as_viewed">Mark as viewed</string>
     <string name="ui_full_screen_status_viewer_open_chat">Open chat</string>
-    <string name="ui_git_hub_send_to_github">Send to GitHub</string>
-    <string name="ui_git_hub_summary">Summary</string>
-    <string name="ui_git_hub_details">Details</string>
-    <string name="ui_git_hub_attach_wupp_device_info">Attach PwrWhatsApp &amp; device info</string>
-    <string name="ui_git_hub_open_github">Open GitHub</string>
     <string name="ui_git_hub_copy">Copy</string>
-    <string name="ui_git_hub_what_s_new">What\'s new</string>
-    <string name="ui_git_hub_to_be_installed">To Be Installed -</string>
-    <string name="ui_git_hub_try_system_installer">Try system installer</string>
-    <string name="ui_git_hub_open_with_external_installer">Open with external installer</string>
-    <string name="ui_git_hub_retry_download">Retry download</string>
-    <string name="ui_git_hub_install_now">Install now</string>
-    <string name="ui_git_hub_download_in_background">Download in background</string>
-    <string name="ui_git_hub_if_google_play_protect_shows">If Google Play Protect warns about PwrWhatsApp, tap \"Scan app\", or tap \"More details\" and then \"Install anyway\". This is normal for apps installed from GitHub.</string>
-    <string name="ui_git_hub_download_to_device">Download to Device</string>
-    <string name="ui_git_hub_open_the_web">Open the web</string>
     <string name="ui_home_appearance_home_appearance">Home appearance</string>
     <string name="ui_home_appearance_search">Search</string>
     <string name="ui_home_appearance_new_chat">New chat</string>
@@ -450,11 +435,6 @@
     <string name="ui_sticker_studio_white_sticker_die_cut_border">White Sticker Die-Cut Border</string>
     <string name="ui_sticker_studio_save_to_pack">Save to Pack</string>
     <string name="ui_sticker_studio_save_send">Save &amp; Send</string>
-    <string name="ui_telegram_community_join_wupp_community">Join PwrWhatsApp Community</string>
-    <string name="ui_telegram_community_get_release_updates_share_feedback">Get release updates, share feedback, and chat with other PwrWhatsApp users in our Telegram group.</string>
-    <string name="ui_telegram_community_you_can_also_find_this">You can also find this anytime under Settings → Support.</string>
-    <string name="ui_telegram_community_join_telegram">Join Telegram</string>
-    <string name="ui_telegram_community_not_now">Not now</string>
     <string name="ui_theme_picker_material_you_dynamic_colors">Material You Dynamic Colors</string>
     <string name="theme_follow_phone_title">Follow phone theme</string>
     <string name="theme_follow_phone_subtitle">Light or dark, the same as your phone</string>
@@ -661,8 +641,6 @@
     <string name="ui_contact_info_add_shortcut">Add to Home screen</string>
     <string name="ui_contact_info_add_shortcut_subtitle">Pin a direct shortcut to this chat</string>
     <string name="contact_info_pin_shortcut_failed">Unable to pin shortcut</string>
-    <!-- Moved out of TelegramCommunityDialog.kt -->
-    <string name="telegram_community_unable_to_open_link_visit">Unable to open link — visit %1$s</string>
     <!-- Moved out of AccountSwitcherSheet.kt -->
     <string name="account_switcher_remove">Remove %1$s?</string>
     <string name="account_switcher_remove_account">Remove account</string>
@@ -758,22 +736,6 @@
     <string name="theme_picker_indigo">Indigo</string>
     <string name="theme_picker_emerald">Emerald</string>
     <string name="theme_picker_theme">Theme</string>
-    <!-- Moved out of GitHubDialogs.kt -->
-    <string name="git_hub_view_release">View release</string>
-    <string name="git_hub_install_here">Install here</string>
-    <string name="git_hub_downloading_update">Downloading update</string>
-    <string name="git_hub_what_changed_on">What changed on %1$s</string>
-    <string name="git_hub_update_available">Update available!</string>
-    <string name="git_hub_update_ready_to_install">Update ready to install!</string>
-    <string name="git_hub_copied_report_to_clipboard">Copied report to clipboard</string>
-    <string name="git_hub_could_not_open_browser">Could not open browser</string>
-    <string name="git_hub_short_title_for">Short title for %1$s</string>
-    <string name="git_hub_share_ui_ux_thoughts_performance_feedback">Share UI/UX thoughts, performance feedback, or suggestions for PwrWhatsApp.</string>
-    <string name="git_hub_feedback">Feedback</string>
-    <string name="git_hub_describe_the_feature_how_it_should">Describe the feature, how it should behave, or which WhatsApp feature it improves.</string>
-    <string name="git_hub_feature">Feature</string>
-    <string name="git_hub_what_broke_and_what_did_you">What broke, and what did you expect to happen? Steps to reproduce help a lot.</string>
-    <string name="git_hub_bug">Bug</string>
     <!-- Moved out of MessageInfoSheet.kt -->
     <string name="message_info_message_id_copied">Message ID copied</string>
     <string name="message_info_received">Received</string>
@@ -1309,9 +1271,6 @@
     <string name="home_crash_report_available_save_or_share">Crash report available — save or share with developers</string>
     <string name="home_give_feedback">Give Feedback</string>
     <string name="settings_help_feedback_sub">Report a bug, ask for a feature or share an idea on GitHub</string>
-    <string name="home_tester_channel_fetches_github_pre_releases">Tester channel — fetches GitHub pre-releases before public rollout.</string>
-    <string name="settings_update_popup_title">Update popup</string>
-    <string name="settings_update_popup_subtitle">Show a popup when a new version is out. When off, new versions only show here.</string>
     <string name="settings_page_stealth">Stealth</string>
     <string name="settings_page_chats">Chats</string>
     <string name="settings_page_home">Home screen</string>
@@ -1328,7 +1287,6 @@
     <string name="settings_page_calls_sub">Calling mode, unknown callers</string>
     <string name="settings_page_storage_sub">Auto-download, gallery, saved items</string>
     <string name="settings_page_help_sub">Logs and crash reports</string>
-    <string name="settings_page_updates_sub">Check for new versions</string>
     <string name="settings_group_backup">Settings backup</string>
     <string name="settings_group_app_lock">App lock</string>
     <string name="settings_group_others_see">What others see</string>
@@ -1357,13 +1315,7 @@
     <string name="home_receive_pre_release_updates">Receive Pre-release Updates</string>
     <string name="home_check_for_updates">Check for Updates</string>
     <string name="home_updates_amp_github_support">Updates &amp; GitHub Support</string>
-    <string name="home_installed_v">Installed v%1$s</string>
-    <string name="home_ready_tap_to_install">%1$s ready — tap to install</string>
-    <string name="home_downloading">Downloading %1$s...</string>
-    <string name="home_downloading_2">Downloading %1$s (%2$s%%)</string>
     <string name="home_new_update_available">New update available: %1$s</string>
-    <string name="home_up_to_date_v">Up to date (v%1$s)</string>
-    <string name="home_checking_github_releases">Checking GitHub Releases...</string>
     <string name="home_allow_unrestricted_background_use">Allow unrestricted background use</string>
     <string name="home_allowed_android_won_t_kill_background">Allowed · Android won\'t kill background sync</string>
     <string name="home_unrestricted_battery_24_7_sync">Unrestricted Battery (24/7 Sync)</string>
@@ -1506,11 +1458,6 @@
     <string name="main_view_model_local_contact_fallback_enabled">Local contact fallback enabled</string>
     <string name="main_view_model_local_contact_fallback_disabled">Local contact fallback disabled</string>
     <string name="main_view_model_local_contact_fallback_disabled_restored_name">Local contact fallback disabled · restored %1$s name(s)</string>
-    <string name="main_view_model_unable_to_open_external_apk_installer">Unable to open external APK installer</string>
-    <string name="main_view_model_unable_to_launch_apk_installer">Unable to launch APK installer</string>
-    <string name="main_view_model_unable_to_save_apk_to_downloads">Unable to save APK to Downloads</string>
-    <string name="main_view_model_saved_apk_to">Saved APK to %1$s</string>
-    <string name="main_view_model_you_re_on_the_latest_wupp">You\'re on the latest PwrWhatsApp (v%1$s)</string>
     <string name="main_view_model_error">Error: %1$s</string>
     <string name="main_view_model_export_failed">Export failed: %1$s</string>
     <string name="main_view_model_saved_to">Saved to %1$s (%2$s)</string>
@@ -1837,32 +1784,6 @@
     <string name="stealth_matrix_private_group">Private Group</string>
     <string name="stealth_matrix_private_channel">Private Channel</string>
     <!-- Moved out of PwrWhatsAppUpdater.kt -->
-    <string name="wupp_updater_tap_to_review_changelog_and_download">Tap to review changelog and download the update.</string>
-    <string name="wupp_updater_notifies_when_a_new_wupp_release">Notifies when a new PwrWhatsApp release is published on GitHub</string>
-    <string name="wupp_updater_wupp_updates">PwrWhatsApp Updates</string>
-    <string name="wupp_updater_github_api_returned_http">GitHub API returned HTTP %1$s</string>
-    <string name="wupp_updater_github_api">GitHub API (%1$s): %2$s</string>
-    <string name="wupp_updater_invalid_github_repository">Invalid GitHub repository: %1$s</string>
-    <string name="wupp_updater_apk_file_not_found">APK file not found: %1$s</string>
-    <string name="wupp_updater_allow_install_unknown_apps_for_wupp">Allow \"Install unknown apps\" for PwrWhatsApp, then tap Install now again.</string>
-    <string name="wupp_updater_could_not_open_downloads_output_stream">Could not open Downloads output stream</string>
-    <string name="wupp_updater_could_not_create_file_in_downloads">Could not create file in Downloads</string>
-    <string name="wupp_updater_downloaded_apk_file_is_missing">Downloaded APK file is missing</string>
-    <string name="wupp_updater_apk_download_did_not_complete">APK download did not complete</string>
-    <string name="wupp_updater_download_error_tap_retry_or_open">Download error — tap Retry or Open the web.</string>
-    <string name="wupp_updater_unable_to_start_update_installer">Unable to start update installer</string>
-    <string name="wupp_updater_apk_download_failed">APK download failed</string>
-    <string name="wupp_updater_downloaded_apk_is_incomplete">Downloaded APK is incomplete</string>
-    <string name="wupp_updater_download_error_http">Download error (HTTP %1$s)</string>
-    <string name="wupp_updater_no_apk_asset_attached_to_open">No APK asset attached to %1$s. Open the release page in your browser to download.</string>
-    <string name="wupp_updater_unable_to_check_github_releases">Unable to check GitHub releases</string>
-    <!-- Moved out of UpdateInstallReceiver.kt -->
-    <string name="update_install_receiver_package_installer_failed_code_try_external">Package installer failed (code %1$s). Try External Installer or Open the web.</string>
-    <string name="update_install_receiver_not_enough_free_storage_space_to">Not enough free storage space to install this update.</string>
-    <string name="update_install_receiver_blocked_by_play_protect">Google Play Protect stopped the update. Tap Install now again, then tap \"Install anyway\" on the warning (it may be under \"More details\").</string>
-    <string name="update_install_receiver_this_apk_is_incompatible_with_your">This APK is incompatible with your device CPU or Android version. Try the universal APK from GitHub.</string>
-    <string name="update_install_receiver_app_signature_conflict_uninstall_your_current">App signature conflict — uninstall your current PwrWhatsApp build first, then install this update.</string>
-    <string name="update_install_receiver_unable_to_open_android_system_installer">Unable to open Android system installer confirmation</string>
     <!-- Moved out of CallModels.kt -->
     <string name="call_models_whatsapp_doesn_t_let_this_account">WhatsApp doesn\'t let this account start group calls from a linked device yet. Start the call from your phone.</string>
     <!-- Moved out of NotificationActionReceiver.kt -->
@@ -1906,8 +1827,6 @@
     <string name="outbound_quality_mode_original_label">Original (Max Quality)</string>
     <string name="outbound_quality_mode_gif_label">GIF</string>
     <!-- Rewritten plural / nested strings -->
-    <string name="wupp_updater_prerelease_available">PwrWhatsApp %1$s (Pre-release) available</string>
-    <string name="wupp_updater_release_available">PwrWhatsApp %1$s available</string>
     <string name="calling_setup_needed">Needed</string>
     <string name="calling_setup_mic_camera_status">Mic: %1$s · Camera: %2$s</string>
     <string name="full_screen_status_viewer_status_lower">status</string>
@@ -2194,8 +2113,6 @@
     <string name="chat_lists_limit_reached">You can have up to %1$d lists</string>
     <string name="history_clear_on_close_title">Clear history when I close PwrWhatsApp</string>
     <string name="history_clear_on_close_desc">Deleted and edited messages, and kept disappearing messages, show until you close and reopen PwrWhatsApp. Then they\'re cleared.</string>
-    <string name="git_hub_logs_title">Add logs to your report</string>
-    <string name="git_hub_logs_desc">GitHub links can’t carry files. Share the log file, then drag it into the issue on GitHub.</string>
     <string name="poll_label">Poll</string>
     <string name="poll_options_unavailable">Open this poll on your phone to see its options</string>
     <string name="poll_select_one_or_more">Select one or more</string>

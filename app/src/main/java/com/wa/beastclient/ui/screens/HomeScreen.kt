@@ -7744,7 +7744,7 @@ private fun ToolsVaultTab(
         )
         val showHelp = groupVisible(
             SettingsCategory.HELP,
-            "help", "bug", "feature", "feedback", "github", "telegram", "community", "group", "about",
+            "help", "logs", "crash", "diagnostics", "about",
             "log", "logs", "crash", "diagnostic", "share", "save",
             stringResource(R.string.settings_page_help)
         )
