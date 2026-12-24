@@ -168,7 +168,7 @@ androidComponents {
             val abiLabel = abiFilter ?: "universal"
             (output as? com.android.build.api.variant.impl.VariantOutputImpl)
                 ?.outputFileName
-                ?.set("Wupp-${wuppVersionName}-${abiLabel}${suffix}.apk")
+                ?.set("PwrWhatsApp-${wuppVersionName}-${abiLabel}${suffix}.apk")
         }
     }
 }
