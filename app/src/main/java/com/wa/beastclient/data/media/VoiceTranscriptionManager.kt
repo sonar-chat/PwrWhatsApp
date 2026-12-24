@@ -88,10 +88,12 @@ object VoiceTranscriptionManager {
 
     const val MODEL_FILE_NAME = "ggml-base.bin"
     const val MODEL_DISPLAY_SIZE_MB = 142
-    private const val MODEL_MIN_VALID_BYTES = 50L * 1024L * 1024L
     private const val MODEL_EXPECTED_BYTES = 147_951_465L
     private const val MODEL_URL =
         "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin"
+    // SHA-256 of ggml-base.bin from the HuggingFace API (LFS oid), verified against a
+    // downloaded copy. A model file that does not match this hash is deleted, never loaded.
+    private const val MODEL_SHA256 = "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
 
     private const val TARGET_SAMPLE_RATE = 16_000
     private const val MAX_DECODE_DURATION_SEC = 300
@@ -143,7 +145,21 @@ object VoiceTranscriptionManager {
         val sp = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs = sp
         val modelFile = modelFile(ctx)
-        val modelReady = modelFile.exists() && modelFile.length() >= MODEL_MIN_VALID_BYTES
+        val lengthOk = modelFile.exists() && modelFile.length() == MODEL_EXPECTED_BYTES
+        val modelReady = lengthOk
+        if (lengthOk) {
+            // Cheap length check happens above; confirm the pinned SHA-256 off the main thread.
+            scope.launch {
+                val valid = runCatching { sha256Of(modelFile) == MODEL_SHA256 }.getOrDefault(false)
+                if (!valid && modelFile.exists()) {
+                    runCatching { modelFile.delete() }
+                    prefs?.edit()?.putBoolean(KEY_ENABLED, false)?.apply()
+                    _state.update {
+                        it.copy(enabled = false, isModelDownloaded = false, modelSizeBytes = 0L)
+                    }
+                }
+            }
+        }
         val defaultLang = resolveDeviceLanguageCode(Locale.getDefault())
         val savedLang = sp.getString(KEY_LANGUAGE, defaultLang)?.takeIf { code ->
             SUPPORTED_LANGUAGES.any { it.code == code }
@@ -226,6 +242,7 @@ object VoiceTranscriptionManager {
                     )
                 )
             }
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
             try {
                 val request = Request.Builder().url(MODEL_URL).build()
                 httpClient.newCall(request).execute().use { response ->
@@ -243,6 +260,7 @@ object VoiceTranscriptionManager {
                                 val read = input.read(buffer)
                                 if (read == -1) break
                                 output.write(buffer, 0, read)
+                                digest.update(buffer, 0, read)
                                 downloaded += read
                                 val now = System.currentTimeMillis()
                                 if (now - lastEmitMs >= 120L || downloaded >= total) {
@@ -267,9 +285,11 @@ object VoiceTranscriptionManager {
                         return@launch
                     }
                 }
-                if (partFile.length() < MODEL_MIN_VALID_BYTES) {
+                // The digest was computed while streaming; compare it to the pinned SHA-256.
+                val downloadedHash = digest.digest().joinToString("") { "%02x".format(it) }
+                if (partFile.length() != MODEL_EXPECTED_BYTES || downloadedHash != MODEL_SHA256) {
                     partFile.delete()
-                    throw IllegalStateException("Incomplete model download")
+                    throw IllegalStateException("Model checksum mismatch")
                 }
                 if (target.exists()) target.delete()
                 if (!partFile.renameTo(target)) {
@@ -439,6 +459,20 @@ object VoiceTranscriptionManager {
 
     fun modelFile(context: Context): File =
         File(File(context.filesDir, "whisper_models"), MODEL_FILE_NAME)
+
+    /** Streaming SHA-256 hex of [file]; used to pin the Whisper model bytes. */
+    internal fun sha256Of(file: File): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
     /**
      * Strips Whisper non-speech tokens like `[BLANK_AUDIO]` or `(silence)` and normalizes spacing.
