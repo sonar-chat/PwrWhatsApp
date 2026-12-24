@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Wupp</string>
-    <string name="channel_realtime_name">Wupp Realtime Sync</string>
+    <string name="app_name" translatable="false">PwrWhatsApp</string>
+    <string name="channel_realtime_name">PwrWhatsApp Realtime Sync</string>
     <!-- Common -->
     <string name="common_cancel">Cancel</string>
     <string name="common_ok">OK</string>

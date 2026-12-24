@@ -31,5 +31,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WABeastClient"
+rootProject.name = "PwrWhatsApp"
 include(":app")
