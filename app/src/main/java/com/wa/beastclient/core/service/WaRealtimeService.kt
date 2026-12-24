@@ -730,12 +730,12 @@ class WaRealtimeService : Service() {
         for (id in exportedIds) {
             val msg = runCatching { dao.getMessage(id) }.getOrNull() ?: continue
             if (!isStickerMedia(msg.msgType, "")) continue
-            val name = "Wupp_${msg.id.take(12)}.jpg"
+            val name = "PwrWhatsApp_${msg.id.take(12)}.jpg"
             removed += runCatching {
                 ctx.contentResolver.delete(
                     android.provider.MediaStore.Images.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY),
                     "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${android.provider.MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?",
-                    arrayOf(name, "%Wupp%")
+                    arrayOf(name, "%PwrWhatsApp%")
                 )
             }.getOrDefault(0)
         }
@@ -1235,7 +1235,7 @@ class WaRealtimeService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Wupp")
+            .setContentTitle("PwrWhatsApp")
             .setContentText(statusLine)
             .setSmallIcon(R.drawable.ic_stat_wupp)
             .setContentIntent(pi)
@@ -4236,8 +4236,8 @@ class WaRealtimeService : Service() {
                 val pinned = json.optBoolean("pinned")
                 val ts = json.optLong("timestamp").takeIf { it > 0L } ?: System.currentTimeMillis()
                 if (ChatPinRules.phoneRejectedWuppPin(ChatPinSync.get(applicationContext, jid), pinned, ts)) {
-                    // The phone already had 3 pins. Keep it pinned here as a Wupp-only pin.
-                    Log.i(TAG, "PIN: phone refused a Wupp pin for $jid, keeping it as a Wupp-only pin")
+                    // The phone already had 3 pins. Keep it pinned here as a PwrWhatsApp-only pin.
+                    Log.i(TAG, "PIN: phone refused a PwrWhatsApp pin for $jid, keeping it as a PwrWhatsApp-only pin")
                     StealthMatrixManager.updateConfig { c ->
                         if (jid in c.localPinnedChats) c
                         else c.copy(localPinnedChats = c.localPinnedChats + (jid to System.currentTimeMillis()))
@@ -4251,7 +4251,7 @@ class WaRealtimeService : Service() {
                         ChatPinSync.markApplied(applicationContext, jid)
                     }
                 } else {
-                    Log.i(TAG, "PIN: keeping a newer Wupp pin change for $jid that is still waiting to be sent")
+                    Log.i(TAG, "PIN: keeping a newer PwrWhatsApp pin change for $jid that is still waiting to be sent")
                 }
             }
             "ARCHIVE" -> {
@@ -4571,7 +4571,7 @@ class WaRealtimeService : Service() {
         private const val NOTIF_ID = 1042
         const val ACTION_RECONNECT = "com.wupp.app.action.RECONNECT"
         const val ACTION_DISCONNECT = "com.wupp.app.action.DISCONNECT"
-        const val OFFLINE_OUTBOUND_ERROR = "Wupp is in Offline mode — tap Offline to go Live"
+        const val OFFLINE_OUTBOUND_ERROR = "PwrWhatsApp is in Offline mode — tap Offline to go Live"
         /** At most one status post from Wupp this often (#496), so a double tap never posts twice. */
         const val STATUS_POST_COOLDOWN_MS = 15_000L
         const val MAX_FORWARD_RECIPIENTS = 50
@@ -4644,9 +4644,6 @@ class WaRealtimeService : Service() {
             else -> random.nextLong(2_500L, 5_000L)
         }
         internal val DEFAULT_ANDROID_COMPANION_VERSION = listOf(2, 26, 48, 5)
-        private const val EXP_VERSION_JSON_URL =
-            "https://raw.githubusercontent.com/hanzalaramz/Wupp/main/exp_android_version.json"
-        private const val EXP_VERSION_CHECK_COOLDOWN_MS = 6L * 60L * 60L * 1000L
         private const val WEB_OUTDATED_RETRY_COOLDOWN_MS = 10L * 60L * 1000L
         private val bridgeLifecycleMutex = Mutex()
 
@@ -4661,8 +4658,6 @@ class WaRealtimeService : Service() {
 
         /** One request at a time: a second tap waits, then gets the same code. */
         private val pairCodeMutex = Mutex()
-        @Volatile
-        private var lastExpVersionAutoCheckElapsedMs: Long = 0L
         @Volatile
         private var lastWebOutdatedRetryElapsedMs: Long = 0L
 
@@ -5232,50 +5227,8 @@ class WaRealtimeService : Service() {
             context: Context,
             force: Boolean = false
         ): Result<String?> {
-            return runCatching {
-                if (!isAndroidCompanionEnabled(context)) {
-                    return@runCatching null
-                }
-                val now = SystemClock.elapsedRealtime()
-                if (!force && lastExpVersionAutoCheckElapsedMs > 0L &&
-                    (now - lastExpVersionAutoCheckElapsedMs) < EXP_VERSION_CHECK_COOLDOWN_MS
-                ) {
-                    return@runCatching null
-                }
-                lastExpVersionAutoCheckElapsedMs = now
-                val req = okhttp3.Request.Builder()
-                    .url(EXP_VERSION_JSON_URL)
-                    .cacheControl(okhttp3.CacheControl.FORCE_NETWORK)
-                    .header("Accept", "application/json")
-                    .build()
-                val body = com.wa.beastclient.core.network.WuppHttpClient.versionManifestClient
-                    .newCall(req)
-                    .execute()
-                    .use { resp ->
-                        if (!resp.isSuccessful) {
-                            error("Version manifest HTTP ${resp.code}")
-                        }
-                        resp.body.string()
-                    }
-                val arr = JSONObject(body).optJSONArray("androidVersion")
-                    ?: error("Missing androidVersion array")
-                require(arr.length() == 4) { "Invalid androidVersion length" }
-                val remote = (0 until 4).map { arr.optInt(it, -1) }
-                require(remote.all { it in 0..9999 }) { "Invalid androidVersion numbers" }
-
-                val current = parseAndroidVersionParts(readAndroidCompanionVersion(context)).orEmpty()
-                if (!isRemoteVersionNewer(remote, current)) {
-                    com.wa.beastclient.core.logging.AppLogManager.log(
-                        "INFO",
-                        "AndroidMode",
-                        "[DIAG] Version check: local ${current.joinToString(".")} is already up to date (remote ${remote.joinToString(".")})"
-                    )
-                    return@runCatching null
-                }
-                val formatted = remote.joinToString(".")
-                updateAndroidCompanionVersionAndReconnect(context, formatted).getOrThrow()
-                formatted
-            }
+            // PwrWhatsApp: no remote version check; the original project's manifest URL is gone.
+            return Result.success(null)
         }
 
         fun readAndroidCompanionVersion(context: Context): String {
@@ -6125,7 +6078,7 @@ class WaRealtimeService : Service() {
 
             val builder = NotificationCompat.Builder(appCtx, MESSAGES_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_wupp)
-                .setContentTitle(if (privateConversation) "Wupp" else state.chatTitle)
+                .setContentTitle(if (privateConversation) "PwrWhatsApp" else state.chatTitle)
                 .setVisibility(if (privateConversation) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
                 .setContentText(fallbackText)
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
@@ -6785,7 +6738,7 @@ class WaRealtimeService : Service() {
                 if (msg.msgType == "VIDEO" || mediaType == "VIDEO") "video/mp4" else "image/jpeg"
             }
             val ext = if (resolvedMime.startsWith("video/", ignoreCase = true)) "mp4" else "jpg"
-            val prefix = if (msg.isViewOnce) "WA_ViewOnce" else "Wupp"
+            val prefix = if (msg.isViewOnce) "WA_ViewOnce" else "PwrWhatsApp"
             val displayName = "${prefix}_${msg.id.take(12)}.$ext"
             EagerMediaVault.exportToGallery(context.applicationContext, vaultFile, displayName, resolvedMime)
                 .onSuccess {
@@ -8969,7 +8922,7 @@ class WaRealtimeService : Service() {
                         senderName = "Elena Vance",
                         isFromMe = false,
                         timestamp = now - 700_000L,
-                        body = "Welcome to Wupp local companion! Every Signal session stays isolated in wa_protocol.db.",
+                        body = "Welcome to PwrWhatsApp local companion! Every Signal session stays isolated in wa_protocol.db.",
                         deliveryStatus = "DELIVERED",
                         isEphemeral = true,
                         ephemeralDuration = 86400,

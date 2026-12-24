@@ -257,7 +257,6 @@ import com.wa.beastclient.core.service.OwnProfileUi
 import com.wa.beastclient.core.service.WaRealtimeService
 import com.wa.beastclient.ui.applyLocalPins
 import com.wa.beastclient.ui.withLocalPins
-import com.wa.beastclient.core.update.UpdateUiState
 import com.wa.beastclient.data.db.ChatEntity
 import com.wa.beastclient.data.db.ContactEntity
 import com.wa.beastclient.data.db.MessageEntity
@@ -329,8 +328,6 @@ import com.wa.beastclient.ui.components.formatFontScaleLabel
 import com.wa.beastclient.ui.components.isOwnStatusSender
 import com.wa.beastclient.ui.components.partitionOwnAndContactStatuses
 import com.wa.beastclient.ui.components.AccountSwitcherSheet
-import com.wa.beastclient.ui.components.GitHubFeedbackDialog
-import com.wa.beastclient.ui.components.GitHubFeedbackType
 import com.wa.beastclient.ui.MainViewModel
 import com.wa.beastclient.ui.normalizeSenderJid
 import com.wa.beastclient.ui.TOP_CHAT_PREWARM_COUNT
@@ -512,8 +509,6 @@ fun HomeScreen(
     communitiesListState: LazyListState = rememberLazyListState(),
     callsListState: LazyListState = rememberLazyListState(),
     toolsListState: LazyListState = rememberLazyListState(),
-    highlightTelegramInSettings: Boolean = false,
-    onTelegramSettingsHighlightConsumed: () -> Unit = {},
     pendingShortcutAction: com.wa.beastclient.core.shortcuts.AppShortcutManager.StaticShortcutAction? = null,
     onShortcutActionConsumed: () -> Unit = {},
     onCameraCaptured: (List<com.wa.beastclient.ui.camera.CapturedMedia>) -> Unit = {}
@@ -584,7 +579,6 @@ fun HomeScreen(
     val presenceLogs by viewModel.presenceLogs.collectAsStateWithLifecycle()
     val profileHistory by viewModel.profileHistory.collectAsStateWithLifecycle()
     val bulkResult by viewModel.bulkVerifyOutput.collectAsStateWithLifecycle()
-    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // #560: open the Meta AI chat Wupp already talks to, like the official button.
     val openMetaAi: () -> Unit = {
@@ -623,7 +617,6 @@ fun HomeScreen(
     var activeStatusViewer by remember { mutableStateOf<StatusEntity?>(null) }
     var statusComposerInitialMode by remember { mutableStateOf<StatusComposerMode?>(null) }
     var activeVaultViewer by remember { mutableStateOf<MessageEntity?>(null) }
-    var activeFeedbackType by remember { mutableStateOf<GitHubFeedbackType?>(null) }
     var showAccountSwitcherSheet by remember { mutableStateOf(false) }
     var showMediaVaultSheet by remember { mutableStateOf(false) }
     var showScheduledSheet by remember { mutableStateOf(false) }
@@ -1500,7 +1493,7 @@ fun HomeScreen(
                         label = "home_tab_title"
                     ) { titleTab ->
                         val titleText = when (titleTab) {
-                            0 -> if (homeAppearance.layoutPreset == HomeLayoutPreset.CLASSIC) "Wupp" else stringResource(R.string.nav_chats)
+                            0 -> if (homeAppearance.layoutPreset == HomeLayoutPreset.CLASSIC) "PwrWhatsApp" else stringResource(R.string.nav_chats)
                             4 -> stringResource(R.string.nav_groups)
                             1 -> stringResource(R.string.nav_updates)
                             6 -> stringResource(R.string.nav_channels)
@@ -1799,8 +1792,6 @@ fun HomeScreen(
                 customStickerCount = customStickers.size,
                 editProfileRequestNonce = editProfileRequestNonce,
                 isTabActive = isActive,
-                highlightTelegramInSettings = highlightTelegramInSettings,
-                onTelegramHighlightConsumed = onTelegramSettingsHighlightConsumed,
                 onOpenMessageHistory = {
                     messageHistoryChatFilter = null
                     showMessageHistorySheet = true
@@ -1812,7 +1803,6 @@ fun HomeScreen(
                     showContactQrSheet = true
                 },
                 onOpenNavBarEditor = { showNavBarEditor = true },
-                onOpenFeedback = { activeFeedbackType = it }
             )
         }
 
@@ -2898,13 +2888,6 @@ fun HomeScreen(
                     onOpenChat(item.chatJid)
                 }
             }
-        )
-    }
-
-    activeFeedbackType?.let { fbType ->
-        GitHubFeedbackDialog(
-            initialType = fbType,
-            onDismiss = { activeFeedbackType = null }
         )
     }
 
@@ -7183,8 +7166,7 @@ private enum class SettingsCategory(
     NOTIFICATIONS(R.string.first_install_setup_notifications, R.string.settings_page_notifications_sub, WuppGlyphs.CatAlerts),
     CALLS(R.string.nav_calls, R.string.settings_page_calls_sub, WuppGlyphs.CatCalls),
     STORAGE(R.string.settings_page_storage, R.string.settings_page_storage_sub, WuppGlyphs.Database),
-    HELP(R.string.settings_page_help, R.string.settings_page_help_sub, WuppGlyphs.Bulb),
-    UPDATES(R.string.settings_page_updates, R.string.settings_page_updates_sub, WuppGlyphs.CatUpdates);
+    HELP(R.string.settings_page_help, R.string.settings_page_help_sub, WuppGlyphs.Bulb);
 
     val label: String get() = appString(labelRes)
 
@@ -7338,14 +7320,11 @@ private fun ToolsVaultTab(
     customStickerCount: Int = 0,
     editProfileRequestNonce: Int = 0,
     isTabActive: Boolean = false,
-    highlightTelegramInSettings: Boolean = false,
-    onTelegramHighlightConsumed: () -> Unit = {},
     onOpenMessageHistory: () -> Unit = {},
     onOpenMediaVault: () -> Unit = {},
     onOpenStickerStudio: () -> Unit = {},
     onOpenContactQr: () -> Unit = {},
-    onOpenNavBarEditor: () -> Unit = {},
-    onOpenFeedback: (GitHubFeedbackType) -> Unit
+    onOpenNavBarEditor: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val tabScope = rememberCoroutineScope()
@@ -7357,9 +7336,6 @@ private fun ToolsVaultTab(
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val activeAccountId by viewModel.activeAccountId.collectAsStateWithLifecycle()
     val isSwitchingAccount by viewModel.isSwitchingAccount.collectAsStateWithLifecycle()
-    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
-    val includePreReleases by viewModel.includePreReleases.collectAsStateWithLifecycle()
-    val updatePopupEnabled by viewModel.updatePopupEnabled.collectAsStateWithLifecycle()
     var ownProfile by remember { mutableStateOf(OwnProfileUi()) }
     var selectedCategory by rememberSaveable { mutableStateOf(SettingsCategory.ALL) }
     var settingsSearchQuery by rememberSaveable { mutableStateOf("") }
@@ -7377,31 +7353,6 @@ private fun ToolsVaultTab(
     // Leaving the You tab and coming back keeps the open settings page and its scroll spot, so you
     // can check a change on another tab and come straight back to it (#506). Only back or the
     // top-left arrow returns to the main list.
-    val telegramFlashAlpha = remember { Animatable(0f) }
-    var pendingTelegramFlash by remember { mutableStateOf(false) }
-    LaunchedEffect(isTabActive, highlightTelegramInSettings) {
-        if (isTabActive && highlightTelegramInSettings && !pendingTelegramFlash) {
-            pendingTelegramFlash = true
-            onTelegramHighlightConsumed()
-        }
-    }
-    LaunchedEffect(pendingTelegramFlash) {
-        if (pendingTelegramFlash) {
-            selectedCategory = SettingsCategory.HELP
-            settingsSearchQuery = ""
-            kotlinx.coroutines.delay(180L)
-            val targetIdx = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
-            if (targetIdx > 0) {
-                listState.animateScrollToItem(targetIdx)
-            }
-            kotlinx.coroutines.delay(100L)
-            repeat(3) {
-                telegramFlashAlpha.animateTo(1f, animationSpec = WuppMotion.fade(WuppMotion.MEDIUM_MS))
-                telegramFlashAlpha.animateTo(0f, animationSpec = WuppMotion.fade(WuppMotion.LONG_MS))
-            }
-            pendingTelegramFlash = false
-        }
-    }
     var infoDialogContent by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showAccountSwitcherSheet by remember { mutableStateOf(false) }
     var showProfileEditorDialog by remember { mutableStateOf(false) }
@@ -7492,7 +7443,6 @@ private fun ToolsVaultTab(
     fun showCategory(cat: SettingsCategory): Boolean =
         isSearching || selectedCategory == cat
 
-    val updatesDotActive = updateState is UpdateUiState.UpdateAvailable || updateState is UpdateUiState.ReadyToInstall
     // How many of the "what others see" and "what Wupp keeps" switches are on, for the Stealth row.
     val stealthOnCount = listOf(
         stealth.ghostPresence,
@@ -7798,11 +7748,6 @@ private fun ToolsVaultTab(
             "log", "logs", "crash", "diagnostic", "share", "save",
             stringResource(R.string.settings_page_help)
         )
-        val showUpdates = groupVisible(
-            SettingsCategory.UPDATES,
-            "update", "version", "pre-release", "beta", "popup", "pop-up",
-            stringResource(R.string.settings_page_updates)
-        )
         // App language sits right on the main list, so it only needs a group of its own in search.
         val showLanguageResult = isSearching && matchesSearch(
             "language", "lang", stringResource(R.string.settings_language_title)
@@ -7814,7 +7759,7 @@ private fun ToolsVaultTab(
             showNotifBackground || showNotifMessages || showNotifRead ||
             showCallsSetup || showCallsMode || showCallsIncoming || showCallsDuring ||
             showStorageMain || showStorageAuto || showStorageGallery || showStorageSaved ||
-            showHelp || showUpdates || showLanguageResult
+            showHelp || showLanguageResult
 
         LazyColumn(
             state = listState,
@@ -7905,17 +7850,6 @@ private fun ToolsVaultTab(
                             title = SettingsCategory.HELP.label,
                             subtitle = SettingsCategory.HELP.subtitle,
                             onClick = { openCategory(SettingsCategory.HELP) }
-                        )
-                        ExpressiveSegmentedActionRow(
-                            icon = SettingsCategory.UPDATES.icon,
-                            title = SettingsCategory.UPDATES.label,
-                            subtitle = when (val st = updateState) {
-                                is UpdateUiState.UpdateAvailable -> appString(R.string.home_new_update_available, st.release.tagName)
-                                is UpdateUiState.ReadyToInstall -> appString(R.string.home_ready_tap_to_install, st.release.tagName)
-                                else -> appString(R.string.home_installed_v, BuildConfig.VERSION_NAME)
-                            },
-                            showDot = updatesDotActive,
-                            onClick = { openCategory(SettingsCategory.UPDATES) }
                         )
                     }
                 }
@@ -9425,14 +9359,6 @@ private fun ToolsVaultTab(
             if (showHelp) {
                 item(key = "settings_help") {
                     ExpressiveSegmentedGroup(title = groupTitle(SettingsCategory.HELP)) {
-                        // One row: the form itself switches between bug, feature and feedback.
-                        ExpressiveSegmentedActionRow(
-                            icon = WuppGlyphs.FeedbackStar,
-                            title = appString(R.string.home_give_feedback),
-                            subtitle = appString(R.string.settings_help_feedback_sub),
-                            position = ExpressiveSegmentPosition.MIDDLE,
-                            onClick = { onOpenFeedback(GitHubFeedbackType.BUG) }
-                        )
                         val hasPendingCrash = AppLogManager.hasCrashLog(context)
                         ExpressiveSegmentedActionRow(
                             icon = WuppGlyphs.Terminal,
@@ -9451,81 +9377,6 @@ private fun ToolsVaultTab(
                             },
                             position = ExpressiveSegmentPosition.MIDDLE,
                             onClick = { showDiagnosticsLogsDialog = true }
-                        )
-                        ExpressiveSegmentedActionRow(
-                            icon = WuppGlyphs.CommunityRing,
-                            title = appString(R.string.home_join_telegram_community),
-                            subtitle = appString(R.string.home_chat_with_users_share_ideas_and),
-                            position = ExpressiveSegmentPosition.MIDDLE,
-                            flashHighlightAlpha = telegramFlashAlpha.value,
-                            onClick = { com.wa.beastclient.ui.components.openTelegramCommunity(context) }
-                        )
-                        ExpressiveSegmentedActionRow(
-                            icon = WuppGlyphs.CodeBranch,
-                            title = appString(R.string.home_github_repository),
-                            subtitle = "${BuildConfig.GITHUB_REPO} · v${BuildConfig.VERSION_NAME}",
-                            position = ExpressiveSegmentPosition.BOTTOM,
-                            onClick = {
-                                val repo = BuildConfig.GITHUB_REPO.trim().trim('/')
-                                runCatching {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/$repo"))
-                                    )
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-
-            if (showUpdates) {
-                item(key = "settings_updates") {
-                    val updateSubtitle = when (val st = updateState) {
-                        is UpdateUiState.Checking -> appString(R.string.home_checking_github_releases)
-                        is UpdateUiState.UpToDate -> appString(R.string.home_up_to_date_v, st.currentVersion)
-                        is UpdateUiState.UpdateAvailable -> appString(R.string.home_new_update_available, st.release.tagName)
-                        is UpdateUiState.Downloading -> {
-                            if (st.progressPercent >= 0) appString(R.string.home_downloading_2, st.release.tagName, st.progressPercent)
-                            else appString(R.string.home_downloading, st.release.tagName)
-                        }
-                        is UpdateUiState.ReadyToInstall -> appString(R.string.home_ready_tap_to_install, st.release.tagName)
-                        is UpdateUiState.Error -> if (!st.silent) st.message else appString(R.string.home_installed_v, BuildConfig.VERSION_NAME)
-                        UpdateUiState.Idle -> appString(R.string.home_installed_v, BuildConfig.VERSION_NAME)
-                    }
-                    ExpressiveSegmentedGroup(title = groupTitle(SettingsCategory.UPDATES)) {
-                        ExpressiveSegmentedActionRow(
-                            icon = WuppGlyphs.UpdateArrow,
-                            title = appString(R.string.home_check_for_updates),
-                            subtitle = updateSubtitle,
-                            showDot = updatesDotActive,
-                            position = ExpressiveSegmentPosition.TOP,
-                            onClick = {
-                                when (updateState) {
-                                    is UpdateUiState.UpdateAvailable,
-                                    is UpdateUiState.Downloading,
-                                    is UpdateUiState.ReadyToInstall -> viewModel.openUpdatePrompt()
-                                    else -> viewModel.checkForUpdates(silent = false)
-                                }
-                            }
-                        )
-                        ExpressiveSegmentedSwitchRow(
-                            icon = WuppGlyphs.NotifyStack,
-                            title = stringResource(R.string.settings_update_popup_title),
-                            subtitle = stringResource(R.string.settings_update_popup_subtitle),
-                            checked = updatePopupEnabled,
-                            position = ExpressiveSegmentPosition.MIDDLE,
-                            onCheckedChange = { viewModel.setUpdatePopupEnabled(it) }
-                        )
-                        ExpressiveSegmentedSwitchRow(
-                            icon = WuppGlyphs.Flask,
-                            title = appString(R.string.home_receive_pre_release_updates),
-                            checked = includePreReleases,
-                            position = ExpressiveSegmentPosition.MIDDLE,
-                            onInfoClick = {
-                                infoDialogContent = appString(R.string.home_receive_pre_release_updates) to
-                                    appString(R.string.home_tester_channel_fetches_github_pre_releases)
-                            },
-                            onCheckedChange = { viewModel.setIncludePreReleases(it) }
                         )
                     }
                 }
@@ -9553,7 +9404,7 @@ private fun ToolsVaultTab(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Wupp · v${BuildConfig.VERSION_NAME}",
+                        text = "PwrWhatsApp · v${BuildConfig.VERSION_NAME}",
                         color = colors.textSecondary.copy(alpha = 0.6f),
                         fontSize = WuppTextSize.BodySmall,
                         fontWeight = FontWeight.Medium
@@ -10594,7 +10445,7 @@ private fun LinkCompanionDialog(
             ) {
                 Image(
                     painter = painterResource(R.drawable.wupp_logo),
-                    contentDescription = "Wupp",
+                    contentDescription = "PwrWhatsApp",
                     modifier = Modifier.size(28.dp)
                 )
                 Text(stringResource(R.string.ui_home_link_companion_device), color = colors.textPrimary, fontWeight = FontWeight.Bold)

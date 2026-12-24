@@ -50,20 +50,12 @@ import com.wa.beastclient.core.calling.CallStateManager
 import com.wa.beastclient.core.calling.OfficialWhatsAppHelper
 import com.wa.beastclient.core.calling.shouldPromptOfficialCallCoexistence
 import com.wa.beastclient.core.service.WaRealtimeService
-import com.wa.beastclient.core.update.WuppUpdater
 import com.wa.beastclient.domain.security.AppLockManager
 import com.wa.beastclient.domain.stealth.CallBackendMode
 import com.wa.beastclient.domain.stealth.StealthMatrixManager
 import com.wa.beastclient.ui.MainViewModel
 import com.wa.beastclient.ui.calling.OfficialWhatsAppCoexistenceDialog
 import com.wa.beastclient.ui.components.AppLockOverlay
-import com.wa.beastclient.ui.components.AppUpdateDialog
-import com.wa.beastclient.ui.components.PREF_TELEGRAM_COMMUNITY_PROMPTED
-import com.wa.beastclient.ui.components.PREF_TELEGRAM_SETTINGS_HIGHLIGHT_DONE
-import com.wa.beastclient.ui.components.TelegramCommunityDialog
-import com.wa.beastclient.ui.components.openTelegramCommunity
-import com.wa.beastclient.ui.components.shouldHighlightTelegramInSettings
-import com.wa.beastclient.ui.components.shouldPromptTelegramCommunity
 import com.wa.beastclient.ui.screens.ChatScreen
 import com.wa.beastclient.ui.screens.ContactInfoScreen
 import com.wa.beastclient.ui.screens.FirstInstallSetupScreen
@@ -298,8 +290,6 @@ open class WuppActivity : FragmentActivity() {
             val accountGeneration by vm.accountGeneration.collectAsStateWithLifecycle()
             val isSwitchingAccount by vm.isSwitchingAccount.collectAsStateWithLifecycle()
             val callUiState by CallStateManager.uiState.collectAsStateWithLifecycle()
-            val updateState by vm.updateState.collectAsStateWithLifecycle()
-            val showUpdatePrompt by vm.showUpdatePrompt.collectAsStateWithLifecycle()
             var setupDone by remember { mutableStateOf(initialSetupDone) }
             val backStack = rememberNavBackStack(WuppRoute.Home)
             var lastAccountGeneration by rememberSaveable {
@@ -345,37 +335,7 @@ open class WuppActivity : FragmentActivity() {
                 )
             }
             val showFullScreenCallsPrompt = fullScreenCallsPromptWanted && setupDone && bridgeStatus.isLoggedIn &&
-                !isAppLocked && !showOfficialCoexistenceDialog && !showUpdatePrompt
-            var telegramCommunityDismissed by remember {
-                mutableStateOf(setupPrefs.getBoolean(PREF_TELEGRAM_COMMUNITY_PROMPTED, false))
-            }
-            var telegramSettingsHighlightDone by remember {
-                mutableStateOf(setupPrefs.getBoolean(PREF_TELEGRAM_SETTINGS_HIGHLIGHT_DONE, false))
-            }
-            val highlightTelegramInSettings = shouldHighlightTelegramInSettings(
-                setupDone = setupDone,
-                isLoggedIn = bridgeStatus.isLoggedIn,
-                alreadyHighlighted = telegramSettingsHighlightDone
-            )
-            val canShowTelegramCommunity = shouldPromptTelegramCommunity(
-                setupDone = setupDone,
-                isLoggedIn = bridgeStatus.isLoggedIn,
-                isAppLocked = isAppLocked,
-                alreadyPrompted = telegramCommunityDismissed,
-                hasActiveChatOpen = WuppBackStackOps.hasActiveConversationRoute(backStack),
-                isCallActive = callUiState.phase != CallPhase.IDLE,
-                hasHigherPriorityDialog = showOfficialCoexistenceDialog || showUpdatePrompt || showFullScreenCallsPrompt
-            )
-            var telegramPromptReady by remember { mutableStateOf(false) }
-            LaunchedEffect(canShowTelegramCommunity) {
-                if (canShowTelegramCommunity) {
-                    kotlinx.coroutines.delay(350L)
-                    telegramPromptReady = true
-                } else {
-                    telegramPromptReady = false
-                }
-            }
-
+                !isAppLocked && !showOfficialCoexistenceDialog
             LaunchedEffect(accountGeneration) {
                 WuppBackStackOps.resetToHomeOnAccountGenerationChange(
                     backStack,
@@ -537,7 +497,7 @@ open class WuppActivity : FragmentActivity() {
                         ) {
                             Image(
                                 painter = painterResource(R.drawable.wupp_logo),
-                                contentDescription = "Wupp",
+                                contentDescription = "PwrWhatsApp",
                                 modifier = Modifier
                                     .size(76.dp)
                                     .clip(RoundedCornerShape(WuppRadius.XXLarge))
@@ -595,13 +555,6 @@ open class WuppActivity : FragmentActivity() {
                                     communitiesListState = communitiesListState,
                                     callsListState = callsListState,
                                     toolsListState = toolsListState,
-                                    highlightTelegramInSettings = highlightTelegramInSettings,
-                                    onTelegramSettingsHighlightConsumed = {
-                                        setupPrefs.edit()
-                                            .putBoolean(PREF_TELEGRAM_SETTINGS_HIGHLIGHT_DONE, true)
-                                            .apply()
-                                        telegramSettingsHighlightDone = true
-                                    },
                                     pendingShortcutAction = requestedShortcutAction.takeIf { !isAppLocked },
                                     onShortcutActionConsumed = { pendingShortcutAction.value = null },
                                     onCameraCaptured = { media ->
@@ -714,32 +667,6 @@ open class WuppActivity : FragmentActivity() {
                     )
                 }
 
-                if (showUpdatePrompt && setupDone && !isAppLocked) {
-                    AppUpdateDialog(
-                        state = updateState,
-                        onDownload = { release -> vm.downloadUpdate(release) },
-                        onDownloadToDevice = { release, apkPath -> vm.downloadUpdateToDevice(release, apkPath) },
-                        onInstall = { apkFile -> vm.installDownloadedApk(apkFile) },
-                        onInstallExternal = { apkFile -> vm.installExternalApkFallback(apkFile) },
-                        onSkipVersion = { vm.dismissUpdatePrompt(skipVersion = false) },
-                        onDismiss = { vm.dismissUpdatePrompt(skipVersion = false) }
-                    )
-                }
-
-                if (canShowTelegramCommunity && telegramPromptReady) {
-                    TelegramCommunityDialog(
-                        onJoin = {
-                            setupPrefs.edit().putBoolean(PREF_TELEGRAM_COMMUNITY_PROMPTED, true).apply()
-                            telegramCommunityDismissed = true
-                            openTelegramCommunity(this@WuppActivity)
-                        },
-                        onDismiss = {
-                            setupPrefs.edit().putBoolean(PREF_TELEGRAM_COMMUNITY_PROMPTED, true).apply()
-                            telegramCommunityDismissed = true
-                        }
-                    )
-                }
-
                 if (setupDone && isAppLocked) {
                     AppLockOverlay(config = appLockConfig)
                 }
@@ -830,9 +757,6 @@ open class WuppActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra("open_update_prompt", false)) {
-            WuppUpdater.openPromptDialog()
-        }
         handleShortcutAndChatIntent(intent)
         handleIncomingShareIntent(intent)
     }
@@ -847,9 +771,6 @@ open class WuppActivity : FragmentActivity() {
         if (setupDone && Whatsbridge.isNativeLoaded) {
             WaRealtimeService.ensureStarted(this)
             WaRealtimeService.triggerAppOpenAvatarVaultFetch(this, force = false)
-            lifecycleScope.launch {
-                WuppUpdater.onAppOpened(this@WuppActivity)
-            }
         }
     }
 
@@ -858,7 +779,6 @@ open class WuppActivity : FragmentActivity() {
         AppLockManager.onAppBackgrounded()
         WaRealtimeService.isUiForeground = false
         CallStateManager.onAppForegroundChanged(false)
-        WuppUpdater.onAppBackgrounded()
         com.wa.beastclient.domain.stealth.HistorySessionCleaner.markUiStopped(this)
     }
 }

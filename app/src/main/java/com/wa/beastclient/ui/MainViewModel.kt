@@ -26,9 +26,6 @@ import com.wa.beastclient.core.service.OutboundReservation
 import com.wa.beastclient.core.service.PairCodeError
 import com.wa.beastclient.core.service.WaRealtimeService
 import com.wa.beastclient.ui.components.OutboundAlbumSlot
-import com.wa.beastclient.core.update.AppReleaseInfo
-import com.wa.beastclient.core.update.UpdateUiState
-import com.wa.beastclient.core.update.WuppUpdater
 import com.wa.beastclient.data.db.ChatEntity
 import com.wa.beastclient.data.db.ContactEntity
 import com.wa.beastclient.data.db.GroupReceiptEntity
@@ -457,11 +454,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val appLockConfig: StateFlow<AppLockConfig> = AppLockManager.config
     val isAppLocked: StateFlow<Boolean> = AppLockManager.isLocked
     val bridgeStatus: StateFlow<BridgeStatus> = WaRealtimeService.bridgeStatus
-    val updateState: StateFlow<UpdateUiState> = WuppUpdater.state
-    val autoUpdateEnabled: StateFlow<Boolean> = WuppUpdater.autoCheckEnabled
-    val includePreReleases: StateFlow<Boolean> = WuppUpdater.includePreReleases
-    val showUpdatePrompt: StateFlow<Boolean> = WuppUpdater.showPromptDialog
-    val updatePopupEnabled: StateFlow<Boolean> = WuppUpdater.promptEnabled
 
     val lockedChatsRevealed: StateFlow<Boolean> = AppLockManager.lockedChatsRevealed
     val unlockedChats: StateFlow<Set<String>> = AppLockManager.unlockedChats
@@ -551,11 +543,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         HomeAppearanceManager.init(appContext)
         StealthMatrixManager.init(appContext)
         AppLockManager.init(appContext)
-        WuppUpdater.init(appContext)
         applyDefaultHomeFilter()
-        viewModelScope.launch {
-            WuppUpdater.checkForUpdates(appContext, silent = true)
-        }
         viewModelScope.launch {
             AppLockManager.isLocked.collect { locked ->
                 if (locked) {
@@ -3793,7 +3781,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val isGalleryMedia = resolvedMime.startsWith("image/") || resolvedMime.startsWith("video/")
             EagerMediaVault.exportToGallery(appContext, File(localPath), displayName, resolvedMime)
                 .onSuccess {
-                    val where = if (isGalleryMedia) appString(R.string.chat_gallery) else "Downloads/Wupp"
+                    val where = if (isGalleryMedia) appString(R.string.chat_gallery) else "Downloads/PwrWhatsApp"
                     showToast(appString(R.string.main_view_model_saved_to, where, displayName))
                 }
                 .onFailure { showToast(appString(R.string.main_view_model_export_failed, it.message)) }
@@ -3819,72 +3807,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             WaRealtimeService.verifyBulkNumbers(phonesCsv)
                 .onSuccess { _bulkVerifyOutput.value = it }
                 .onFailure { _bulkVerifyOutput.value = appString(R.string.main_view_model_error, it.message) }
-        }
-    }
-
-    fun checkForUpdates(silent: Boolean = false) {
-        viewModelScope.launch {
-            val result = WuppUpdater.checkForUpdates(appContext, silent = silent)
-            if (!silent) {
-                when (result) {
-                    is UpdateUiState.UpToDate -> showToast(appString(R.string.main_view_model_you_re_on_the_latest_wupp, result.currentVersion))
-                    is UpdateUiState.Error -> showToast(result.message)
-                    else -> Unit
-                }
-            }
-        }
-    }
-
-    fun downloadUpdate(release: AppReleaseInfo) {
-        viewModelScope.launch {
-            WuppUpdater.downloadUpdate(appContext, release)
-            val current = WuppUpdater.state.value
-            if (current is UpdateUiState.Error) {
-                showToast(current.message)
-            }
-        }
-    }
-
-    fun downloadUpdateToDevice(release: AppReleaseInfo, existingApkPath: String? = null) {
-        viewModelScope.launch {
-            WuppUpdater.downloadToDevice(appContext, release, existingApkPath)
-                .onSuccess { savedRelPath ->
-                    showToast(appString(R.string.main_view_model_saved_apk_to, savedRelPath))
-                }
-                .onFailure { err ->
-                    showToast(err.message ?: appString(R.string.main_view_model_unable_to_save_apk_to_downloads))
-                }
-        }
-    }
-
-    fun installDownloadedApk(apkFile: File) {
-        WuppUpdater.installApk(appContext, apkFile).onFailure { err ->
-            showToast(err.message ?: appString(R.string.main_view_model_unable_to_launch_apk_installer))
-        }
-    }
-
-    fun installExternalApkFallback(apkFile: File) {
-        WuppUpdater.installViaExternalChooser(appContext, apkFile).onFailure { err ->
-            showToast(err.message ?: appString(R.string.main_view_model_unable_to_open_external_apk_installer))
-        }
-    }
-
-    fun openUpdatePrompt() {
-        WuppUpdater.openPromptDialog()
-    }
-
-    fun dismissUpdatePrompt(skipVersion: Boolean = false) {
-        WuppUpdater.dismissPromptDialog(appContext, skipVersion = skipVersion)
-    }
-
-    fun setUpdatePopupEnabled(enabled: Boolean) {
-        WuppUpdater.setPromptEnabled(appContext, enabled)
-    }
-
-    fun setIncludePreReleases(enabled: Boolean) {
-        WuppUpdater.setIncludePreReleases(appContext, enabled)
-        viewModelScope.launch {
-            WuppUpdater.checkForUpdates(appContext, silent = !enabled)
         }
     }
 
