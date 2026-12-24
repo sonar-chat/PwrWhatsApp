@@ -695,7 +695,7 @@ private fun copyToClipboard(context: Context, text: String): Boolean =
         if (cm == null) {
             false
         } else {
-            val clip = ClipData.newPlainText("Wupp settings", text)
+            val clip = ClipData.newPlainText("PwrWhatsApp settings", text)
             if (Build.VERSION.SDK_INT >= 33) {
                 clip.description.extras = PersistableBundle().apply {
                     putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)

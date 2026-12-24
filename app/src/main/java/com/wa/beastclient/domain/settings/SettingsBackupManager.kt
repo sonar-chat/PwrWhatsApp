@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
  */
 object SettingsBackupManager {
 
-    const val DEFAULT_FILE_NAME = "Wupp-Settings-Backup.json"
+    const val DEFAULT_FILE_NAME = "PwrWhatsApp-Settings-Backup.json"
 
     data class ImportSummary(
         val appliedCount: Int,

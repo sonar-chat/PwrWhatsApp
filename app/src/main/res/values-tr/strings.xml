@@ -96,13 +96,13 @@
     <string name="reaction_reset_defaults">Varsayılanlara sıfırla</string>
 
     <!-- App Lock (#18 & #20) -->
-    <string name="applock_prompt_title">Wupp Kilidini Aç</string>
+    <string name="applock_prompt_title">PwrWhatsApp Kilidini Aç</string>
     <string name="applock_prompt_subtitle">Cihaz ekran kilidinizi veya biyometriği doğrulayın</string>
     <string name="applock_no_device_lock">Android Ayarlarında cihaz ekran kilidi ayarlanmamış.</string>
     <string name="applock_wrong_pin">Hatalı PIN. Tekrar deneyin.</string>
-    <string name="applock_overlay_title">Wupp Kilitli</string>
+    <string name="applock_overlay_title">PwrWhatsApp Kilitli</string>
     <string name="applock_overlay_device_hint">Arka plan senkronizasyonu çalışmaya devam ederken parmak izi, yüz tanıma veya cihaz kilidi ile açın.</string>
-    <string name="applock_overlay_pin_hint">Wupp PIN kodunuzu girin. Kilitliyken arka plan senkronizasyonu aktif kalır.</string>
+    <string name="applock_overlay_pin_hint">PwrWhatsApp PIN kodunuzu girin. Kilitliyken arka plan senkronizasyonu aktif kalır.</string>
     <string name="applock_unlock_button">Cihaz Kilidi ile Aç</string>
     <string name="applock_config_title">Uygulama Kilidi ve Gizlilik</string>
     <string name="applock_config_subtitle">Yalnızca cihaz içi koruma. Gerçek zamanlı senkronizasyon arka planda açık kalır.</string>
@@ -119,7 +119,7 @@
     <string name="applock_hide_recents_title">Son Kullanılanlarda İçeriği Gizle</string>
     <string name="applock_hide_recents_subtitle">Android 13+ cihazlarda Son Kullanılanlar önizlemesini gizler</string>
     <string name="settings_allow_screenshots_title">Ekran Görüntüsüne İzin Ver</string>
-    <string name="settings_allow_screenshots_subtitle">Wupp içinde her yerde ekran görüntüsü alınmasına izin verir</string>
+    <string name="settings_allow_screenshots_subtitle">PwrWhatsApp içinde her yerde ekran görüntüsü alınmasına izin verir</string>
     <string name="applock_hide_locked_chats_title">Kilitli Sohbetleri Kilit Arkasında Gizle</string>
     <string name="applock_hide_locked_chats_subtitle">Kilit açılana kadar kilitli sohbetleri gizler, bildirimlerini ve aramalarını susturur</string>
     <string name="applock_set_pin_title">Özel PIN Belirle</string>
@@ -143,7 +143,7 @@
     <string name="settings_applock_row_subtitle_off">Kapalı · Uygulama Kilidi veya Gizli Kod ayarlamak için dokunun</string>
     <string name="settings_applock_row_subtitle_device">Cihaz Kilidi aktif · Yerel koruma</string>
     <string name="settings_applock_row_subtitle_pin">Özel PIN aktif · Yerel koruma</string>
-    <string name="settings_lock_now_title">Wupp\'ı Şimdi Kilitle</string>
+    <string name="settings_lock_now_title">PwrWhatsApp\'ı Şimdi Kilitle</string>
     <string name="settings_lock_now_subtitle">Kilit ekranını hemen göster</string>
 
     <string name="settings_section_appearance">GÖRÜNÜM VE STİL</string>
@@ -163,8 +163,8 @@
     <string name="settings_look_classic_ui_title">Klasik Düz Stil</string>
     <string name="settings_look_classic_ui_subtitle">Üst çubuklar, alt gezinme ve sohbet kutusundaki yüzen cam kapsülleri düz, sade çubuklarla değiştirir</string>
     <string name="settings_look_smooth_mode_title">Akıcı mod</string>
-    <string name="settings_look_smooth_mode_subtitle">Kaydırmanın akıcı kalması için canlı cam bulanıklığını kapatır. Wupp bunu daha düşük donanımlı telefonlarda ya da kaydırma yavaş kaldığında kendisi açar.</string>
-    <string name="smooth_mode_auto_enabled">Kaydırma yavaştı, bu yüzden Wupp akıcı modu açtı. Ayarlardan kapatabilirsin.</string>
+    <string name="settings_look_smooth_mode_subtitle">Kaydırmanın akıcı kalması için canlı cam bulanıklığını kapatır. PwrWhatsApp bunu daha düşük donanımlı telefonlarda ya da kaydırma yavaş kaldığında kendisi açar.</string>
+    <string name="smooth_mode_auto_enabled">Kaydırma yavaştı, bu yüzden PwrWhatsApp akıcı modu açtı. Ayarlardan kapatabilirsin.</string>
     <string name="settings_look_compact_rows_title">Sıkıştırılmış Sohbet Listesi</string>
     <string name="settings_look_compact_rows_subtitle">Ekrana daha fazla sohbet sığması için satır boşluğunu azaltır</string>
     <string name="settings_look_seconds_title">Saatlerde Saniyeyi Göster</string>
@@ -182,11 +182,11 @@
     <string name="wallpaper_reset_fit">Hizalamayı sıfırla</string>
 
     <!-- Onboarding & Device Linking (#17) -->
-    <string name="setup_welcome_title">Wupp\'a Hoş Geldiniz</string>
-    <string name="setup_welcome_subtitle">Başlamadan önce Wupp\'ın mesajları güvenilir şekilde iletmesi, medyayı oynatıp kaydetmesi ve arka planda bağlı kalması için izin verin.</string>
+    <string name="setup_welcome_title">PwrWhatsApp\'a Hoş Geldiniz</string>
+    <string name="setup_welcome_subtitle">Başlamadan önce PwrWhatsApp\'ın mesajları güvenilir şekilde iletmesi, medyayı oynatıp kaydetmesi ve arka planda bağlı kalması için izin verin.</string>
     <string name="link_title">WhatsApp\'a Bağla</string>
-    <string name="link_subtitle">Wupp\'ı ana WhatsApp uygulamanızla birlikte eşleştirin.</string>
-    <string name="link_companion_notice">Resmi WhatsApp\'ı yüklü tutun — Wupp bağımsız bir uygulama değil, eşlikçi bir istemcidir.</string>
+    <string name="link_subtitle">PwrWhatsApp\'ı ana WhatsApp uygulamanızla birlikte eşleştirin.</string>
+    <string name="link_companion_notice">Resmi WhatsApp\'ı yüklü tutun — PwrWhatsApp bağımsız bir uygulama değil, eşlikçi bir istemcidir.</string>
     <string name="link_mode_qr">QR kodu</string>
     <string name="link_mode_phone">Telefon numarası</string>
 
@@ -205,7 +205,7 @@
     <string name="status_post_share_instead">Bunun yerine WhatsApp ile paylaş</string>
     <string name="status_post_audience_note">Telefonunda Ayarlar › Gizlilik › Durum altında seçtiğin kişilere gider.</string>
     <string name="status_post_too_fast">Tekrar paylaşmadan önce birkaç saniye bekle</string>
-    <string name="status_post_needs_update">Buradan durum paylaşmak için Wupp’u güncelle</string>
+    <string name="status_post_needs_update">Buradan durum paylaşmak için PwrWhatsApp’u güncelle</string>
     <string name="status_post_failed">Durumun paylaşılamadı. Tekrar dene.</string>
     <string name="status_post_video_failed">Bu video durumunuz için dönüştürülemedi. Daha kısa veya başka bir video deneyin.</string>
     <string name="status_post_audience_unknown">Telefonunda Ayarlar › Gizlilik › Durum’u bir kez aç, sonra tekrar dene.</string>
@@ -278,7 +278,7 @@
     <string name="restore_confirm_body">%1$d ayar bulundu. Eşleşen ayarlar bu dosyadakilerle değiştirilecek.</string>
     <string name="restore_confirm_body_chats">%1$d ayar, %2$d sohbet ayarı bulundu. Eşleşen ayarlar bu dosyadakilerle değiştirilecek.</string>
     <string name="restore_chats_skipped_warning">Bu yedek farklı bir hesaba ait, bu yüzden sohbet ayarları atlanacak. Diğer ayarlar yine de geri yüklenir.</string>
-    <string name="restore_from_version">Wupp v%1$s sürümünden</string>
+    <string name="restore_from_version">PwrWhatsApp v%1$s sürümünden</string>
     <string name="restore_saved_at">%1$s UTC tarihinde kaydedildi</string>
     <string name="restore_replace">Değiştir</string>
     <string name="restore_cancel">İptal</string>
@@ -405,7 +405,7 @@
     <string name="git_hub_copied_report_to_clipboard">Rapor panoya kopyalandı</string>
     <string name="git_hub_could_not_open_browser">Tarayıcı açılamadı</string>
     <string name="git_hub_short_title_for">%1$s için kısa başlık</string>
-    <string name="git_hub_share_ui_ux_thoughts_performance_feedback">Arayüz, performans hakkındaki düşüncelerinizi veya Wupp için önerilerinizi paylaşın.</string>
+    <string name="git_hub_share_ui_ux_thoughts_performance_feedback">Arayüz, performans hakkındaki düşüncelerinizi veya PwrWhatsApp için önerilerinizi paylaşın.</string>
     <string name="git_hub_feedback">Geri bildirim</string>
     <string name="git_hub_describe_the_feature_how_it_should">Özelliği, nasıl çalışması gerektiğini veya hangi WhatsApp özelliğini geliştirdiğini anlatın.</string>
     <string name="git_hub_feature">Özellik</string>
@@ -416,7 +416,7 @@
     <string name="message_info_sent_from">Gönderildiği cihaz</string>
     <string name="message_info_sent_from_likely">%1$s (muhtemelen)</string>
     <string name="message_info_sent_from_web_or_desktop">Web veya masaüstü</string>
-    <string name="message_info_sent_from_wupp_web_or_desktop">Wupp, web veya masaüstü</string>
+    <string name="message_info_sent_from_wupp_web_or_desktop">PwrWhatsApp, web veya masaüstü</string>
     <string name="message_info_sent">Gönderildi</string>
     <string name="message_info_played">Oynatıldı</string>
     <string name="message_info_read">Okundu</string>
@@ -519,7 +519,7 @@
     <string name="diagnostics_logs_logs_cleared">Günlükler temizlendi</string>
     <string name="diagnostics_logs_unable_to_create_shareable_log_file">Paylaşılabilir günlük dosyası oluşturulamadı</string>
     <string name="diagnostics_logs_no_app_available_to_share_file">Dosyayı paylaşacak uygulama yok</string>
-    <string name="diagnostics_logs_share_wupp_logs">Wupp günlüklerini paylaş</string>
+    <string name="diagnostics_logs_share_wupp_logs">PwrWhatsApp günlüklerini paylaş</string>
     <string name="diagnostics_logs_unable_to_save">Kaydedilemedi</string>
     <string name="diagnostics_logs_apply">Uygula</string>
     <string name="diagnostics_logs_invalid_version">Geçersiz sürüm</string>
@@ -536,12 +536,12 @@
     <string name="contact_qr_code_my_contact_qr_code">Kişi QR kodum</string>
     <string name="contact_qr_code_scan_code">Kod tara</string>
     <string name="contact_qr_code_my_code">Kodum</string>
-    <string name="contact_qr_code_my_wupp_contact">Wupp kişim</string>
+    <string name="contact_qr_code_my_wupp_contact">PwrWhatsApp kişim</string>
     <string name="contact_qr_code_no_readable_qr_code_found_in">Bu görselde okunabilir QR kod bulunamadı.</string>
-    <string name="contact_qr_code_that_qr_code_doesn_t_contain">Bu QR kod bir WhatsApp/Wupp kişi bağlantısı veya telefon numarası içermiyor.</string>
+    <string name="contact_qr_code_that_qr_code_doesn_t_contain">Bu QR kod bir WhatsApp/PwrWhatsApp kişi bağlantısı veya telefon numarası içermiyor.</string>
     <string name="contact_qr_code_camera_permission_needed_to_scan_qr">QR kod taramak için kamera izni gerekir ya da Fotoğraflar\'dan bir QR görseli seçin.</string>
     <string name="document_message_card_page">Sayfa %1$s</string>
-    <string name="document_message_card_allow_install_unknown_apps_for_wupp">Wupp için \"Bilinmeyen uygulamaları yükle\"ye izin verin, sonra tekrar dokunun</string>
+    <string name="document_message_card_allow_install_unknown_apps_for_wupp">PwrWhatsApp için \"Bilinmeyen uygulamaları yükle\"ye izin verin, sonra tekrar dokunun</string>
     <string name="document_message_card_pages">%1$s sayfa</string>
     <string name="document_message_card_1_page">1 sayfa</string>
     <string name="document_message_card_tap_to_retry">%1$s · Tekrar denemek için dokunun</string>
@@ -611,8 +611,8 @@
     <string name="settings_backup_couldn_t_open_the_file">Dosya açılamadı</string>
     <string name="first_install_setup_granted">İzin verildi</string>
     <string name="first_install_setup_continue_anyway">Yine de devam et</string>
-    <string name="first_install_setup_enter_wupp">Wupp\'a gir</string>
-    <string name="first_install_setup_continue_to_wupp">Wupp\'a devam et</string>
+    <string name="first_install_setup_enter_wupp">PwrWhatsApp\'a gir</string>
+    <string name="first_install_setup_continue_to_wupp">PwrWhatsApp\'a devam et</string>
     <string name="first_install_setup_allow_background_running">Arka planda çalışmaya izin ver</string>
     <string name="first_install_setup_grant_permissions">İzin ver (%1$s)</string>
     <string name="first_install_setup_enable">Etkinleştir</string>
@@ -624,7 +624,7 @@
     <string name="first_install_setup_photos_videos_amp_audio">Fotoğraflar, videolar ve ses</string>
     <string name="first_install_setup_show_new_message_alerts_you_can">Yeni mesaj bildirimlerini göster (senkronizasyon bildirimini istediğiniz zaman Ayarlar\'dan gizleyebilirsiniz)</string>
     <string name="first_install_setup_notifications">Bildirimler</string>
-    <string name="first_install_setup_wupp_logo">Wupp logosu</string>
+    <string name="first_install_setup_wupp_logo">PwrWhatsApp logosu</string>
     <string name="link_device_view_diagnostics">Tanılamayı görüntüle</string>
     <string name="link_device_3_enter_the_8_character_code">3. Yukarıda gösterilen 8 karakterli kodu girin.</string>
     <string name="link_device_2_or_open_whatsapp_gt_linked">2. Ya da WhatsApp &gt; Bağlı cihazlar &gt; Cihaz bağla &gt; Bunun yerine telefon numarasıyla bağla yolunu izleyin.</string>
@@ -881,12 +881,12 @@
     <string name="home_re_link_as_standard">Standart olarak yeniden bağla</string>
     <string name="home_re_link_as_android">Android olarak yeniden bağla</string>
     <string name="home_both_qr_code_and_phone_number">• QR kod ve telefon numarasıyla bağlama yeniden çalışır.</string>
-    <string name="home_wupp_will_sign_out_this_session">• Wupp bu oturumu kapatacak ve yeniden bağlamanız için sizi Bağlantı ekranına götürecek.\n</string>
-    <string name="home_turning_off_view_once_media_switches">Tek Seferlik Medya\'yı kapatmak Wupp\'ı standart bağlantıya geri döndürür.\n\n</string>
+    <string name="home_wupp_will_sign_out_this_session">• PwrWhatsApp bu oturumu kapatacak ve yeniden bağlamanız için sizi Bağlantı ekranına götürecek.\n</string>
+    <string name="home_turning_off_view_once_media_switches">Tek Seferlik Medya\'yı kapatmak PwrWhatsApp\'ı standart bağlantıya geri döndürür.\n\n</string>
     <string name="home_experimental_linking_as_android_can_carry">• Deneysel: Android olarak bağlanmak, standart bağlantıya göre WhatsApp tarafından hesabın işaretlenme riskini artırabilir.</string>
     <string name="home_your_local_chats_and_saved_media">• Yerel sohbetleriniz ve kaydedilen medyanız bu telefonda kalır.\n</string>
     <string name="home_re_linking_uses_qr_code_only">• Yeniden bağlama yalnızca QR kodla yapılır (bu modda telefon numarasıyla bağlama kapalıdır).\n</string>
-    <string name="home_wupp_will_sign_out_this_session_2">• Wupp bu oturumu kapatacak ve sizi doğrudan QR kod ekranına götürecek.\n</string>
+    <string name="home_wupp_will_sign_out_this_session_2">• PwrWhatsApp bu oturumu kapatacak ve sizi doğrudan QR kod ekranına götürecek.\n</string>
     <string name="home_to_receive_and_save_view_once">Tek seferlik fotoğraf, video ve sesli notları almak ve kaydetmek için hesabınızı Android cihaz olarak yeniden bağlamanız gerekir.\n\n</string>
     <string name="home_turn_off_view_once_media">Tek Seferlik Medya kapatılsın mı?</string>
     <string name="home_enable_view_once_media">Tek Seferlik Medya açılsın mı?</string>
@@ -906,7 +906,7 @@
     <string name="settings_page_chats">Sohbetler</string>
     <string name="settings_page_home">Ana ekran</string>
     <string name="settings_page_storage">Depolama ve veri</string>
-    <string name="settings_page_help">Yardım ve geri bildirim</string>
+    <string name="settings_page_help">Tanılama</string>
     <string name="settings_page_updates">Uygulama güncellemeleri</string>
     <string name="settings_page_account_sub">Hesap değiştir, yedek, bağlantılar</string>
     <string name="settings_page_privacy_sub">Engellenenler, uygulama kilidi</string>
@@ -917,14 +917,14 @@
     <string name="settings_page_notifications_sub">Mesaj sesleri, okundu penceresi</string>
     <string name="settings_page_calls_sub">Arama modu, bilinmeyen arayanlar</string>
     <string name="settings_page_storage_sub">Otomatik indirme, galeri, kaydedilenler</string>
-    <string name="settings_page_help_sub">Hata bildir, topluluk, kayıtlar</string>
+    <string name="settings_page_help_sub">Günlükler ve çökme raporları</string>
     <string name="settings_page_updates_sub">Yeni sürümleri denetle</string>
     <string name="settings_group_backup">Ayar yedeği</string>
     <string name="settings_group_app_lock">Uygulama kilidi</string>
     <string name="settings_group_others_see">Başkalarının gördükleri</string>
-    <string name="settings_group_wupp_keeps">Wupp\'ın sakladıkları</string>
+    <string name="settings_group_wupp_keeps">PwrWhatsApp\'ın sakladıkları</string>
     <string name="settings_group_on_screen">Bu ekranda</string>
-    <string name="settings_stealth_footer">Bu ayarlar yalnızca Wupp\'ın yaptıklarını değiştirir. Telefonundaki WhatsApp eskisi gibi çalışır.</string>
+    <string name="settings_stealth_footer">Bu ayarlar yalnızca PwrWhatsApp\'ın yaptıklarını değiştirir. Telefonundaki WhatsApp eskisi gibi çalışır.</string>
     <string name="settings_offline_hero_title">Çevrimdışı mod</string>
     <string name="settings_offline_hero_sub">WhatsApp ile eşitlemeyi durdurur. İnternetin açık kalır.</string>
     <string name="settings_group_display">Görünüm</string>
@@ -934,7 +934,7 @@
     <string name="settings_group_status">Durum</string>
     <string name="settings_group_contact_names">Kişi adları</string>
     <string name="settings_group_motion">Hız ve animasyon</string>
-    <string name="settings_group_keep_running">Wupp\'ı açık tut</string>
+    <string name="settings_group_keep_running">PwrWhatsApp\'ı açık tut</string>
     <string name="settings_group_messages">Mesajlar</string>
     <string name="settings_group_call_mode">Arama modu</string>
     <string name="settings_group_incoming_calls">Gelen aramalar</string>
@@ -996,9 +996,9 @@
     <string name="home_flip">Çevir</string>
     <string name="home_swap">Yer değiştir</string>
     <string name="home_video_preview_tap_action">Video önizlemeye dokunma işlemi</string>
-    <string name="home_enables_whatsapp_s_official_silence_unknown">Wupp\'ın yerel filtresiyle birlikte WhatsApp\'ın resmi Bilinmeyen arayanları sessize al ayarını tüm hesabınızda açar. Kayıtsız numaralar asla çalmaz veya açılır pencere göstermez, reddedilmez ve ulaşılamaz olarak görünmez; kayıtlı kişiler normal şekilde çalar.</string>
+    <string name="home_enables_whatsapp_s_official_silence_unknown">PwrWhatsApp\'ın yerel filtresiyle birlikte WhatsApp\'ın resmi Bilinmeyen arayanları sessize al ayarını tüm hesabınızda açar. Kayıtsız numaralar asla çalmaz veya açılır pencere göstermez, reddedilmez ve ulaşılamaz olarak görünmez; kayıtlı kişiler normal şekilde çalar.</string>
     <string name="home_quietly_silence_unsaved_numbers_without_declining">Kayıtsız numaraları reddetmeden sessizce susturur; kayıtlı kişiler normal şekilde çalar</string>
-    <string name="home_silences_wupp_s_incoming_ringtone_and">Bu telefonda resmi WhatsApp yüklüyse Wupp\'ın gelen arama zil sesini ve açılır penceresini susturur.</string>
+    <string name="home_silences_wupp_s_incoming_ringtone_and">Bu telefonda resmi WhatsApp yüklüyse PwrWhatsApp\'ın gelen arama zil sesini ve açılır penceresini susturur.</string>
     <string name="home_let_official_whatsapp_ring_instead">Bunun yerine resmi WhatsApp çalsın</string>
     <string name="home_in_app_calling_setup_amp_mode">Uygulama içi arama kurulumu ve modu</string>
     <string name="home_active_backend">Etkin altyapı: %1$s</string>
@@ -1025,7 +1025,7 @@
     <string name="home_hide_read_receipts">Okundu bilgisini gizle</string>
     <string name="home_asks_for_confirmation_before_sending_messages">Hayalet Mod açıkken mesaj, medya veya tepki göndermeden önce onay ister.</string>
     <string name="home_outbound_activity_confirmation">Giden etkinlik onayı</string>
-    <string name="home_keeps_your_online_status_typing_indicator">Mesaj gönderseniz bile çevrimiçi durumunuzu, yazıyor göstergenizi ve son görülmenizi gizli tutar. Wupp arka planda pasif kaldığı için resmi WhatsApp uygulamanız çevrimdışıysa gönderenler tek tik görebilir.</string>
+    <string name="home_keeps_your_online_status_typing_indicator">Mesaj gönderseniz bile çevrimiçi durumunuzu, yazıyor göstergenizi ve son görülmenizi gizli tutar. PwrWhatsApp arka planda pasif kaldığı için resmi WhatsApp uygulamanız çevrimdışıysa gönderenler tek tik görebilir.</string>
     <string name="home_ghost_mode_freeze_last_seen">Hayalet Mod (son görülmeyi dondur)</string>
     <string name="home_offline_mode_pause_sync">Çevrimdışı mod (senkronizasyonu duraklat)</string>
     <string name="home_privacy_stealth_amp_security">Gizlilik, Gizli Mod ve Güvenlik</string>
@@ -1041,7 +1041,7 @@
     <string name="home_view_all">Tümünü gör (%1$s)</string>
     <string name="home_show_less">Daha az göster</string>
     <string name="home_open_whatsapp">WhatsApp\'ı aç</string>
-    <string name="home_whatsapp_only_allows_creating_new_communities">WhatsApp yeni topluluk oluşturmaya yalnızca ana WhatsApp uygulamasından izin veriyor. Topluluğu orada oluşturun, Wupp\'a otomatik olarak senkronize olur.</string>
+    <string name="home_whatsapp_only_allows_creating_new_communities">WhatsApp yeni topluluk oluşturmaya yalnızca ana WhatsApp uygulamasından izin veriyor. Topluluğu orada oluşturun, PwrWhatsApp\'a otomatik olarak senkronize olur.</string>
     <string name="home_channel_updates">Kanal güncellemeleri</string>
     <string name="home_add_status">Durum ekle</string>
     <string name="home_text_status">Yazılı durum</string>
@@ -1099,7 +1099,7 @@
     <string name="main_view_model_unable_to_launch_apk_installer">APK yükleyici başlatılamadı</string>
     <string name="main_view_model_unable_to_save_apk_to_downloads">APK İndirilenler\'e kaydedilemedi</string>
     <string name="main_view_model_saved_apk_to">APK şuraya kaydedildi: %1$s</string>
-    <string name="main_view_model_you_re_on_the_latest_wupp">Wupp\'ın en son sürümünü kullanıyorsunuz (v%1$s)</string>
+    <string name="main_view_model_you_re_on_the_latest_wupp">PwrWhatsApp\'ın en son sürümünü kullanıyorsunuz (v%1$s)</string>
     <string name="main_view_model_error">Hata: %1$s</string>
     <string name="main_view_model_export_failed">Dışa aktarma başarısız: %1$s</string>
     <string name="main_view_model_saved_to">%1$s konumuna kaydedildi (%2$s)</string>
@@ -1137,8 +1137,8 @@
     <string name="main_view_model_forwarded_message">Mesaj iletildi</string>
     <string name="main_view_model_failed_to_send_contact">Kişi gönderilemedi</string>
     <string name="main_view_model_send_failed">Gönderilemedi</string>
-    <string name="main_view_model_connecting_wupp_back_live">Wupp yeniden canlıya bağlanıyor…</string>
-    <string name="main_view_model_wupp_is_now_offline_sync_paused">Wupp artık çevrimdışı: senkronizasyon duraklatıldı</string>
+    <string name="main_view_model_connecting_wupp_back_live">PwrWhatsApp yeniden canlıya bağlanıyor…</string>
+    <string name="main_view_model_wupp_is_now_offline_sync_paused">PwrWhatsApp artık çevrimdışı: senkronizasyon duraklatıldı</string>
     <string name="main_view_model_hold_on_switching_connection_state">Bir saniye, bağlantı durumu değiştiriliyor</string>
     <string name="main_view_model_unable_to_switch_view_once_mode">Tek Seferlik modu değiştirilemedi</string>
     <string name="main_view_model_re_link_your_account_in_standard">Hesabınızı standart modda yeniden bağlayın</string>
@@ -1169,8 +1169,8 @@
     <string name="main_view_model_saved_sticker_to_my_stickers">Çıkartma Çıkartmalarım\'a kaydedildi</string>
     <string name="main_view_model_unsupported_font_file_use_ttf_or">Desteklenmeyen yazı tipi dosyası (.ttf veya .otf kullanın)</string>
     <string name="main_view_model_custom_font_applied">Özel yazı tipi uygulandı</string>
-    <string name="main_view_model_turned_off_in_wupp_whatsapp_account">Wupp\'ta kapatıldı (WhatsApp hesap senkronizasyonu başarısız)</string>
-    <string name="main_view_model_silencing_unknown_callers_in_wupp_whatsapp">Bilinmeyen arayanlar Wupp\'ta susturuluyor (WhatsApp hesap senkronizasyonu bekleniyor)</string>
+    <string name="main_view_model_turned_off_in_wupp_whatsapp_account">PwrWhatsApp\'ta kapatıldı (WhatsApp hesap senkronizasyonu başarısız)</string>
+    <string name="main_view_model_silencing_unknown_callers_in_wupp_whatsapp">Bilinmeyen arayanlar PwrWhatsApp\'ta susturuluyor (WhatsApp hesap senkronizasyonu bekleniyor)</string>
     <string name="main_view_model_silence_unknown_callers_turned_off">Bilinmeyen arayanları sessize alma kapatıldı</string>
     <string name="main_view_model_silence_unknown_callers_enabled_across_your">Bilinmeyen arayanları sessize alma tüm WhatsApp hesabınızda açıldı</string>
     <string name="main_view_model_failed_to_mark_status_as_viewed">Durum görüldü olarak işaretlenemedi</string>
@@ -1184,9 +1184,9 @@
     <string name="wa_realtime_download_this_media_before_forwarding">İletmeden önce bu medyayı indirin</string>
     <string name="wa_realtime_invalid_status_sender_jid">Geçersiz durum göndereni</string>
     <string name="wa_realtime_status_like_offline">WhatsApp\'a bağlı değil. Birazdan tekrar dene.</string>
-    <string name="wa_realtime_open_wupp_and_reconnect_before_sending">Konum göndermeden önce Wupp\'ı açıp yeniden bağlanın</string>
-    <string name="wa_realtime_open_wupp_and_reconnect_before_sending_2">Kişi göndermeden önce Wupp\'ı açıp yeniden bağlanın</string>
-    <string name="wa_realtime_open_wupp_and_reconnect_before_replying">Yanıtlamadan önce Wupp\'ı açıp yeniden bağlanın</string>
+    <string name="wa_realtime_open_wupp_and_reconnect_before_sending">Konum göndermeden önce PwrWhatsApp\'ı açıp yeniden bağlanın</string>
+    <string name="wa_realtime_open_wupp_and_reconnect_before_sending_2">Kişi göndermeden önce PwrWhatsApp\'ı açıp yeniden bağlanın</string>
+    <string name="wa_realtime_open_wupp_and_reconnect_before_replying">Yanıtlamadan önce PwrWhatsApp\'ı açıp yeniden bağlanın</string>
     <string name="wa_realtime_download_failed">İndirme başarısız oldu</string>
     <string name="wa_realtime_whatsapp_withheld_keys_on_primary_phone">WhatsApp anahtarları ana telefonda tuttu</string>
     <string name="wa_realtime_offline_go_live_to_download">Çevrimdışı: indirmek için canlıya geçin</string>
@@ -1207,7 +1207,7 @@
     <string name="wa_realtime_session_signed_out_tap_reload_qr">Oturum kapatıldı (%1$s). Yeniden bağlamak için QR\'ı yenile\'ye dokunun.</string>
     <string name="wa_realtime_logged_out">oturum kapatıldı</string>
     <string name="wa_realtime_session_rejected_401_unauthorized_tap_reload">Oturum reddedildi (401 yetkisiz). Yeniden bağlamak için QR\'ı yenile\'ye dokunun.</string>
-    <string name="wa_realtime_link_not_finished">WhatsApp bağlantıyı tamamlanmadan iptal etti. Yeniden bağlayın ve onaylarken Wupp\'ı kapatmayın.</string>
+    <string name="wa_realtime_link_not_finished">WhatsApp bağlantıyı tamamlanmadan iptal etti. Yeniden bağlayın ve onaylarken PwrWhatsApp\'ı kapatmayın.</string>
     <string name="wa_realtime_whatsapp_rejected_this_link_516_device">WhatsApp bu bağlantıyı reddetti (516 cihaz kaldırıldı). Resmi WhatsApp\'ta kullanmadığınız bağlı cihazları kaldırın, bir dakika bekleyin ve QR\'ı yenile\'ye dokunun.</string>
     <string name="wa_realtime_couldn_t_open_this_meta_ai">Bu Meta AI yanıtı açılamadı.</string>
     <string name="wa_realtime_view_once_photo">Tek seferlik fotoğraf</string>
@@ -1247,7 +1247,7 @@
     <string name="call_state_connecting_to_whatsapp">WhatsApp\'a bağlanılıyor…</string>
     <string name="call_state_connect_to_whatsapp_before_placing_calls">Arama yapmadan önce WhatsApp\'a bağlanın</string>
     <string name="call_foreground_end_call">Aramayı bitir</string>
-    <string name="call_foreground_incoming_and_ongoing_wupp_voice_video">Gelen ve süren Wupp sesli/görüntülü aramaları</string>
+    <string name="call_foreground_incoming_and_ongoing_wupp_voice_video">Gelen ve süren PwrWhatsApp sesli/görüntülü aramaları</string>
     <string name="call_foreground_voice_amp_video_calls">Sesli ve görüntülü aramalar</string>
     <string name="scheduled_repeat_type_once_label">Bir kez</string>
     <string name="scheduled_repeat_type_daily_label">Her gün</string>
@@ -1294,15 +1294,15 @@
     <string name="call_backend_mode_off_title">Resmi WhatsApp uygulaması</string>
     <string name="call_backend_mode_off_subtitle">Gelen ve giden aramaları resmi WhatsApp uygulamasına devreder</string>
     <string name="call_backend_mode_smart_warm_title">Uygulama içi yerel VoIP (pil dengeli)</string>
-    <string name="call_backend_mode_smart_warm_subtitle">Uçtan uca şifreli sesli ve görüntülü aramaları doğrudan Wupp içinde yapın ve cevaplayın</string>
+    <string name="call_backend_mode_smart_warm_subtitle">Uçtan uca şifreli sesli ve görüntülü aramaları doğrudan PwrWhatsApp içinde yapın ve cevaplayın</string>
     <string name="call_backend_mode_always_ready_title">Uygulama içi yerel VoIP (önerilen)</string>
-    <string name="call_backend_mode_always_ready_subtitle">Tek Wupp bağlı cihazınızda anında yerel sesli ve görüntülü arama</string>
+    <string name="call_backend_mode_always_ready_subtitle">Tek PwrWhatsApp bağlı cihazınızda anında yerel sesli ve görüntülü arama</string>
     <string name="anti_call_mode_off_title">Arama Engelleyici kapalı</string>
     <string name="anti_call_mode_off_subtitle">Gelen WhatsApp aramalarını normal şekilde alın</string>
     <string name="anti_call_mode_silence_unsaved_subtitle">Kayıtsız numaralardan gelen aramaları reddetmeden sessizce susturur; kayıtlı kişiler normal şekilde çalar</string>
     <string name="anti_call_mode_silence_unsaved_badgelabel">BİLİNMEYENİ SUSTUR</string>
     <string name="anti_call_mode_silence_all_title">Tüm aramaları sustur</string>
-    <string name="anti_call_mode_silence_all_subtitle">Arayana ret göndermeden Wupp\'ta zil sesini ve açılır pencereyi kapatır</string>
+    <string name="anti_call_mode_silence_all_subtitle">Arayana ret göndermeden PwrWhatsApp\'ta zil sesini ve açılır pencereyi kapatır</string>
     <string name="anti_call_mode_silence_all_badgelabel">SUSTUR</string>
     <string name="anti_call_mode_reject_all_title">Tüm aramaları otomatik reddet</string>
     <string name="anti_call_mode_reject_all_subtitle">Gelen her WhatsApp aramasını otomatik reddeder</string>
@@ -1317,7 +1317,7 @@
     <string name="home_layout_preset_classic_label">Klasik</string>
     <string name="home_layout_preset_ios_inspired_label">iOS esintili</string>
     <string name="home_layout_preset_compact_label">Kompakt</string>
-    <string name="home_accent_style_emerald_label">Wupp Nanesi</string>
+    <string name="home_accent_style_emerald_label">PwrWhatsApp Nanesi</string>
     <string name="home_accent_style_ocean_label">Okyanus</string>
     <string name="home_accent_style_violet_label">İris</string>
     <string name="home_accent_style_amber_label">Kehribar</string>
@@ -1388,13 +1388,13 @@
     <string name="stealth_matrix_private_group">Gizli grup</string>
     <string name="stealth_matrix_private_channel">Gizli kanal</string>
     <string name="wupp_updater_tap_to_review_changelog_and_download">Değişiklikleri incelemek ve güncellemeyi indirmek için dokunun.</string>
-    <string name="wupp_updater_notifies_when_a_new_wupp_release">GitHub\'da yeni bir Wupp sürümü yayınlandığında bildirir</string>
-    <string name="wupp_updater_wupp_updates">Wupp güncellemeleri</string>
+    <string name="wupp_updater_notifies_when_a_new_wupp_release">GitHub\'da yeni bir PwrWhatsApp sürümü yayınlandığında bildirir</string>
+    <string name="wupp_updater_wupp_updates">PwrWhatsApp güncellemeleri</string>
     <string name="wupp_updater_github_api_returned_http">GitHub API HTTP %1$s döndürdü</string>
     <string name="wupp_updater_github_api">GitHub API (%1$s): %2$s</string>
     <string name="wupp_updater_invalid_github_repository">Geçersiz GitHub deposu: %1$s</string>
     <string name="wupp_updater_apk_file_not_found">APK dosyası bulunamadı: %1$s</string>
-    <string name="wupp_updater_allow_install_unknown_apps_for_wupp">Wupp için \"Bilinmeyen uygulamaları yükle\"ye izin verin, sonra tekrar Şimdi yükle\'ye dokunun.</string>
+    <string name="wupp_updater_allow_install_unknown_apps_for_wupp">PwrWhatsApp için \"Bilinmeyen uygulamaları yükle\"ye izin verin, sonra tekrar Şimdi yükle\'ye dokunun.</string>
     <string name="wupp_updater_could_not_open_downloads_output_stream">İndirilenler çıkış akışı açılamadı</string>
     <string name="wupp_updater_could_not_create_file_in_downloads">İndirilenler\'de dosya oluşturulamadı</string>
     <string name="wupp_updater_downloaded_apk_file_is_missing">İndirilen APK dosyası bulunamadı</string>
@@ -1410,7 +1410,7 @@
     <string name="update_install_receiver_not_enough_free_storage_space_to">Bu güncellemeyi yüklemek için yeterli boş alan yok.</string>
     <string name="update_install_receiver_blocked_by_play_protect">Google Play Protect güncellemeyi durdurdu. Tekrar \"Şimdi yükle\" seçeneğine, ardından uyarıdaki \"Yine de yükleyin\" seçeneğine dokunun (\"Diğer ayrıntılar\" altında olabilir).</string>
     <string name="update_install_receiver_this_apk_is_incompatible_with_your">Bu APK cihazınızın işlemcisi veya Android sürümüyle uyumlu değil. GitHub\'daki evrensel APK\'yı deneyin.</string>
-    <string name="update_install_receiver_app_signature_conflict_uninstall_your_current">Uygulama imzası çakışması: Önce mevcut Wupp sürümünüzü kaldırın, sonra bu güncellemeyi yükleyin.</string>
+    <string name="update_install_receiver_app_signature_conflict_uninstall_your_current">Uygulama imzası çakışması: Önce mevcut PwrWhatsApp sürümünüzü kaldırın, sonra bu güncellemeyi yükleyin.</string>
     <string name="update_install_receiver_unable_to_open_android_system_installer">Android sistem yükleyici onayı açılamadı</string>
     <string name="call_models_whatsapp_doesn_t_let_this_account">WhatsApp bu hesabın bağlı bir cihazdan grup araması başlatmasına henüz izin vermiyor. Aramayı telefonunuzdan başlatın.</string>
     <string name="notification_action_receiver_unable_to_mark_as_read">Okundu olarak işaretlenemedi</string>
@@ -1425,17 +1425,17 @@
     <string name="voice_note_playback_controls_for_voice_note_background_playback">Sesli notları arka planda oynatma kontrolleri</string>
     <string name="voice_note_playback_voice_note_playback">Sesli not oynatma</string>
     <string name="settings_backup_this_file_doesn_t_contain_any">Bu dosya hiç ayar içermiyor.</string>
-    <string name="settings_backup_this_file_was_made_by_a">Bu dosya daha yeni bir Wupp ile oluşturulmuş. Uygulamayı güncelleyip tekrar deneyin.</string>
+    <string name="settings_backup_this_file_was_made_by_a">Bu dosya daha yeni bir PwrWhatsApp ile oluşturulmuş. Uygulamayı güncelleyip tekrar deneyin.</string>
     <string name="settings_backup_the_settings_file_is_missing_its">Ayar dosyasında biçim sürümü eksik.</string>
-    <string name="settings_backup_this_json_isn_t_a_wupp">Bu JSON bir Wupp ayar dışa aktarımı değil.</string>
+    <string name="settings_backup_this_json_isn_t_a_wupp">Bu JSON bir PwrWhatsApp ayar dışa aktarımı değil.</string>
     <string name="settings_backup_this_isn_t_valid_json">Bu geçerli bir JSON değil.</string>
-    <string name="settings_backup_this_file_is_too_big_to">Bu dosya bir Wupp ayar dışa aktarımı olamayacak kadar büyük.</string>
+    <string name="settings_backup_this_file_is_too_big_to">Bu dosya bir PwrWhatsApp ayar dışa aktarımı olamayacak kadar büyük.</string>
     <string name="settings_backup_the_json_is_empty">JSON boş.</string>
     <string name="account_primary_account">Ana hesap</string>
     <string name="account_account">Hesap %1$s</string>
     <string name="main_unlock_locked_chats_to_open_this">Bu sohbeti açmak için kilitli sohbetlerin kilidini açın</string>
     <string name="main_exit">Çık</string>
-    <string name="main_this_device_runs_a_32_bit">Bu cihaz 32 bit işlemci (armeabi-v7a) kullanıyor. Wupp\'ın yerel motorunu yükleyebilmesi için 64 bit cihaz (arm64-v8a) gerekir.</string>
+    <string name="main_this_device_runs_a_32_bit">Bu cihaz 32 bit işlemci (armeabi-v7a) kullanıyor. PwrWhatsApp\'ın yerel motorunu yükleyebilmesi için 64 bit cihaz (arm64-v8a) gerekir.</string>
     <string name="main_unsupported_architecture">Desteklenmeyen mimari</string>
     <string name="call_audio_route_earpiece_label">Ahize</string>
     <string name="call_audio_route_speaker_label">Hoparlör</string>
@@ -1445,8 +1445,8 @@
     <string name="outbound_quality_mode_hd_label">HD (4096 px)</string>
     <string name="outbound_quality_mode_original_label">Orijinal (en yüksek kalite)</string>
     <string name="outbound_quality_mode_gif_label">GIF</string>
-    <string name="wupp_updater_prerelease_available">Wupp %1$s (ön sürüm) mevcut</string>
-    <string name="wupp_updater_release_available">Wupp %1$s mevcut</string>
+    <string name="wupp_updater_prerelease_available">PwrWhatsApp %1$s (ön sürüm) mevcut</string>
+    <string name="wupp_updater_release_available">PwrWhatsApp %1$s mevcut</string>
     <string name="calling_setup_needed">Gerekli</string>
     <string name="calling_setup_mic_camera_status">Mikrofon: %1$s · Kamera: %2$s</string>
     <string name="full_screen_status_viewer_status_lower">durum</string>
@@ -1472,10 +1472,10 @@
     <string name="chat_delete_messages_title">%1$s mesaj silinsin mi?</string>
     <string name="contact_info_off_ghost">Kapalı (Hayalet)</string>
     <string name="contact_info_privacy_summary">Okundu bilgisi: %1$s · Dinlendi bilgisi: %2$s · Canlı yazıyor: %3$s</string>
-    <string name="home_delete_chat_sync_one">Bu sohbeti Wupp\'tan siler ve silme işlemini ana telefonunuzdaki WhatsApp ile senkronize eder.</string>
-    <string name="home_delete_chat_sync_many">Bu sohbetleri Wupp\'tan siler ve silme işlemini ana telefonunuzdaki WhatsApp ile senkronize eder.</string>
-    <string name="home_delete_chat_local_one">Bu sohbetteki mesajlar yalnızca Wupp\'ın yerel önbelleğinden kaldırılacak.</string>
-    <string name="home_delete_chat_local_many">Bu sohbetlerdeki mesajlar yalnızca Wupp\'ın yerel önbelleğinden kaldırılacak.</string>
+    <string name="home_delete_chat_sync_one">Bu sohbeti PwrWhatsApp\'tan siler ve silme işlemini ana telefonunuzdaki WhatsApp ile senkronize eder.</string>
+    <string name="home_delete_chat_sync_many">Bu sohbetleri PwrWhatsApp\'tan siler ve silme işlemini ana telefonunuzdaki WhatsApp ile senkronize eder.</string>
+    <string name="home_delete_chat_local_one">Bu sohbetteki mesajlar yalnızca PwrWhatsApp\'ın yerel önbelleğinden kaldırılacak.</string>
+    <string name="home_delete_chat_local_many">Bu sohbetlerdeki mesajlar yalnızca PwrWhatsApp\'ın yerel önbelleğinden kaldırılacak.</string>
     <string name="home_one_chat_hidden">1 sohbet gizli</string>
     <string name="home_chats_hidden">%1$s sohbet gizli</string>
     <string name="home_follow_device_clock">Cihazı izle (%1$s)</string>
@@ -1516,12 +1516,12 @@
     <string name="ui_call_rotate_peer_video_90">Karşı tarafın videosunu döndür (+90°)</string>
     <string name="ui_call_minimize_call">Aramayı küçült</string>
     <string name="ui_calling_setup_voice_video_calling">Sesli ve görüntülü arama</string>
-    <string name="ui_calling_setup_wupp_makes_and_answers_end">Wupp, bağlı oturumunuz üzerinden uçtan uca şifreli sesli ve görüntülü aramalar yapar ve cevaplar. İkinci bir tarayıcı bağlantısı gerekmez.</string>
+    <string name="ui_calling_setup_wupp_makes_and_answers_end">PwrWhatsApp, bağlı oturumunuz üzerinden uçtan uca şifreli sesli ve görüntülü aramalar yapar ve cevaplar. İkinci bir tarayıcı bağlantısı gerekmez.</string>
     <string name="ui_calling_setup_mic_camera_access">Mikrofon ve kamera erişimi</string>
     <string name="ui_calling_setup_allow">İzin ver</string>
     <string name="ui_calling_setup_open_official_whatsapp_app">Resmi WhatsApp uygulamasını aç</string>
-    <string name="ui_calling_setup_avoid_double_call_ringing">Bildirimleri yalnızca Wupp\'tan al</string>
-    <string name="ui_calling_setup_to_let_wupp_ring_alone">Aşağıya dokunun ve bildirimlerini kapatın. Aramaları hâlâ çalıyorsa uygulamayı açın ve Ayarlar → Bildirimler → Aramalar → Zil sesini Sessiz yapın. (Android, Wupp\'ın başka bir uygulamanın ayarlarını değiştirmesine izin vermez.)</string>
+    <string name="ui_calling_setup_avoid_double_call_ringing">Bildirimleri yalnızca PwrWhatsApp\'tan al</string>
+    <string name="ui_calling_setup_to_let_wupp_ring_alone">Aşağıya dokunun ve bildirimlerini kapatın. Aramaları hâlâ çalıyorsa uygulamayı açın ve Ayarlar → Bildirimler → Aramalar → Zil sesini Sessiz yapın. (Android, PwrWhatsApp\'ın başka bir uygulamanın ayarlarını değiştirmesine izin vermez.)</string>
     <string name="ui_calling_setup_call_ringing_setup">Çift bildirimleri durdur</string>
     <string name="ui_calling_setup_later">Daha sonra</string>
     <string name="ui_account_switcher_whatsapp_accounts">WhatsApp hesapları</string>
@@ -1536,7 +1536,7 @@
     <string name="ui_account_switcher_create_switch">Oluştur ve geç</string>
     <string name="ui_account_switcher_rename_account">Hesabı yeniden adlandır</string>
     <string name="ui_account_switcher_account_label">Hesap etiketi</string>
-    <string name="ui_account_switcher_this_deletes_this_account_s">Bu işlem, bu hesabın bu telefondaki yerel Wupp veritabanını, bağlı oturum anahtarlarını ve kasa medyasını siler. Ana WhatsApp uygulamanızı etkilemez.</string>
+    <string name="ui_account_switcher_this_deletes_this_account_s">Bu işlem, bu hesabın bu telefondaki yerel PwrWhatsApp veritabanını, bağlı oturum anahtarlarını ve kasa medyasını siler. Ana WhatsApp uygulamanızı etkilemez.</string>
     <string name="ui_chat_emoji_picker_dock_sticker_options">Çıkartma seçenekleri</string>
     <string name="ui_chat_emoji_picker_dock_delete_custom_sticker">Özel çıkartmayı sil</string>
     <string name="ui_chat_peek_popup_edited">Düzenlendi</string>
@@ -1574,7 +1574,7 @@
     <string name="ui_git_hub_send_to_github">GitHub\'a gönder</string>
     <string name="ui_git_hub_summary">Özet</string>
     <string name="ui_git_hub_details">Ayrıntılar</string>
-    <string name="ui_git_hub_attach_wupp_device_info">Wupp ve cihaz bilgisini ekle</string>
+    <string name="ui_git_hub_attach_wupp_device_info">PwrWhatsApp ve cihaz bilgisini ekle</string>
     <string name="ui_git_hub_open_github">GitHub\'ı aç</string>
     <string name="ui_git_hub_copy">Kopyala</string>
     <string name="ui_git_hub_what_s_new">Yenilikler</string>
@@ -1584,7 +1584,7 @@
     <string name="ui_git_hub_retry_download">İndirmeyi tekrar dene</string>
     <string name="ui_git_hub_install_now">Şimdi yükle</string>
     <string name="ui_git_hub_download_in_background">Arka planda indir</string>
-    <string name="ui_git_hub_if_google_play_protect_shows">Google Play Protect Wupp için uyarı gösterirse \"Uygulamayı tara\" seçeneğine ya da \"Diğer ayrıntılar\" ve ardından \"Yine de yükleyin\" seçeneğine dokunun. GitHub\'dan yüklenen uygulamalar için bu normaldir.</string>
+    <string name="ui_git_hub_if_google_play_protect_shows">Google Play Protect PwrWhatsApp için uyarı gösterirse \"Uygulamayı tara\" seçeneğine ya da \"Diğer ayrıntılar\" ve ardından \"Yine de yükleyin\" seçeneğine dokunun. GitHub\'dan yüklenen uygulamalar için bu normaldir.</string>
     <string name="ui_git_hub_download_to_device">Cihaza indir</string>
     <string name="ui_git_hub_open_the_web">Web\'i aç</string>
     <string name="ui_home_appearance_home_appearance">Ana sayfa görünümü</string>
@@ -1610,13 +1610,13 @@
     <string name="ui_location_message_helper_optional_place_name_e_g">İsteğe bağlı yer adı (ör. Ev, Ofis)</string>
     <string name="ui_location_message_helper_send_this_location">Bu konumu gönder</string>
     <string name="ui_media_policy_hide_media_from_gallery">Medyayı galeriden gizle</string>
-    <string name="ui_media_policy_turn_on_for_contacts_or">Yeni fotoğraf ve videoları yalnızca Wupp içinde kalacak kişi veya gruplar için açın.</string>
+    <string name="ui_media_policy_turn_on_for_contacts_or">Yeni fotoğraf ve videoları yalnızca PwrWhatsApp içinde kalacak kişi veya gruplar için açın.</string>
     <string name="ui_media_policy_search_contacts_or_groups">Kişi veya grup ara</string>
     <string name="ui_media_policy_media_visibility_gallery">Medya görünürlüğü (Galeri)</string>
     <string name="ui_media_policy_show_newly_downloaded_media_from">Bu sohbetten yeni indirilen medyayı cihazınızın galerisinde göster</string>
     <string name="ui_media_vault_media_vault_locked">Medya kasası kilitli</string>
     <string name="ui_media_vault_biometric_or_pin_verification_required">Özel medya klasörlerini görmek için biyometrik veya PIN doğrulaması gerekir.</string>
-    <string name="ui_media_vault_enter_wupp_pin">Wupp PIN\'ini girin</string>
+    <string name="ui_media_vault_enter_wupp_pin">PwrWhatsApp PIN\'ini girin</string>
     <string name="ui_media_vault_unlock_vault">Kasanın kilidini aç</string>
     <string name="ui_media_vault_require_lock_to_open_vault">Kasayı açmak için kilit iste</string>
     <string name="ui_media_vault_protects_saved_view_once_statuses">Kaydedilen tek seferlikleri, durumları ve kayıtları korur</string>
@@ -1678,8 +1678,8 @@
     <string name="ui_sticker_studio_white_sticker_die_cut_border">Beyaz çıkartma kesim kenarlığı</string>
     <string name="ui_sticker_studio_save_to_pack">Pakete kaydet</string>
     <string name="ui_sticker_studio_save_send">Kaydet ve gönder</string>
-    <string name="ui_telegram_community_join_wupp_community">Wupp topluluğuna katıl</string>
-    <string name="ui_telegram_community_get_release_updates_share_feedback">Telegram grubumuzda sürüm güncellemelerini alın, geri bildirim paylaşın ve diğer Wupp kullanıcılarıyla sohbet edin.</string>
+    <string name="ui_telegram_community_join_wupp_community">PwrWhatsApp topluluğuna katıl</string>
+    <string name="ui_telegram_community_get_release_updates_share_feedback">Telegram grubumuzda sürüm güncellemelerini alın, geri bildirim paylaşın ve diğer PwrWhatsApp kullanıcılarıyla sohbet edin.</string>
     <string name="ui_telegram_community_you_can_also_find_this">Bunu istediğiniz zaman Ayarlar → Destek bölümünde de bulabilirsiniz.</string>
     <string name="ui_telegram_community_join_telegram">Telegram\'a katıl</string>
     <string name="ui_telegram_community_not_now">Şimdi değil</string>
@@ -1701,7 +1701,7 @@
     <string name="ui_whats_app_settings_about">Hakkımda</string>
     <string name="ui_whats_app_settings_quick_about_presets">Hazır Hakkımda metinleri</string>
     <string name="ui_whats_app_settings_account_read_receipts">Hesap okundu bilgisi</string>
-    <string name="ui_whats_app_settings_server_wide_toggle_wupp_ghost">Hesap genelinde ayar (Wupp Hayalet Mod sohbet bazında gizlilik ekler)</string>
+    <string name="ui_whats_app_settings_server_wide_toggle_wupp_ghost">Hesap genelinde ayar (PwrWhatsApp Hayalet Mod sohbet bazında gizlilik ekler)</string>
     <string name="ui_whats_app_settings_silence_unknown_callers">Bilinmeyen arayanları sessize al</string>
     <string name="ui_whats_app_settings_mute_calls_from_unsaved_numbers">WhatsApp hesabınızda kayıtlı olmayan numaralardan gelen aramaları sessize alın</string>
     <string name="ui_whats_app_settings_default_message_timer">Varsayılan mesaj süresi</string>
@@ -1717,7 +1717,7 @@
     <string name="ui_whats_app_settings_clearing_temp_cache_frees_temporary">Geçici önbelleği temizlemek, mesajlarınıza veya kayıtlı kasanıza dokunmadan geçici PDF önizlemelerini ve paylaşılan medya kopyalarını siler.</string>
     <string name="ui_whats_app_settings_clear_temp_cache">Geçici önbelleği temizle</string>
     <string name="ui_whats_app_settings_linked_companion_settings_scope">Bağlı cihazın ayar kapsamı</string>
-    <string name="ui_whats_app_settings_managed_directly_inside_wupp">Doğrudan Wupp içinde yönetilenler:</string>
+    <string name="ui_whats_app_settings_managed_directly_inside_wupp">Doğrudan PwrWhatsApp içinde yönetilenler:</string>
     <string name="ui_whats_app_settings_account_privacy_last_seen_online">• Hesap gizliliği (son görülme, çevrimiçi, fotoğraf, gruplar, bilinmeyen arayanları sessize alma, varsayılan süre)\n• Engellenen kişiler ve profil adı / Hakkımda\n• Hayalet Mod, Silme Koruması, Tek Seferlik ve medya otomatik indirme\n• Enter ile gönderme, sohbet yazı boyutu, duvar kağıdı, uygulama kilidi, bildirimler ve depolama önbelleği</string>
     <string name="ui_whats_app_settings_requires_official_whatsapp_primary_dev">Resmi WhatsApp gerektirenler (ana cihaz kilidi):</string>
     <string name="ui_whats_app_settings_two_step_verification_pin_passkeys">• İki adımlı doğrulama PIN\'i ve geçiş anahtarları\n• Telefon numarası değiştirme / hesap silme\n• Google Drive bulut yedekleri ve yerel sesli/görüntülü aramalar</string>
@@ -1740,7 +1740,7 @@
     <string name="ui_chat_save_edit">Düzenlemeyi kaydet</string>
     <string name="ui_chat_call_back">Geri ara</string>
     <string name="ui_chat_send_in_ghost_mode">Hayalet Modda gönderilsin mi?</string>
-    <string name="ui_chat_ghost_mode_is_active_wupp">Hayalet Mod açık. Wupp çevrimiçi durumunuzu ve son görülmenizi gizli tutacak, ancak mesaj göndermek bu sohbette yine de etkinlik oluşturur. Devam edilsin mi?</string>
+    <string name="ui_chat_ghost_mode_is_active_wupp">Hayalet Mod açık. PwrWhatsApp çevrimiçi durumunuzu ve son görülmenizi gizli tutacak, ancak mesaj göndermek bu sohbette yine de etkinlik oluşturur. Devam edilsin mi?</string>
     <string name="ui_chat_send_anyway">Yine de gönder</string>
     <string name="ui_chat_unsaved_number_warning">Kayıtsız numara uyarısı</string>
     <string name="ui_chat_this_number_isn_t_saved">Bu numara kişilerinizde kayıtlı değil ve senkronize edilmiş sohbet geçmişi yok. Bağlı bir cihazdan kayıtsız bir numarayla sohbet başlatmak WhatsApp\'ın Hata 463 spam kontrollerini tetikleyebilir.\n\nYine de gönderilsin mi, yoksa önce ana telefonunuzdan mı yazacaksınız?</string>
@@ -1773,14 +1773,14 @@
     <string name="ui_contact_info_reset_to_global">Genel ayara dön</string>
     <string name="ui_contact_info_group_admin">Grup yöneticisi</string>
     <string name="ui_first_install_setup_install_alongside_whatsapp_don_t">WhatsApp\'ın yanına yükleyin, yerine değil</string>
-    <string name="ui_first_install_setup_wupp_works_as_a_linked">Wupp bağlı bir yardımcı uygulama olarak çalışır. Aramalar, tek seferlik medya, bilinmeyen numaralara mesajlar ve 14 günlük cihaz bağlantınız için resmi WhatsApp\'ı yüklü tutun.</string>
+    <string name="ui_first_install_setup_wupp_works_as_a_linked">PwrWhatsApp bağlı bir yardımcı uygulama olarak çalışır. Aramalar, tek seferlik medya, bilinmeyen numaralara mesajlar ve 14 günlük cihaz bağlantınız için resmi WhatsApp\'ı yüklü tutun.</string>
     <string name="ui_first_install_setup_denied_a_prompt_by_mistake">Bir izni yanlışlıkla mı reddettiniz? Uygulama ayarlarını açın</string>
     <string name="ui_home_select_all">Tümünü seç</string>
     <string name="ui_home_linked_devices">Bağlı cihazlar</string>
     <string name="ui_home_switch_account">Hesap değiştir</string>
     <string name="ui_home_starred_messages">Yıldızlı mesajlar</string>
     <string name="ui_home_crash_log_captured">Çökme günlüğü kaydedildi</string>
-    <string name="ui_home_wupp_saved_a_crash_report">Wupp önceki oturumunuzdan bir çökme raporu kaydetti; kaydedebilir veya geliştiricilerle paylaşabilirsiniz.</string>
+    <string name="ui_home_wupp_saved_a_crash_report">PwrWhatsApp önceki oturumunuzdan bir çökme raporu kaydetti; kaydedebilir veya geliştiricilerle paylaşabilirsiniz.</string>
     <string name="ui_home_view_share_logs">Günlükleri görüntüle / paylaş</string>
     <string name="ui_home_dismiss">Kapat</string>
     <string name="ui_home_also_delete_on_whatsapp">WhatsApp\'ta da sil</string>
@@ -1813,7 +1813,7 @@
     <string name="select_contact_more_options">Diğer seçenekler</string>
     <string name="ui_home_new_contact">Yeni kişi</string>
     <string name="ui_home_link_companion_device">Yardımcı cihaz bağla</string>
-    <string name="ui_home_enter_your_full_phone_number">8 karakterli Wupp bağlantı kodu istemek için ülke koduyla birlikte tam telefon numaranızı girin (yalnızca rakam, ör. 905321234567):</string>
+    <string name="ui_home_enter_your_full_phone_number">8 karakterli PwrWhatsApp bağlantı kodu istemek için ülke koduyla birlikte tam telefon numaranızı girin (yalnızca rakam, ör. 905321234567):</string>
     <string name="ui_home_get_pair_code">Eşleştirme kodu al</string>
     <string name="ui_home_reconnect">Yeniden bağlan</string>
     <string name="ui_link_device_reload_qr">QR\'ı yenile</string>
@@ -1829,7 +1829,7 @@
     <string name="shortcut_new_chat_short">Yeni sohbet</string>
     <string name="shortcut_new_chat_long">Yeni bir sohbet başlat</string>
     <string name="shortcut_settings_short">Ayarlar</string>
-    <string name="shortcut_settings_long">Wupp ayarlarını aç</string>
+    <string name="shortcut_settings_long">PwrWhatsApp ayarlarını aç</string>
     <string name="shortcut_unavailable">Bu kısayol artık kullanılamıyor</string>
     <string name="ui_contact_info_add_shortcut">Ana ekrana ekle</string>
     <string name="ui_contact_info_add_shortcut_subtitle">Bu sohbete doğrudan bir kısayol sabitleyin</string>
@@ -1853,7 +1853,7 @@
     <string name="style_studio_ticks">Okundu bilgisi</string>
     <string name="style_studio_bubbles">Balon şekli</string>
     <string name="app_icon_title">Uygulama simgesi</string>
-    <string name="app_icon_note">Yeni simgenin ana ekranda görünmesi birkaç saniye sürebilir. Simge oradan kaybolursa Wupp\'ı uygulama listesinden yeniden ekleyin.</string>
+    <string name="app_icon_note">Yeni simgenin ana ekranda görünmesi birkaç saniye sürebilir. Simge oradan kaybolursa PwrWhatsApp\'ı uygulama listesinden yeniden ekleyin.</string>
     <string name="app_icon_changed">Uygulama simgesi değiştirildi</string>
     <string name="app_icon_failed">Uygulama simgesi değiştirilemedi</string>
     <string name="app_icon_classic">Klasik W</string>
@@ -1869,7 +1869,7 @@
     <string name="icon_pack_classic_label">Klasik</string>
     <string name="icon_pack_classic_tagline">Yumuşak, dolu ve tanıdık</string>
     <string name="icon_pack_thread_label">İnce çizgi</string>
-    <string name="icon_pack_thread_tagline">Wupp için çizilmiş ince çizgiler</string>
+    <string name="icon_pack_thread_tagline">PwrWhatsApp için çizilmiş ince çizgiler</string>
     <string name="icon_pack_pixel_label">Piksel</string>
     <string name="icon_pack_pixel_tagline">Kalın 12 bit ızgara</string>
     <string name="icon_pack_outline_label">Çerçeve</string>
@@ -1904,9 +1904,9 @@
     <string name="call_log_yesterday">Dün</string>
     <string name="call_log_no_missed">Cevapsız arama yok</string>
     <string name="call_log_call_back">Geri ara</string>
-    <string name="links_settings_title">WhatsApp bağlantılarını Wupp\'ta aç</string>
+    <string name="links_settings_title">WhatsApp bağlantılarını PwrWhatsApp\'ta aç</string>
     <string name="links_settings_subtitle">Dokunun, ardından Varsayılan olarak aç altında WhatsApp bağlantılarını açın</string>
-    <string name="links_opened_in_whatsapp">Wupp bu tür bağlantıları henüz açamıyor, bu yüzden WhatsApp\'ta açıldı</string>
+    <string name="links_opened_in_whatsapp">PwrWhatsApp bu tür bağlantıları henüz açamıyor, bu yüzden WhatsApp\'ta açıldı</string>
     <string name="links_cannot_open">Bu bağlantıyı açacak uygulama yok</string>
     <plurals name="invite_link_followers">
         <item quantity="one">%1$s takipçi</item>
@@ -1918,7 +1918,7 @@
     </plurals>
     <string name="links_settings_off">Kapalı. Bu bağlantılar hâlâ WhatsApp\'ta açılıyor. Dokun, Bağlantı ekle\'yi aç ve hepsini seç</string>
     <string name="links_settings_partial">%2$d bağlantı türünün %1$d tanesi için açık. Kalanları eklemek için dokun</string>
-    <string name="links_settings_on">Açık. WhatsApp bağlantıları Wupp\'ta açılır</string>
+    <string name="links_settings_on">Açık. WhatsApp bağlantıları PwrWhatsApp\'ta açılır</string>
     <string name="invite_link_channel">Kanal</string>
     <string name="invite_link_group">Grup</string>
     <string name="invite_link_needs_approval">Yeni üyeleri bir yönetici onaylamalı</string>
@@ -1926,7 +1926,7 @@
     <string name="invite_link_join">Gruba katıl</string>
     <string name="invite_link_open">Aç</string>
     <string name="invite_link_open_in_whatsapp">WhatsApp\'ta aç</string>
-    <string name="invite_link_lookup_failed">Wupp bu bağlantıyı yükleyemedi. WhatsApp\'ta açabilirsin.</string>
+    <string name="invite_link_lookup_failed">PwrWhatsApp bu bağlantıyı yükleyemedi. WhatsApp\'ta açabilirsin.</string>
     <string name="invite_link_offline">Takip etmek ya da katılmak için çevrimdışı modu kapat</string>
     <string name="invite_link_join_failed">Katılınamadı. Biraz sonra tekrar dene.</string>
     <string name="invite_link_request_sent">Katılma isteği gönderildi. Bir yöneticinin onaylaması gerekiyor.</string>
@@ -1947,15 +1947,15 @@
     <string name="ghost_profile_ghost">Hayalet</string>
     <string name="ghost_profile_switched_visible">Görünür profil açık</string>
     <string name="ghost_profile_switched_ghost">Hayalet profil açık</string>
-    <string name="hide_read_receipts_still_see_others">WhatsApp gizlilik ayarlarında okundu bilgisi açık olduğu sürece, başkaları mesajlarınızı okuyunca mavi tikleri görmeye devam edersiniz. Wupp yalnızca sizinkileri göndermeyi durdurur.</string>
+    <string name="hide_read_receipts_still_see_others">WhatsApp gizlilik ayarlarında okundu bilgisi açık olduğu sürece, başkaları mesajlarınızı okuyunca mavi tikleri görmeye devam edersiniz. PwrWhatsApp yalnızca sizinkileri göndermeyi durdurur.</string>
     <string name="settings_confirm_sticker_title">Çıkartmaları onayla</string>
     <string name="settings_confirm_sticker_subtitle">Dokunulan çıkartmayı göndermeden önce önizleme göster ve sor.</string>
     <string name="settings_status_auto_advance_title">Durumları otomatik geç</string>
     <string name="settings_status_auto_advance_subtitle">Sonraki duruma kendiliğinden geç. Kapatırsanız her durum siz dokunana kadar kalır.</string>
     <string name="settings_notify_group_bundle_title">Bildirimleri grupla</string>
     <string name="settings_notify_group_bundle_subtitle">Sohbet bildirimlerini WhatsApp gibi tek bir yığında topla.</string>
-    <string name="local_pin_added">Yalnızca Wupp\'ta sabitlendi. WhatsApp en fazla %1$d sabit sohbeti eşitler.</string>
-    <string name="local_pin_label">Wupp\'ta sabit</string>
+    <string name="local_pin_added">Yalnızca PwrWhatsApp\'ta sabitlendi. WhatsApp en fazla %1$d sabit sohbeti eşitler.</string>
+    <string name="local_pin_label">PwrWhatsApp\'ta sabit</string>
     <string name="last_seen_today_at">bugün %1$s</string>
     <string name="last_seen_yesterday_at">dün %1$s</string>
     <string name="last_seen_date_at">%1$s %2$s</string>
@@ -2049,7 +2049,7 @@
     <string name="camera_error_start">Kamera başlatılamadı.</string>
     <string name="camera_error_in_use">Kamera başka bir uygulama ya da arama tarafından kullanılıyor.</string>
     <string name="camera_error_disabled">Bu telefonda kamera kapalı.</string>
-    <string name="camera_error_no_camera">Wupp bu telefonda kamera bulamıyor.</string>
+    <string name="camera_error_no_camera">PwrWhatsApp bu telefonda kamera bulamıyor.</string>
     <string name="camera_retry">Tekrar dene</string>
     <string name="camera_use_phone_camera">Telefonun kamera uygulamasını kullan</string>
     <string name="camera_photo_failed">Fotoğraf çekilemedi. Tekrar deneyin.</string>
@@ -2058,7 +2058,7 @@
     <string name="camera_mic_needed">Sesli video çekmek için mikrofona izin verin.</string>
     <string name="camera_recording_muted">Ses olmadan kaydediliyor. Eklemek için Ayarlar\'dan mikrofona izin verin.</string>
     <string name="settings_in_app_camera_title">Uygulama içi kamera</string>
-    <string name="settings_in_app_camera_subtitle">Fotoğraf ve videoları doğrudan Wupp içinde çekin. Telefonunuzun kamera uygulamasını kullanmak için kapatın.</string>
+    <string name="settings_in_app_camera_subtitle">Fotoğraf ve videoları doğrudan PwrWhatsApp içinde çekin. Telefonunuzun kamera uygulamasını kullanmak için kapatın.</string>
     <plurals name="camera_selected_count">
         <item quantity="one">%1$d seçildi</item>
         <item quantity="other">%1$d seçildi</item>
@@ -2081,8 +2081,8 @@
     <string name="chat_lists_delete_confirm_body">Yalnızca liste silinir. Sohbetleriniz olduğu gibi kalır.</string>
     <string name="chat_lists_new_chip">Yeni liste</string>
     <string name="chat_lists_limit_reached">En fazla %1$d liste oluşturabilirsiniz</string>
-    <string name="history_clear_on_close_title">Wupp kapanınca geçmişi temizle</string>
-    <string name="history_clear_on_close_desc">Silinen, düzenlenen ve saklanan süreli mesajlar Wupp’u kapatıp yeniden açana kadar görünür. Sonra temizlenir.</string>
+    <string name="history_clear_on_close_title">PwrWhatsApp kapanınca geçmişi temizle</string>
+    <string name="history_clear_on_close_desc">Silinen, düzenlenen ve saklanan süreli mesajlar PwrWhatsApp’u kapatıp yeniden açana kadar görünür. Sonra temizlenir.</string>
     <string name="git_hub_logs_title">Raporunuza kayıt ekleyin</string>
     <string name="git_hub_logs_desc">GitHub bağlantıları dosya taşıyamaz. Kayıt dosyasını paylaşın, sonra GitHub’daki bildirime sürükleyin.</string>
     <string name="poll_label">Anket</string>
@@ -2110,7 +2110,7 @@
     <string name="poll_allow_multiple">Birden fazla cevaba izin ver</string>
     <string name="poll_send">Anketi gönder</string>
     <string name="poll_error_first_message">Bu sohbete anket göndermeden önce telefonunuzdan ilk mesajı gönderin</string>
-    <string name="poll_error_cannot_vote_here">Bu ankete Wupp’tan oy verilemiyor. Telefonunuzdan oy verin.</string>
+    <string name="poll_error_cannot_vote_here">Bu ankete PwrWhatsApp’tan oy verilemiyor. Telefonunuzdan oy verin.</string>
     <string name="poll_error_generic">Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="username_copy">Kullanıcı adını kopyala</string>
     <string name="username_copied">Kullanıcı adı kopyalandı</string>
@@ -2162,7 +2162,7 @@
     <string name="emoji_style_download_size">İndirmek için dokun (%1$s)</string>
     <string name="emoji_style_downloading">İndiriliyor…</string>
     <string name="emoji_style_download_failed">İndirme başarısız. Bağlantını kontrol edip tekrar dene.</string>
-    <string name="emoji_style_import_failed">Bu dosya Wupp’un kullanabileceği bir yazı tipi değil.</string>
+    <string name="emoji_style_import_failed">Bu dosya PwrWhatsApp’un kullanabileceği bir yazı tipi değil.</string>
     <string name="emoji_style_import_other">Başka bir yazı tipi içe aktar</string>
     <string name="emoji_style_remove">Yazı tipini kaldır</string>
     <string name="emoji_style_note">Bu telefondaki mesajlarda ve sohbet listesinde emojileri değiştirir. Yazı tipleri WhatsApp’tan değil, yapımcılarından gelir. Diğer kişiler kendi emojilerini görmeye devam eder.</string>
@@ -2193,14 +2193,14 @@
     <string name="chat_broadcast_message">Toplu mesaj</string>
     <string name="forward_many_times_one_chat">Birçok kez iletildi, bu yüzden aynı anda yalnızca bir sohbete gönderilebilir.</string>
     <string name="home_hide_forwarded_flag">İletildi etiketini gizle</string>
-    <string name="home_hide_forwarded_flag_info">Açıkken, Wupp\'tan ilettiğin mesajlar yeni mesaj olarak gönderilir ve alıcılar \"İletildi\" etiketini görmez. Kapalıyken WhatsApp\'taki gibi \"İletildi\" görünür.</string>
+    <string name="home_hide_forwarded_flag_info">Açıkken, PwrWhatsApp\'tan ilettiğin mesajlar yeni mesaj olarak gönderilir ve alıcılar \"İletildi\" etiketini görmez. Kapalıyken WhatsApp\'taki gibi \"İletildi\" görünür.</string>
     <string name="call_message">Mesaj</string>
     <string name="call_slide_to_accept">Yanıtlamak için kaydırın</string>
     <string name="call_full_screen_title">Kilit ekranında aramalar</string>
     <string name="call_full_screen_on">İzin verildi. Telefon kilitliyken aramalar tam ekran açılır.</string>
     <string name="call_full_screen_off">Kapalı. Telefon kilitliyken Android aramalar için yalnızca bildirim gösteriyor. İzin vermek için dokunun.</string>
     <string name="call_full_screen_prompt_title">Aramalar kilit ekranında gösterilsin mi?</string>
-    <string name="call_full_screen_prompt_body">Android, Wupp\'un arama ekranını engelliyor, bu yüzden telefon kilitliyken aramalar yalnızca bildirim olarak görünüyor. Düzeltmek için Wupp\'a tam ekran bildirim izni verin.</string>
+    <string name="call_full_screen_prompt_body">Android, PwrWhatsApp\'un arama ekranını engelliyor, bu yüzden telefon kilitliyken aramalar yalnızca bildirim olarak görünüyor. Düzeltmek için PwrWhatsApp\'a tam ekran bildirim izni verin.</string>
     <string name="call_full_screen_allow">İzin ver</string>
     <string name="call_full_screen_not_now">Şimdi değil</string>
     <string name="home_appearance_default_filter_title">Sohbetler şununla açılır</string>
@@ -2222,7 +2222,7 @@
         <item quantity="other">%1$d sohbetin sesi açıldı</item>
     </plurals>
     <string name="settings_status_keep_title">Durumları şu süre sakla</string>
-    <string name="settings_status_keep_subtitle">Başkalarının durumları WhatsApp’ta kaybolsa bile Wupp’ta bu süre kalır. Seninkiler yine 24 saat sonra gider. Daha uzun süre daha çok yer kaplar.</string>
+    <string name="settings_status_keep_subtitle">Başkalarının durumları WhatsApp’ta kaybolsa bile PwrWhatsApp’ta bu süre kalır. Seninkiler yine 24 saat sonra gider. Daha uzun süre daha çok yer kaplar.</string>
     <string name="settings_status_keep_default">24 saat (WhatsApp gibi)</string>
     <string name="reaction_quick_add_add_to_list">Listeye ekle</string>
     <string name="reaction_saved_added">%1$s tepkilerine eklendi. Kaldırmak için orada uzun bas.</string>
@@ -2240,9 +2240,9 @@
     <string name="settings_meta_ai_place_top">Üst çubukta</string>
     <string name="settings_meta_ai_place_off">Kapalı</string>
     <string name="applock_notif_content_title">Kilitliyken bildirimlerde mesajları göster</string>
-    <string name="applock_notif_content_subtitle">Wupp kilitliyken bile bildirimlerde adlar ve mesaj metni görünür. Kilitli sohbetler gizli kalır.</string>
-    <string name="share_nothing_readable">Wupp paylaşılan içeriği okuyamadı. Yeniden paylaşmayı dene.</string>
-    <string name="channel_post_cant_change">Bu kanal gönderisi Wupp’tan değiştirilemez. Telefonunu kullan.</string>
+    <string name="applock_notif_content_subtitle">PwrWhatsApp kilitliyken bile bildirimlerde adlar ve mesaj metni görünür. Kilitli sohbetler gizli kalır.</string>
+    <string name="share_nothing_readable">PwrWhatsApp paylaşılan içeriği okuyamadı. Yeniden paylaşmayı dene.</string>
+    <string name="channel_post_cant_change">Bu kanal gönderisi PwrWhatsApp’tan değiştirilemez. Telefonunu kullan.</string>
 
     <!-- Voice message transcripts -->
     <string name="voice_transcript_settings_title">Sesli mesaj dökümleri</string>

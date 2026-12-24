@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="channel_realtime_name">Synchronisation en temps réel de Wupp</string>
+    <string name="channel_realtime_name">Synchronisation en temps réel de PwrWhatsApp</string>
     <!-- Common -->
     <string name="common_cancel">Annuler</string>
     <string name="common_ok">OK</string>
@@ -105,13 +105,13 @@
     <string name="reaction_reset_defaults">Rétablir les émojis par défaut</string>
 
     <!-- App Lock (#18 & #20) -->
-    <string name="applock_prompt_title">Déverrouiller Wupp</string>
+    <string name="applock_prompt_title">Déverrouiller PwrWhatsApp</string>
     <string name="applock_prompt_subtitle">Utilisez le verrouillage de l’écran ou la biométrie de votre appareil</string>
     <string name="applock_no_device_lock">Aucun verrouillage de l’écran n’est configuré dans les paramètres Android.</string>
     <string name="applock_wrong_pin">Code PIN incorrect. Réessayez.</string>
-    <string name="applock_overlay_title">Wupp est verrouillé</string>
+    <string name="applock_overlay_title">PwrWhatsApp est verrouillé</string>
     <string name="applock_overlay_device_hint">Utilisez l’empreinte digitale, le déverrouillage par reconnaissance faciale ou le code de l’appareil. La synchronisation continue en arrière-plan.</string>
-    <string name="applock_overlay_pin_hint">Saisissez votre code PIN Wupp. La synchronisation reste active en arrière-plan pendant le verrouillage.</string>
+    <string name="applock_overlay_pin_hint">Saisissez votre code PIN PwrWhatsApp. La synchronisation reste active en arrière-plan pendant le verrouillage.</string>
     <string name="applock_unlock_button">Déverrouiller avec le verrouillage de l’appareil</string>
     <string name="applock_config_title">Verrouillage et confidentialité</string>
     <string name="applock_config_subtitle">Protection locale sur l’appareil. La synchronisation en temps réel reste connectée en arrière-plan.</string>
@@ -128,7 +128,7 @@
     <string name="applock_hide_recents_title">Masquer le contenu dans les apps récentes</string>
     <string name="applock_hide_recents_subtitle">Masque l’aperçu de l’app dans les apps récentes sous Android 13 ou version ultérieure</string>
     <string name="settings_allow_screenshots_title">Autoriser les captures d’écran</string>
-    <string name="settings_allow_screenshots_subtitle">Autorise les captures d’écran partout dans Wupp</string>
+    <string name="settings_allow_screenshots_subtitle">Autorise les captures d’écran partout dans PwrWhatsApp</string>
     <string name="applock_hide_locked_chats_title">Cacher les discussions verrouillées derrière le verrou de l’app</string>
     <string name="applock_hide_locked_chats_subtitle">Masque les discussions verrouillées et coupe leurs notifications et appels jusqu’au déverrouillage</string>
     <string name="applock_set_pin_title">Définir un code PIN personnel</string>
@@ -166,7 +166,7 @@
     <string name="settings_applock_row_subtitle_secret">Code secret actif · Discussions masquées, sans alertes ni appels</string>
     <string name="settings_applock_row_subtitle_device">Verrouillage de l’appareil actif · Protection locale</string>
     <string name="settings_applock_row_subtitle_pin">Code PIN personnel actif · Protection locale</string>
-    <string name="settings_lock_now_title">Verrouiller Wupp maintenant</string>
+    <string name="settings_lock_now_title">Verrouiller PwrWhatsApp maintenant</string>
     <string name="settings_lock_now_subtitle">Affiche immédiatement l’écran de verrouillage</string>
 
     <string name="settings_section_appearance">APPARENCE ET STYLE</string>
@@ -186,8 +186,8 @@
     <string name="settings_look_classic_ui_title">Style plat classique</string>
     <string name="settings_look_classic_ui_subtitle">Remplace les pastilles flottantes en verre des barres du haut, de la navigation et de la zone de saisie par des barres pleines et plates</string>
     <string name="settings_look_smooth_mode_title">Mode fluide</string>
-    <string name="settings_look_smooth_mode_subtitle">Désactive le flou de verre en direct pour un défilement fluide. Wupp l’active tout seul sur les téléphones moins puissants, ou quand le défilement reste lent.</string>
-    <string name="smooth_mode_auto_enabled">Le défilement était lent, Wupp a donc activé le mode fluide. Vous pouvez le désactiver dans les paramètres.</string>
+    <string name="settings_look_smooth_mode_subtitle">Désactive le flou de verre en direct pour un défilement fluide. PwrWhatsApp l’active tout seul sur les téléphones moins puissants, ou quand le défilement reste lent.</string>
+    <string name="smooth_mode_auto_enabled">Le défilement était lent, PwrWhatsApp a donc activé le mode fluide. Vous pouvez le désactiver dans les paramètres.</string>
     <string name="settings_look_compact_rows_title">Liste des discussions compacte</string>
     <string name="settings_look_compact_rows_subtitle">Réduit l’espacement vertical pour afficher plus de discussions à l’écran</string>
     <string name="settings_look_seconds_title">Afficher les secondes dans l’heure</string>
@@ -205,11 +205,11 @@
     <string name="wallpaper_reset_fit">Réinitialiser le cadrage</string>
 
     <!-- Onboarding & Device Linking (#17) -->
-    <string name="setup_welcome_title">Bienvenue dans Wupp</string>
-    <string name="setup_welcome_subtitle">Avant de commencer, autorisez Wupp à recevoir les messages de façon fiable, à lire et enregistrer les médias, et à rester connecté en arrière-plan.</string>
+    <string name="setup_welcome_title">Bienvenue dans PwrWhatsApp</string>
+    <string name="setup_welcome_subtitle">Avant de commencer, autorisez PwrWhatsApp à recevoir les messages de façon fiable, à lire et enregistrer les médias, et à rester connecté en arrière-plan.</string>
     <string name="link_title">Associer à WhatsApp</string>
-    <string name="link_subtitle">Connectez Wupp en plus de votre application WhatsApp principale.</string>
-    <string name="link_companion_notice">Gardez l’application officielle WhatsApp installée : Wupp est un client compagnon, pas un remplaçant autonome.</string>
+    <string name="link_subtitle">Connectez PwrWhatsApp en plus de votre application WhatsApp principale.</string>
+    <string name="link_companion_notice">Gardez l’application officielle WhatsApp installée : PwrWhatsApp est un client compagnon, pas un remplaçant autonome.</string>
     <string name="link_mode_qr">Code QR</string>
     <string name="link_mode_phone">Numéro de téléphone</string>
 
@@ -228,7 +228,7 @@
     <string name="status_post_share_instead">Partager via WhatsApp à la place</string>
     <string name="status_post_audience_note">Visible par les personnes choisies sur votre téléphone dans Paramètres › Confidentialité › Statut.</string>
     <string name="status_post_too_fast">Attendez quelques secondes avant de republier</string>
-    <string name="status_post_needs_update">Mettez Wupp à jour pour publier des statuts d’ici</string>
+    <string name="status_post_needs_update">Mettez PwrWhatsApp à jour pour publier des statuts d’ici</string>
     <string name="status_post_failed">Impossible de publier votre statut. Réessayez.</string>
     <string name="status_post_video_failed">Impossible de convertir cette vidéo pour votre statut. Essayez une vidéo plus courte ou une autre.</string>
     <string name="status_post_audience_unknown">Ouvrez une fois Paramètres › Confidentialité › Statut sur votre téléphone, puis réessayez.</string>
@@ -285,12 +285,12 @@
     <string name="ui_call_rotate_peer_video_90">Pivoter la vidéo du correspondant (+90°)</string>
     <string name="ui_call_minimize_call">Réduire l’appel</string>
     <string name="ui_calling_setup_voice_video_calling">Appels audio et vidéo</string>
-    <string name="ui_calling_setup_wupp_makes_and_answers_end">Wupp passe et reçoit des appels audio et vidéo chiffrés de bout en bout via votre session associée. Pas besoin d’associer un deuxième navigateur.</string>
+    <string name="ui_calling_setup_wupp_makes_and_answers_end">PwrWhatsApp passe et reçoit des appels audio et vidéo chiffrés de bout en bout via votre session associée. Pas besoin d’associer un deuxième navigateur.</string>
     <string name="ui_calling_setup_mic_camera_access">Accès au micro et à la caméra</string>
     <string name="ui_calling_setup_allow">Autoriser</string>
     <string name="ui_calling_setup_open_official_whatsapp_app">Ouvrir l’application officielle WhatsApp</string>
-    <string name="ui_calling_setup_avoid_double_call_ringing">Alertes uniquement de Wupp</string>
-    <string name="ui_calling_setup_to_let_wupp_ring_alone">Touchez ci-dessous et désactivez ses notifications. Si ses appels sonnent encore, ouvrez-la et réglez Paramètres → Notifications → Appels → Sonnerie sur Silencieux. (Android ne permet pas à Wupp de modifier les réglages d’une autre app.)</string>
+    <string name="ui_calling_setup_avoid_double_call_ringing">Alertes uniquement de PwrWhatsApp</string>
+    <string name="ui_calling_setup_to_let_wupp_ring_alone">Touchez ci-dessous et désactivez ses notifications. Si ses appels sonnent encore, ouvrez-la et réglez Paramètres → Notifications → Appels → Sonnerie sur Silencieux. (Android ne permet pas à PwrWhatsApp de modifier les réglages d’une autre app.)</string>
     <string name="ui_calling_setup_call_ringing_setup">Éviter les alertes en double</string>
     <string name="ui_calling_setup_later">Plus tard</string>
     <string name="ui_account_switcher_whatsapp_accounts">Comptes WhatsApp</string>
@@ -305,7 +305,7 @@
     <string name="ui_account_switcher_create_switch">Créer et basculer</string>
     <string name="ui_account_switcher_rename_account">Renommer le compte</string>
     <string name="ui_account_switcher_account_label">Nom du compte</string>
-    <string name="ui_account_switcher_this_deletes_this_account_s">Cela supprime de ce téléphone la base de données locale Wupp de ce compte, les clés de la session associée et les médias du coffre. Votre application WhatsApp principale n’est pas touchée.</string>
+    <string name="ui_account_switcher_this_deletes_this_account_s">Cela supprime de ce téléphone la base de données locale PwrWhatsApp de ce compte, les clés de la session associée et les médias du coffre. Votre application WhatsApp principale n’est pas touchée.</string>
     <string name="ui_chat_emoji_picker_dock_sticker_options">Options du sticker</string>
     <string name="ui_chat_emoji_picker_dock_delete_custom_sticker">Supprimer le sticker personnalisé</string>
     <string name="ui_chat_peek_popup_edited">Modifié</string>
@@ -343,7 +343,7 @@
     <string name="ui_git_hub_send_to_github">Envoyer sur GitHub</string>
     <string name="ui_git_hub_summary">Résumé</string>
     <string name="ui_git_hub_details">Détails</string>
-    <string name="ui_git_hub_attach_wupp_device_info">Joindre les infos de Wupp et de l’appareil</string>
+    <string name="ui_git_hub_attach_wupp_device_info">Joindre les infos de PwrWhatsApp et de l’appareil</string>
     <string name="ui_git_hub_open_github">Ouvrir GitHub</string>
     <string name="ui_git_hub_copy">Copier</string>
     <string name="ui_git_hub_what_s_new">Nouveautés</string>
@@ -353,7 +353,7 @@
     <string name="ui_git_hub_retry_download">Relancer le téléchargement</string>
     <string name="ui_git_hub_install_now">Installer maintenant</string>
     <string name="ui_git_hub_download_in_background">Télécharger en arrière-plan</string>
-    <string name="ui_git_hub_if_google_play_protect_shows">Si Google Play Protect affiche un avertissement pour Wupp, appuyez sur « Analyser l’app », ou sur « Plus de détails » puis « Installer quand même ». C’est normal pour les apps installées depuis GitHub.</string>
+    <string name="ui_git_hub_if_google_play_protect_shows">Si Google Play Protect affiche un avertissement pour PwrWhatsApp, appuyez sur « Analyser l’app », ou sur « Plus de détails » puis « Installer quand même ». C’est normal pour les apps installées depuis GitHub.</string>
     <string name="ui_git_hub_download_to_device">Télécharger sur l’appareil</string>
     <string name="ui_git_hub_open_the_web">Ouvrir le site</string>
     <string name="ui_home_appearance_home_appearance">Apparence de l’accueil</string>
@@ -379,13 +379,13 @@
     <string name="ui_location_message_helper_optional_place_name_e_g">Nom du lieu facultatif (ex. Maison, Bureau)</string>
     <string name="ui_location_message_helper_send_this_location">Envoyer cette position</string>
     <string name="ui_media_policy_hide_media_from_gallery">Masquer les médias de la galerie</string>
-    <string name="ui_media_policy_turn_on_for_contacts_or">Activez-le pour les contacts ou groupes dont les nouvelles photos et vidéos doivent rester uniquement dans Wupp.</string>
+    <string name="ui_media_policy_turn_on_for_contacts_or">Activez-le pour les contacts ou groupes dont les nouvelles photos et vidéos doivent rester uniquement dans PwrWhatsApp.</string>
     <string name="ui_media_policy_search_contacts_or_groups">Rechercher des contacts ou des groupes</string>
     <string name="ui_media_policy_media_visibility_gallery">Visibilité des médias (galerie)</string>
     <string name="ui_media_policy_show_newly_downloaded_media_from">Affiche dans la galerie de l’appareil les médias téléchargés depuis cette discussion</string>
     <string name="ui_media_vault_media_vault_locked">Coffre de médias verrouillé</string>
     <string name="ui_media_vault_biometric_or_pin_verification_required">Vérification par biométrie ou code PIN requise pour voir les dossiers privés.</string>
-    <string name="ui_media_vault_enter_wupp_pin">Saisissez le code PIN Wupp</string>
+    <string name="ui_media_vault_enter_wupp_pin">Saisissez le code PIN PwrWhatsApp</string>
     <string name="ui_media_vault_unlock_vault">Déverrouiller le coffre</string>
     <string name="ui_media_vault_require_lock_to_open_vault">Exiger le déverrouillage pour ouvrir le coffre</string>
     <string name="ui_media_vault_protects_saved_view_once_statuses">Protège les vues uniques, statuts et enregistrements sauvegardés</string>
@@ -447,8 +447,8 @@
     <string name="ui_sticker_studio_white_sticker_die_cut_border">Contour blanc façon autocollant</string>
     <string name="ui_sticker_studio_save_to_pack">Enregistrer dans le pack</string>
     <string name="ui_sticker_studio_save_send">Enregistrer et envoyer</string>
-    <string name="ui_telegram_community_join_wupp_community">Rejoindre la communauté Wupp</string>
-    <string name="ui_telegram_community_get_release_updates_share_feedback">Suivez les nouvelles versions, donnez votre avis et discutez avec d’autres utilisateurs de Wupp dans notre groupe Telegram.</string>
+    <string name="ui_telegram_community_join_wupp_community">Rejoindre la communauté PwrWhatsApp</string>
+    <string name="ui_telegram_community_get_release_updates_share_feedback">Suivez les nouvelles versions, donnez votre avis et discutez avec d’autres utilisateurs de PwrWhatsApp dans notre groupe Telegram.</string>
     <string name="ui_telegram_community_you_can_also_find_this">Vous le retrouverez à tout moment dans Paramètres → Assistance.</string>
     <string name="ui_telegram_community_join_telegram">Rejoindre sur Telegram</string>
     <string name="ui_telegram_community_not_now">Pas maintenant</string>
@@ -470,7 +470,7 @@
     <string name="ui_whats_app_settings_about">Info</string>
     <string name="ui_whats_app_settings_quick_about_presets">Infos prédéfinies</string>
     <string name="ui_whats_app_settings_account_read_receipts">Confirmations de lecture du compte</string>
-    <string name="ui_whats_app_settings_server_wide_toggle_wupp_ghost">Réglage pour tout le compte (le mode Fantôme de Wupp ajoute la discrétion par discussion)</string>
+    <string name="ui_whats_app_settings_server_wide_toggle_wupp_ghost">Réglage pour tout le compte (le mode Fantôme de PwrWhatsApp ajoute la discrétion par discussion)</string>
     <string name="ui_whats_app_settings_silence_unknown_callers">Appels d’inconnus en silencieux</string>
     <string name="ui_whats_app_settings_mute_calls_from_unsaved_numbers">Coupe la sonnerie des appels de numéros non enregistrés sur votre compte WhatsApp</string>
     <string name="ui_whats_app_settings_default_message_timer">Minuteur des messages par défaut</string>
@@ -486,7 +486,7 @@
     <string name="ui_whats_app_settings_clearing_temp_cache_frees_temporary">Vider le cache temporaire supprime les aperçus PDF et les copies de médias partagés, sans toucher à vos messages ni au coffre.</string>
     <string name="ui_whats_app_settings_clear_temp_cache">Vider le cache temporaire</string>
     <string name="ui_whats_app_settings_linked_companion_settings_scope">Ce que gère l’appareil associé</string>
-    <string name="ui_whats_app_settings_managed_directly_inside_wupp">Géré directement dans Wupp :</string>
+    <string name="ui_whats_app_settings_managed_directly_inside_wupp">Géré directement dans PwrWhatsApp :</string>
     <string name="ui_whats_app_settings_account_privacy_last_seen_online">• Confidentialité du compte (dernière connexion, en ligne, photo, groupes, appels d’inconnus en silencieux, minuteur par défaut)\n• Contacts bloqués, nom de profil et Info\n• Mode Fantôme, Anti-suppression, Vue unique et téléchargement automatique\n• Entrée pour envoyer, taille du texte, fond d’écran, verrouillage, notifications et cache</string>
     <string name="ui_whats_app_settings_requires_official_whatsapp_primary_dev">Nécessite l’application officielle WhatsApp (appareil principal) :</string>
     <string name="ui_whats_app_settings_two_step_verification_pin_passkeys">• Code PIN de vérification en deux étapes et clés d’accès\n• Changer de numéro / supprimer le compte\n• Sauvegardes Google Drive et appels audio/vidéo natifs</string>
@@ -509,7 +509,7 @@
     <string name="ui_chat_save_edit">Enregistrer la modification</string>
     <string name="ui_chat_call_back">Rappeler</string>
     <string name="ui_chat_send_in_ghost_mode">Envoyer en mode Fantôme ?</string>
-    <string name="ui_chat_ghost_mode_is_active_wupp">Le mode Fantôme est activé. Wupp continue de masquer votre statut en ligne et votre heure de dernière connexion, mais envoyer un message crée quand même de l’activité dans cette discussion. Continuer ?</string>
+    <string name="ui_chat_ghost_mode_is_active_wupp">Le mode Fantôme est activé. PwrWhatsApp continue de masquer votre statut en ligne et votre heure de dernière connexion, mais envoyer un message crée quand même de l’activité dans cette discussion. Continuer ?</string>
     <string name="ui_chat_send_anyway">Envoyer quand même</string>
     <string name="ui_chat_unsaved_number_warning">Attention : numéro non enregistré</string>
     <string name="ui_chat_this_number_isn_t_saved">Ce numéro n’est pas dans vos contacts et n’a aucun historique synchronisé. Démarrer une discussion avec un numéro non enregistré depuis un appareil associé peut déclencher les contrôles anti-spam de WhatsApp (erreur 463).\n\nEnvoyer quand même ou écrire d’abord depuis votre téléphone principal ?</string>
@@ -542,14 +542,14 @@
     <string name="ui_contact_info_reset_to_global">Revenir au réglage général</string>
     <string name="ui_contact_info_group_admin">Admin du groupe</string>
     <string name="ui_first_install_setup_install_alongside_whatsapp_don_t">Installez-le à côté de WhatsApp, pas à sa place</string>
-    <string name="ui_first_install_setup_wupp_works_as_a_linked">Wupp fonctionne comme une app compagnon associée. Gardez l’application officielle WhatsApp installée pour les appels, les médias à vue unique, les messages vers des numéros inconnus et l’association de 14 jours.</string>
+    <string name="ui_first_install_setup_wupp_works_as_a_linked">PwrWhatsApp fonctionne comme une app compagnon associée. Gardez l’application officielle WhatsApp installée pour les appels, les médias à vue unique, les messages vers des numéros inconnus et l’association de 14 jours.</string>
     <string name="ui_first_install_setup_denied_a_prompt_by_mistake">Autorisation refusée par erreur ? Ouvrir les paramètres de l’app</string>
     <string name="ui_home_select_all">Tout sélectionner</string>
     <string name="ui_home_linked_devices">Appareils associés</string>
     <string name="ui_home_switch_account">Changer de compte</string>
     <string name="ui_home_starred_messages">Messages importants</string>
     <string name="ui_home_crash_log_captured">Journal de plantage enregistré</string>
-    <string name="ui_home_wupp_saved_a_crash_report">Wupp a enregistré un rapport de plantage de votre session précédente pour que vous puissiez l’enregistrer ou le partager avec les développeurs.</string>
+    <string name="ui_home_wupp_saved_a_crash_report">PwrWhatsApp a enregistré un rapport de plantage de votre session précédente pour que vous puissiez l’enregistrer ou le partager avec les développeurs.</string>
     <string name="ui_home_view_share_logs">Voir / partager les journaux</string>
     <string name="ui_home_dismiss">Ignorer</string>
     <string name="ui_home_also_delete_on_whatsapp">Supprimer aussi sur WhatsApp</string>
@@ -570,7 +570,7 @@
     <string name="ui_home_hide_constant_banner">Masquer la notification permanente</string>
     <string name="ui_home_android_requires_a_background_service">Android exige un service en arrière-plan pour synchroniser WhatsApp 24 h/24 et ne laisse pas les apps masquer automatiquement cette notification.</string>
     <string name="ui_home_on_the_next_screen_1">Sur l’écran suivant (un seul appui) :</string>
-    <string name="ui_home_switch_show_notifications_off_at">Désactivez « Afficher les notifications » tout en haut de « Synchronisation en temps réel de Wupp ».</string>
+    <string name="ui_home_switch_show_notifications_off_at">Désactivez « Afficher les notifications » tout en haut de « Synchronisation en temps réel de PwrWhatsApp ».</string>
     <string name="ui_home_real_time_sync_stays_100" formatted="false">• La synchronisation en temps réel reste active à 100 %\n• Les alertes et sons des messages continuent de fonctionner</string>
     <string name="ui_home_open_setting">Ouvrir le réglage</string>
     <string name="ui_home_select_contact">Choisir un contact</string>
@@ -583,7 +583,7 @@
     <string name="select_contact_more_options">Plus d’options</string>
     <string name="ui_home_new_contact">Nouveau contact</string>
     <string name="ui_home_link_companion_device">Associer un appareil compagnon</string>
-    <string name="ui_home_enter_your_full_phone_number">Saisissez votre numéro complet avec l’indicatif du pays (chiffres uniquement, ex. 33612345678) pour obtenir un code d’association Wupp de 8 caractères :</string>
+    <string name="ui_home_enter_your_full_phone_number">Saisissez votre numéro complet avec l’indicatif du pays (chiffres uniquement, ex. 33612345678) pour obtenir un code d’association PwrWhatsApp de 8 caractères :</string>
     <string name="ui_home_get_pair_code">Obtenir le code</string>
     <string name="ui_home_reconnect">Se reconnecter</string>
     <string name="ui_link_device_reload_qr">Recharger le QR</string>
@@ -622,7 +622,7 @@
     <string name="restore_confirm_body">Paramètres trouvés : %1$d. Ceux qui correspondent seront remplacés par ceux de ce fichier.</string>
     <string name="restore_confirm_body_chats">Paramètres trouvés : %1$d, réglages par discussion : %2$d. Ceux qui correspondent seront remplacés par ceux de ce fichier.</string>
     <string name="restore_chats_skipped_warning">Cette sauvegarde vient d’un autre compte : ses réglages par discussion seront ignorés. Vos autres paramètres seront quand même restaurés.</string>
-    <string name="restore_from_version">Depuis Wupp v%1$s</string>
+    <string name="restore_from_version">Depuis PwrWhatsApp v%1$s</string>
     <string name="restore_saved_at">enregistrée le %1$s UTC</string>
     <string name="restore_replace">Remplacer</string>
     <string name="restore_cancel">Annuler</string>
@@ -749,7 +749,7 @@
     <string name="git_hub_copied_report_to_clipboard">Rapport copié dans le presse-papiers</string>
     <string name="git_hub_could_not_open_browser">Impossible d’ouvrir le navigateur</string>
     <string name="git_hub_short_title_for">Titre court pour %1$s</string>
-    <string name="git_hub_share_ui_ux_thoughts_performance_feedback">Partagez vos idées sur l’interface, les performances ou vos suggestions pour Wupp.</string>
+    <string name="git_hub_share_ui_ux_thoughts_performance_feedback">Partagez vos idées sur l’interface, les performances ou vos suggestions pour PwrWhatsApp.</string>
     <string name="git_hub_feedback">Avis</string>
     <string name="git_hub_describe_the_feature_how_it_should">Décrivez la fonction, son fonctionnement attendu ou la fonction WhatsApp qu’elle améliore.</string>
     <string name="git_hub_feature">Fonction</string>
@@ -760,7 +760,7 @@
     <string name="message_info_sent_from">Envoyé depuis</string>
     <string name="message_info_sent_from_likely">%1$s (probable)</string>
     <string name="message_info_sent_from_web_or_desktop">Web ou ordinateur</string>
-    <string name="message_info_sent_from_wupp_web_or_desktop">Wupp, Web ou ordinateur</string>
+    <string name="message_info_sent_from_wupp_web_or_desktop">PwrWhatsApp, Web ou ordinateur</string>
     <string name="message_info_sent">Envoyé</string>
     <string name="message_info_played">Écouté</string>
     <string name="message_info_read">Lu</string>
@@ -863,7 +863,7 @@
     <string name="diagnostics_logs_logs_cleared">Journaux effacés</string>
     <string name="diagnostics_logs_unable_to_create_shareable_log_file">Impossible de créer un fichier journal à partager</string>
     <string name="diagnostics_logs_no_app_available_to_share_file">Aucune app disponible pour partager le fichier</string>
-    <string name="diagnostics_logs_share_wupp_logs">Partager les journaux de Wupp</string>
+    <string name="diagnostics_logs_share_wupp_logs">Partager les journaux de PwrWhatsApp</string>
     <string name="diagnostics_logs_unable_to_save">Enregistrement impossible</string>
     <string name="diagnostics_logs_apply">Appliquer</string>
     <string name="diagnostics_logs_invalid_version">Version non valide</string>
@@ -880,12 +880,12 @@
     <string name="contact_qr_code_my_contact_qr_code">Mon code QR de contact</string>
     <string name="contact_qr_code_scan_code">Scanner un code</string>
     <string name="contact_qr_code_my_code">Mon code</string>
-    <string name="contact_qr_code_my_wupp_contact">Mon contact Wupp</string>
+    <string name="contact_qr_code_my_wupp_contact">Mon contact PwrWhatsApp</string>
     <string name="contact_qr_code_no_readable_qr_code_found_in">Aucun code QR lisible dans cette image.</string>
-    <string name="contact_qr_code_that_qr_code_doesn_t_contain">Ce code QR ne contient pas de lien de contact WhatsApp/Wupp ni de numéro de téléphone.</string>
+    <string name="contact_qr_code_that_qr_code_doesn_t_contain">Ce code QR ne contient pas de lien de contact WhatsApp/PwrWhatsApp ni de numéro de téléphone.</string>
     <string name="contact_qr_code_camera_permission_needed_to_scan_qr">L’accès à la caméra est nécessaire pour scanner des codes QR, ou choisissez une image QR dans vos photos.</string>
     <string name="document_message_card_page">Page %1$s</string>
-    <string name="document_message_card_allow_install_unknown_apps_for_wupp">Autorisez « Installer des applis inconnues » pour Wupp, puis touchez à nouveau</string>
+    <string name="document_message_card_allow_install_unknown_apps_for_wupp">Autorisez « Installer des applis inconnues » pour PwrWhatsApp, puis touchez à nouveau</string>
     <string name="document_message_card_pages">%1$s pages</string>
     <string name="document_message_card_1_page">1 page</string>
     <string name="document_message_card_tap_to_retry">%1$s · Touchez pour réessayer</string>
@@ -955,8 +955,8 @@
     <string name="settings_backup_couldn_t_open_the_file">Impossible d’ouvrir le fichier</string>
     <string name="first_install_setup_granted">Accordé</string>
     <string name="first_install_setup_continue_anyway">Continuer quand même</string>
-    <string name="first_install_setup_enter_wupp">Entrer dans Wupp</string>
-    <string name="first_install_setup_continue_to_wupp">Continuer vers Wupp</string>
+    <string name="first_install_setup_enter_wupp">Entrer dans PwrWhatsApp</string>
+    <string name="first_install_setup_continue_to_wupp">Continuer vers PwrWhatsApp</string>
     <string name="first_install_setup_allow_background_running">Autoriser l’exécution en arrière-plan</string>
     <string name="first_install_setup_grant_permissions">Accorder les autorisations (%1$s)</string>
     <string name="first_install_setup_enable">Activer</string>
@@ -968,7 +968,7 @@
     <string name="first_install_setup_photos_videos_amp_audio">Photos, vidéos et audio</string>
     <string name="first_install_setup_show_new_message_alerts_you_can">Afficher les alertes de nouveaux messages (vous pouvez masquer la notification de synchronisation à tout moment dans les Paramètres)</string>
     <string name="first_install_setup_notifications">Notifications</string>
-    <string name="first_install_setup_wupp_logo">Logo de Wupp</string>
+    <string name="first_install_setup_wupp_logo">Logo de PwrWhatsApp</string>
     <string name="link_device_view_diagnostics">Voir le diagnostic</string>
     <string name="link_device_3_enter_the_8_character_code">3. Saisissez le code à 8 caractères affiché ci-dessus.</string>
     <string name="link_device_2_or_open_whatsapp_gt_linked">2. Ou ouvrez WhatsApp &gt; Appareils connectés &gt; Connecter un appareil &gt; Connecter avec le numéro de téléphone.</string>
@@ -1225,12 +1225,12 @@
     <string name="home_re_link_as_standard">Réassocier en mode standard</string>
     <string name="home_re_link_as_android">Réassocier en tant qu’Android</string>
     <string name="home_both_qr_code_and_phone_number">• L’association par code QR et par numéro de téléphone fonctionnera à nouveau.</string>
-    <string name="home_wupp_will_sign_out_this_session">• Wupp va déconnecter cette session et vous amener à l’écran d’association pour réassocier.\n</string>
-    <string name="home_turning_off_view_once_media_switches">Désactiver Vue unique fait revenir Wupp à l’association standard.\n\n</string>
+    <string name="home_wupp_will_sign_out_this_session">• PwrWhatsApp va déconnecter cette session et vous amener à l’écran d’association pour réassocier.\n</string>
+    <string name="home_turning_off_view_once_media_switches">Désactiver Vue unique fait revenir PwrWhatsApp à l’association standard.\n\n</string>
     <string name="home_experimental_linking_as_android_can_carry">• Expérimental : associer en tant qu’Android peut présenter un risque plus élevé de signalement du compte par WhatsApp que l’association standard.</string>
     <string name="home_your_local_chats_and_saved_media">• Vos discussions locales et médias enregistrés restent sur ce téléphone.\n</string>
     <string name="home_re_linking_uses_qr_code_only">• La réassociation se fait uniquement par code QR (l’association par numéro est désactivée dans ce mode).\n</string>
-    <string name="home_wupp_will_sign_out_this_session_2">• Wupp va déconnecter cette session et vous amener directement à l’écran du code QR.\n</string>
+    <string name="home_wupp_will_sign_out_this_session_2">• PwrWhatsApp va déconnecter cette session et vous amener directement à l’écran du code QR.\n</string>
     <string name="home_to_receive_and_save_view_once">Pour recevoir et enregistrer les photos, vidéos et notes vocales à vue unique, vous devez réassocier votre compte en tant qu’appareil Android.\n\n</string>
     <string name="home_turn_off_view_once_media">Désactiver Vue unique ?</string>
     <string name="home_enable_view_once_media">Activer Vue unique ?</string>
@@ -1250,7 +1250,7 @@
     <string name="settings_page_chats">Discussions</string>
     <string name="settings_page_home">Écran d\'accueil</string>
     <string name="settings_page_storage">Stockage et données</string>
-    <string name="settings_page_help">Aide et avis</string>
+    <string name="settings_page_help">Diagnostics</string>
     <string name="settings_page_updates">Mises à jour</string>
     <string name="settings_page_account_sub">Changer de compte, sauvegarde, liens</string>
     <string name="settings_page_privacy_sub">Contacts bloqués, verrouillage</string>
@@ -1261,14 +1261,14 @@
     <string name="settings_page_notifications_sub">Sons des messages, fenêtre de lecture</string>
     <string name="settings_page_calls_sub">Mode d\'appel, appelants inconnus</string>
     <string name="settings_page_storage_sub">Téléchargement auto, galerie, éléments enregistrés</string>
-    <string name="settings_page_help_sub">Signaler un bug, communauté, journaux</string>
+    <string name="settings_page_help_sub">Journaux et rapports de crash</string>
     <string name="settings_page_updates_sub">Rechercher de nouvelles versions</string>
     <string name="settings_group_backup">Sauvegarde des paramètres</string>
     <string name="settings_group_app_lock">Verrouillage de l\'app</string>
     <string name="settings_group_others_see">Ce que voient les autres</string>
-    <string name="settings_group_wupp_keeps">Ce que Wupp garde</string>
+    <string name="settings_group_wupp_keeps">Ce que PwrWhatsApp garde</string>
     <string name="settings_group_on_screen">Sur cet écran</string>
-    <string name="settings_stealth_footer">Ces options ne changent que ce que fait Wupp. WhatsApp sur votre téléphone fonctionne comme avant.</string>
+    <string name="settings_stealth_footer">Ces options ne changent que ce que fait PwrWhatsApp. WhatsApp sur votre téléphone fonctionne comme avant.</string>
     <string name="settings_offline_hero_title">Mode hors ligne</string>
     <string name="settings_offline_hero_sub">Arrête la synchronisation avec WhatsApp. Votre connexion reste active.</string>
     <string name="settings_group_display">Affichage</string>
@@ -1278,7 +1278,7 @@
     <string name="settings_group_status">Statuts</string>
     <string name="settings_group_contact_names">Noms des contacts</string>
     <string name="settings_group_motion">Vitesse et animations</string>
-    <string name="settings_group_keep_running">Garder Wupp actif</string>
+    <string name="settings_group_keep_running">Garder PwrWhatsApp actif</string>
     <string name="settings_group_messages">Messages</string>
     <string name="settings_group_call_mode">Mode d\'appel</string>
     <string name="settings_group_incoming_calls">Appels entrants</string>
@@ -1341,9 +1341,9 @@
     <string name="home_flip">Changer de caméra</string>
     <string name="home_swap">Inverser</string>
     <string name="home_video_preview_tap_action">Action au toucher de la miniature vidéo</string>
-    <string name="home_enables_whatsapp_s_official_silence_unknown">Active le réglage officiel de WhatsApp pour mettre en silencieux les appels d’inconnus sur tout votre compte, en plus du filtre local de Wupp. Les numéros non enregistrés ne sonnent jamais et ne s’affichent pas, sans être refusés ni indiqués comme indisponibles ; vos contacts sonnent normalement.</string>
+    <string name="home_enables_whatsapp_s_official_silence_unknown">Active le réglage officiel de WhatsApp pour mettre en silencieux les appels d’inconnus sur tout votre compte, en plus du filtre local de PwrWhatsApp. Les numéros non enregistrés ne sonnent jamais et ne s’affichent pas, sans être refusés ni indiqués comme indisponibles ; vos contacts sonnent normalement.</string>
     <string name="home_quietly_silence_unsaved_numbers_without_declining">Met en silencieux les numéros non enregistrés sans refuser l’appel ; vos contacts sonnent normalement</string>
-    <string name="home_silences_wupp_s_incoming_ringtone_and">Coupe la sonnerie et la fenêtre d’appel de Wupp quand l’application officielle WhatsApp est installée sur ce téléphone.</string>
+    <string name="home_silences_wupp_s_incoming_ringtone_and">Coupe la sonnerie et la fenêtre d’appel de PwrWhatsApp quand l’application officielle WhatsApp est installée sur ce téléphone.</string>
     <string name="home_let_official_whatsapp_ring_instead">Laisser sonner l’application officielle WhatsApp</string>
     <string name="home_in_app_calling_setup_amp_mode">Configuration et mode des appels dans l’app</string>
     <string name="home_active_backend">Moteur actif : %1$s</string>
@@ -1370,7 +1370,7 @@
     <string name="home_hide_read_receipts">Masquer les confirmations de lecture</string>
     <string name="home_asks_for_confirmation_before_sending_messages">Demande une confirmation avant d’envoyer des messages, médias ou réactions quand le mode Fantôme est actif.</string>
     <string name="home_outbound_activity_confirmation">Confirmer l’activité sortante</string>
-    <string name="home_keeps_your_online_status_typing_indicator">Garde masqués votre statut en ligne, l’indicateur de saisie et votre dernière connexion, même quand vous envoyez des messages. Comme Wupp reste discret en arrière-plan, vos correspondants peuvent voir une seule coche si votre application WhatsApp officielle est hors ligne.</string>
+    <string name="home_keeps_your_online_status_typing_indicator">Garde masqués votre statut en ligne, l’indicateur de saisie et votre dernière connexion, même quand vous envoyez des messages. Comme PwrWhatsApp reste discret en arrière-plan, vos correspondants peuvent voir une seule coche si votre application WhatsApp officielle est hors ligne.</string>
     <string name="home_ghost_mode_freeze_last_seen">Mode Fantôme (figer la dernière connexion)</string>
     <string name="home_offline_mode_pause_sync">Mode hors ligne (pause de la synchro)</string>
     <string name="home_privacy_stealth_amp_security">Confidentialité, discrétion et sécurité</string>
@@ -1386,7 +1386,7 @@
     <string name="home_view_all">Tout voir (%1$s)</string>
     <string name="home_show_less">Voir moins</string>
     <string name="home_open_whatsapp">Ouvrir WhatsApp</string>
-    <string name="home_whatsapp_only_allows_creating_new_communities">WhatsApp ne permet de créer des communautés que depuis l’application WhatsApp principale. Créez la communauté là-bas, elle se synchronisera automatiquement dans Wupp.</string>
+    <string name="home_whatsapp_only_allows_creating_new_communities">WhatsApp ne permet de créer des communautés que depuis l’application WhatsApp principale. Créez la communauté là-bas, elle se synchronisera automatiquement dans PwrWhatsApp.</string>
     <string name="home_channel_updates">Actualités de la chaîne</string>
     <string name="home_add_status">Ajouter un statut</string>
     <string name="home_text_status">Statut texte</string>
@@ -1444,7 +1444,7 @@
     <string name="main_view_model_unable_to_launch_apk_installer">Impossible de lancer l’installateur d’APK</string>
     <string name="main_view_model_unable_to_save_apk_to_downloads">Impossible d’enregistrer l’APK dans Téléchargements</string>
     <string name="main_view_model_saved_apk_to">APK enregistré dans %1$s</string>
-    <string name="main_view_model_you_re_on_the_latest_wupp">Vous avez la dernière version de Wupp (v%1$s)</string>
+    <string name="main_view_model_you_re_on_the_latest_wupp">Vous avez la dernière version de PwrWhatsApp (v%1$s)</string>
     <string name="main_view_model_error">Erreur : %1$s</string>
     <string name="main_view_model_export_failed">Échec de l’export : %1$s</string>
     <string name="main_view_model_saved_to">Enregistré dans %1$s (%2$s)</string>
@@ -1482,8 +1482,8 @@
     <string name="main_view_model_forwarded_message">Message transféré</string>
     <string name="main_view_model_failed_to_send_contact">Échec de l’envoi du contact</string>
     <string name="main_view_model_send_failed">Échec de l’envoi</string>
-    <string name="main_view_model_connecting_wupp_back_live">Reconnexion de Wupp en direct…</string>
-    <string name="main_view_model_wupp_is_now_offline_sync_paused">Wupp est hors ligne : synchronisation en pause</string>
+    <string name="main_view_model_connecting_wupp_back_live">Reconnexion de PwrWhatsApp en direct…</string>
+    <string name="main_view_model_wupp_is_now_offline_sync_paused">PwrWhatsApp est hors ligne : synchronisation en pause</string>
     <string name="main_view_model_hold_on_switching_connection_state">Un instant, changement de l’état de connexion</string>
     <string name="main_view_model_unable_to_switch_view_once_mode">Impossible de changer le mode Vue unique</string>
     <string name="main_view_model_re_link_your_account_in_standard">Réassociez votre compte en mode standard</string>
@@ -1514,8 +1514,8 @@
     <string name="main_view_model_saved_sticker_to_my_stickers">Sticker enregistré dans Mes stickers</string>
     <string name="main_view_model_unsupported_font_file_use_ttf_or">Fichier de police non pris en charge (utilisez .ttf ou .otf)</string>
     <string name="main_view_model_custom_font_applied">Police personnalisée appliquée</string>
-    <string name="main_view_model_turned_off_in_wupp_whatsapp_account">Désactivé dans Wupp (échec de la synchro avec le compte WhatsApp)</string>
-    <string name="main_view_model_silencing_unknown_callers_in_wupp_whatsapp">Appels d’inconnus mis en silencieux dans Wupp (synchro avec le compte WhatsApp en attente)</string>
+    <string name="main_view_model_turned_off_in_wupp_whatsapp_account">Désactivé dans PwrWhatsApp (échec de la synchro avec le compte WhatsApp)</string>
+    <string name="main_view_model_silencing_unknown_callers_in_wupp_whatsapp">Appels d’inconnus mis en silencieux dans PwrWhatsApp (synchro avec le compte WhatsApp en attente)</string>
     <string name="main_view_model_silence_unknown_callers_turned_off">Appels d’inconnus en silencieux désactivé</string>
     <string name="main_view_model_silence_unknown_callers_enabled_across_your">Appels d’inconnus en silencieux activé sur tout votre compte WhatsApp</string>
     <string name="main_view_model_failed_to_mark_status_as_viewed">Impossible de marquer le statut comme vu</string>
@@ -1529,9 +1529,9 @@
     <string name="wa_realtime_download_this_media_before_forwarding">Téléchargez ce média avant de le transférer</string>
     <string name="wa_realtime_invalid_status_sender_jid">Expéditeur du statut non valide</string>
     <string name="wa_realtime_status_like_offline">Pas de connexion à WhatsApp. Réessayez dans un instant.</string>
-    <string name="wa_realtime_open_wupp_and_reconnect_before_sending">Ouvrez Wupp et reconnectez-vous avant d’envoyer la position</string>
-    <string name="wa_realtime_open_wupp_and_reconnect_before_sending_2">Ouvrez Wupp et reconnectez-vous avant d’envoyer le contact</string>
-    <string name="wa_realtime_open_wupp_and_reconnect_before_replying">Ouvrez Wupp et reconnectez-vous avant de répondre</string>
+    <string name="wa_realtime_open_wupp_and_reconnect_before_sending">Ouvrez PwrWhatsApp et reconnectez-vous avant d’envoyer la position</string>
+    <string name="wa_realtime_open_wupp_and_reconnect_before_sending_2">Ouvrez PwrWhatsApp et reconnectez-vous avant d’envoyer le contact</string>
+    <string name="wa_realtime_open_wupp_and_reconnect_before_replying">Ouvrez PwrWhatsApp et reconnectez-vous avant de répondre</string>
     <string name="wa_realtime_download_failed">Échec du téléchargement</string>
     <string name="wa_realtime_whatsapp_withheld_keys_on_primary_phone">WhatsApp a retenu les clés sur le téléphone principal</string>
     <string name="wa_realtime_offline_go_live_to_download">Hors ligne : passez en direct pour télécharger</string>
@@ -1552,7 +1552,7 @@
     <string name="wa_realtime_session_signed_out_tap_reload_qr">Session déconnectée (%1$s). Touchez Recharger le QR pour réassocier.</string>
     <string name="wa_realtime_logged_out">déconnecté</string>
     <string name="wa_realtime_session_rejected_401_unauthorized_tap_reload">Session refusée (401 non autorisé). Touchez Recharger le QR pour réassocier.</string>
-    <string name="wa_realtime_link_not_finished">WhatsApp a annulé l’association avant la fin. Recommencez et ne fermez pas Wupp pendant que vous l’approuvez.</string>
+    <string name="wa_realtime_link_not_finished">WhatsApp a annulé l’association avant la fin. Recommencez et ne fermez pas PwrWhatsApp pendant que vous l’approuvez.</string>
     <string name="wa_realtime_whatsapp_rejected_this_link_516_device">WhatsApp a refusé cette association (516 appareil retiré). Retirez les appareils connectés inutilisés dans l’application officielle WhatsApp, attendez une minute, puis touchez Recharger le QR.</string>
     <string name="wa_realtime_couldn_t_open_this_meta_ai">Impossible d’ouvrir cette réponse de Meta AI.</string>
     <string name="wa_realtime_view_once_photo">Photo à vue unique</string>
@@ -1592,7 +1592,7 @@
     <string name="call_state_connecting_to_whatsapp">Connexion à WhatsApp…</string>
     <string name="call_state_connect_to_whatsapp_before_placing_calls">Connectez-vous à WhatsApp avant de passer des appels</string>
     <string name="call_foreground_end_call">Raccrocher</string>
-    <string name="call_foreground_incoming_and_ongoing_wupp_voice_video">Appels audio et vidéo Wupp entrants et en cours</string>
+    <string name="call_foreground_incoming_and_ongoing_wupp_voice_video">Appels audio et vidéo PwrWhatsApp entrants et en cours</string>
     <string name="call_foreground_voice_amp_video_calls">Appels audio et vidéo</string>
     <string name="scheduled_repeat_type_once_label">Une fois</string>
     <string name="scheduled_repeat_type_daily_label">Tous les jours</string>
@@ -1639,15 +1639,15 @@
     <string name="call_backend_mode_off_title">Application officielle WhatsApp</string>
     <string name="call_backend_mode_off_subtitle">Transfère les appels entrants et sortants vers l’application officielle WhatsApp</string>
     <string name="call_backend_mode_smart_warm_title">VoIP natif dans l’app (économie de batterie)</string>
-    <string name="call_backend_mode_smart_warm_subtitle">Recevez et passez des appels audio et vidéo chiffrés directement dans Wupp</string>
+    <string name="call_backend_mode_smart_warm_subtitle">Recevez et passez des appels audio et vidéo chiffrés directement dans PwrWhatsApp</string>
     <string name="call_backend_mode_always_ready_title">VoIP natif dans l’app (recommandé)</string>
-    <string name="call_backend_mode_always_ready_subtitle">Appels audio et vidéo natifs instantanés sur votre unique appareil associé Wupp</string>
+    <string name="call_backend_mode_always_ready_subtitle">Appels audio et vidéo natifs instantanés sur votre unique appareil associé PwrWhatsApp</string>
     <string name="anti_call_mode_off_title">Anti-appels désactivé</string>
     <string name="anti_call_mode_off_subtitle">Recevez normalement les appels WhatsApp</string>
     <string name="anti_call_mode_silence_unsaved_subtitle">Met en silencieux les appels des numéros non enregistrés sans les refuser ; vos contacts sonnent normalement</string>
     <string name="anti_call_mode_silence_unsaved_badgelabel">INCONNUS EN SILENCIEUX</string>
     <string name="anti_call_mode_silence_all_title">Tous les appels en silencieux</string>
-    <string name="anti_call_mode_silence_all_subtitle">Coupe la sonnerie et la fenêtre d’appel dans Wupp sans refuser l’appel</string>
+    <string name="anti_call_mode_silence_all_subtitle">Coupe la sonnerie et la fenêtre d’appel dans PwrWhatsApp sans refuser l’appel</string>
     <string name="anti_call_mode_silence_all_badgelabel">SILENCIEUX</string>
     <string name="anti_call_mode_reject_all_title">Refuser tous les appels</string>
     <string name="anti_call_mode_reject_all_subtitle">Refuse automatiquement tous les appels WhatsApp entrants</string>
@@ -1662,7 +1662,7 @@
     <string name="home_layout_preset_classic_label">Classique</string>
     <string name="home_layout_preset_ios_inspired_label">Façon iOS</string>
     <string name="home_layout_preset_compact_label">Compacte</string>
-    <string name="home_accent_style_emerald_label">Menthe Wupp</string>
+    <string name="home_accent_style_emerald_label">Menthe PwrWhatsApp</string>
     <string name="home_accent_style_ocean_label">Océan</string>
     <string name="home_accent_style_violet_label">Iris</string>
     <string name="home_accent_style_amber_label">Ambre</string>
@@ -1733,13 +1733,13 @@
     <string name="stealth_matrix_private_group">Groupe privé</string>
     <string name="stealth_matrix_private_channel">Chaîne privée</string>
     <string name="wupp_updater_tap_to_review_changelog_and_download">Touchez pour voir les nouveautés et télécharger la mise à jour.</string>
-    <string name="wupp_updater_notifies_when_a_new_wupp_release">Prévient quand une nouvelle version de Wupp est publiée sur GitHub</string>
-    <string name="wupp_updater_wupp_updates">Mises à jour de Wupp</string>
+    <string name="wupp_updater_notifies_when_a_new_wupp_release">Prévient quand une nouvelle version de PwrWhatsApp est publiée sur GitHub</string>
+    <string name="wupp_updater_wupp_updates">Mises à jour de PwrWhatsApp</string>
     <string name="wupp_updater_github_api_returned_http">L’API GitHub a renvoyé HTTP %1$s</string>
     <string name="wupp_updater_github_api">API GitHub (%1$s) : %2$s</string>
     <string name="wupp_updater_invalid_github_repository">Dépôt GitHub non valide : %1$s</string>
     <string name="wupp_updater_apk_file_not_found">Fichier APK introuvable : %1$s</string>
-    <string name="wupp_updater_allow_install_unknown_apps_for_wupp">Autorisez « Installer des applis inconnues » pour Wupp, puis touchez à nouveau Installer maintenant.</string>
+    <string name="wupp_updater_allow_install_unknown_apps_for_wupp">Autorisez « Installer des applis inconnues » pour PwrWhatsApp, puis touchez à nouveau Installer maintenant.</string>
     <string name="wupp_updater_could_not_open_downloads_output_stream">Impossible d’ouvrir le flux de sortie de Téléchargements</string>
     <string name="wupp_updater_could_not_create_file_in_downloads">Impossible de créer le fichier dans Téléchargements</string>
     <string name="wupp_updater_downloaded_apk_file_is_missing">Le fichier APK téléchargé est introuvable</string>
@@ -1755,7 +1755,7 @@
     <string name="update_install_receiver_not_enough_free_storage_space_to">Pas assez d’espace libre pour installer cette mise à jour.</string>
     <string name="update_install_receiver_blocked_by_play_protect">Google Play Protect a bloqué la mise à jour. Appuyez de nouveau sur « Installer maintenant », puis sur « Installer quand même » dans l’avertissement (parfois sous « Plus de détails »).</string>
     <string name="update_install_receiver_this_apk_is_incompatible_with_your">Cet APK n’est pas compatible avec le processeur ou la version d’Android de votre appareil. Essayez l’APK universel sur GitHub.</string>
-    <string name="update_install_receiver_app_signature_conflict_uninstall_your_current">Conflit de signature : désinstallez d’abord votre version actuelle de Wupp, puis installez cette mise à jour.</string>
+    <string name="update_install_receiver_app_signature_conflict_uninstall_your_current">Conflit de signature : désinstallez d’abord votre version actuelle de PwrWhatsApp, puis installez cette mise à jour.</string>
     <string name="update_install_receiver_unable_to_open_android_system_installer">Impossible d’ouvrir la confirmation de l’installateur Android</string>
     <string name="call_models_whatsapp_doesn_t_let_this_account">WhatsApp ne permet pas encore à ce compte de lancer des appels de groupe depuis un appareil associé. Lancez l’appel depuis votre téléphone.</string>
     <string name="notification_action_receiver_unable_to_mark_as_read">Impossible de marquer comme lu</string>
@@ -1770,17 +1770,17 @@
     <string name="voice_note_playback_controls_for_voice_note_background_playback">Commandes de lecture des notes vocales en arrière-plan</string>
     <string name="voice_note_playback_voice_note_playback">Lecture des notes vocales</string>
     <string name="settings_backup_this_file_doesn_t_contain_any">Ce fichier ne contient aucun paramètre.</string>
-    <string name="settings_backup_this_file_was_made_by_a">Ce fichier a été créé par une version plus récente de Wupp. Mettez l’app à jour, puis réessayez.</string>
+    <string name="settings_backup_this_file_was_made_by_a">Ce fichier a été créé par une version plus récente de PwrWhatsApp. Mettez l’app à jour, puis réessayez.</string>
     <string name="settings_backup_the_settings_file_is_missing_its">Il manque la version du format dans le fichier de paramètres.</string>
-    <string name="settings_backup_this_json_isn_t_a_wupp">Ce JSON n’est pas un export de paramètres Wupp.</string>
+    <string name="settings_backup_this_json_isn_t_a_wupp">Ce JSON n’est pas un export de paramètres PwrWhatsApp.</string>
     <string name="settings_backup_this_isn_t_valid_json">Ce n’est pas un JSON valide.</string>
-    <string name="settings_backup_this_file_is_too_big_to">Ce fichier est trop volumineux pour être un export de paramètres Wupp.</string>
+    <string name="settings_backup_this_file_is_too_big_to">Ce fichier est trop volumineux pour être un export de paramètres PwrWhatsApp.</string>
     <string name="settings_backup_the_json_is_empty">Le JSON est vide.</string>
     <string name="account_primary_account">Compte principal</string>
     <string name="account_account">Compte %1$s</string>
     <string name="main_unlock_locked_chats_to_open_this">Déverrouillez les discussions verrouillées pour ouvrir cette conversation</string>
     <string name="main_exit">Quitter</string>
-    <string name="main_this_device_runs_a_32_bit">Cet appareil utilise un processeur 32 bits (armeabi-v7a). Wupp nécessite un appareil 64 bits (arm64-v8a) pour charger son moteur natif.</string>
+    <string name="main_this_device_runs_a_32_bit">Cet appareil utilise un processeur 32 bits (armeabi-v7a). PwrWhatsApp nécessite un appareil 64 bits (arm64-v8a) pour charger son moteur natif.</string>
     <string name="main_unsupported_architecture">Architecture non prise en charge</string>
     <string name="call_audio_route_earpiece_label">Écouteur</string>
     <string name="call_audio_route_speaker_label">Haut-parleur</string>
@@ -1790,8 +1790,8 @@
     <string name="outbound_quality_mode_hd_label">HD (4096 px)</string>
     <string name="outbound_quality_mode_original_label">Originale (qualité max.)</string>
     <string name="outbound_quality_mode_gif_label">GIF</string>
-    <string name="wupp_updater_prerelease_available">Wupp %1$s (préversion) disponible</string>
-    <string name="wupp_updater_release_available">Wupp %1$s disponible</string>
+    <string name="wupp_updater_prerelease_available">PwrWhatsApp %1$s (préversion) disponible</string>
+    <string name="wupp_updater_release_available">PwrWhatsApp %1$s disponible</string>
     <string name="calling_setup_needed">Nécessaire</string>
     <string name="calling_setup_mic_camera_status">Micro : %1$s · Caméra : %2$s</string>
     <string name="full_screen_status_viewer_status_lower">statut</string>
@@ -1817,10 +1817,10 @@
     <string name="chat_delete_messages_title">Supprimer %1$s messages ?</string>
     <string name="contact_info_off_ghost">Désactivé (Fantôme)</string>
     <string name="contact_info_privacy_summary">Confirmations de lecture : %1$s · Écoute audio : %2$s · Saisie en direct : %3$s</string>
-    <string name="home_delete_chat_sync_one">Supprime cette discussion de Wupp et synchronise la suppression avec WhatsApp sur votre téléphone principal.</string>
-    <string name="home_delete_chat_sync_many">Supprime ces discussions de Wupp et synchronise la suppression avec WhatsApp sur votre téléphone principal.</string>
-    <string name="home_delete_chat_local_one">Les messages de cette conversation seront seulement retirés du cache local de Wupp.</string>
-    <string name="home_delete_chat_local_many">Les messages de ces conversations seront seulement retirés du cache local de Wupp.</string>
+    <string name="home_delete_chat_sync_one">Supprime cette discussion de PwrWhatsApp et synchronise la suppression avec WhatsApp sur votre téléphone principal.</string>
+    <string name="home_delete_chat_sync_many">Supprime ces discussions de PwrWhatsApp et synchronise la suppression avec WhatsApp sur votre téléphone principal.</string>
+    <string name="home_delete_chat_local_one">Les messages de cette conversation seront seulement retirés du cache local de PwrWhatsApp.</string>
+    <string name="home_delete_chat_local_many">Les messages de ces conversations seront seulement retirés du cache local de PwrWhatsApp.</string>
     <string name="home_one_chat_hidden">1 discussion masquée</string>
     <string name="home_chats_hidden">%1$s discussions masquées</string>
     <string name="home_follow_device_clock">Suivre l’appareil (%1$s)</string>
@@ -1830,7 +1830,7 @@
     <string name="shortcut_new_chat_short">Discussion</string>
     <string name="shortcut_new_chat_long">Démarrer une discussion</string>
     <string name="shortcut_settings_short">Paramètres</string>
-    <string name="shortcut_settings_long">Ouvrir les paramètres de Wupp</string>
+    <string name="shortcut_settings_long">Ouvrir les paramètres de PwrWhatsApp</string>
     <string name="shortcut_unavailable">Ce raccourci n’est plus disponible</string>
     <string name="ui_contact_info_add_shortcut">Ajouter à l’écran d’accueil</string>
     <string name="ui_contact_info_add_shortcut_subtitle">Épingler un raccourci direct vers cette discussion</string>
@@ -1854,7 +1854,7 @@
     <string name="style_studio_ticks">Accusés de lecture</string>
     <string name="style_studio_bubbles">Forme des bulles</string>
     <string name="app_icon_title">Icône de l’app</string>
-    <string name="app_icon_note">L’écran d’accueil peut mettre quelques secondes à afficher la nouvelle icône. Si l’icône en disparaît, ajoutez de nouveau Wupp depuis la liste des applis.</string>
+    <string name="app_icon_note">L’écran d’accueil peut mettre quelques secondes à afficher la nouvelle icône. Si l’icône en disparaît, ajoutez de nouveau PwrWhatsApp depuis la liste des applis.</string>
     <string name="app_icon_changed">Icône de l’app modifiée</string>
     <string name="app_icon_failed">Impossible de modifier l’icône de l’app</string>
     <string name="app_icon_classic">W classique</string>
@@ -1870,7 +1870,7 @@
     <string name="icon_pack_classic_label">Classique</string>
     <string name="icon_pack_classic_tagline">Doux, plein et familier</string>
     <string name="icon_pack_thread_label">Fil</string>
-    <string name="icon_pack_thread_tagline">Traits fins dessinés pour Wupp</string>
+    <string name="icon_pack_thread_tagline">Traits fins dessinés pour PwrWhatsApp</string>
     <string name="icon_pack_pixel_label">Pixel</string>
     <string name="icon_pack_pixel_tagline">Grille 12 bits épaisse</string>
     <string name="icon_pack_outline_label">Contour</string>
@@ -1905,9 +1905,9 @@
     <string name="call_log_yesterday">Hier</string>
     <string name="call_log_no_missed">Aucun appel manqué</string>
     <string name="call_log_call_back">Rappeler</string>
-    <string name="links_settings_title">Ouvrir les liens WhatsApp dans Wupp</string>
+    <string name="links_settings_title">Ouvrir les liens WhatsApp dans PwrWhatsApp</string>
     <string name="links_settings_subtitle">Touchez, puis activez les liens WhatsApp sous Ouvrir par défaut</string>
-    <string name="links_opened_in_whatsapp">Wupp ne peut pas encore ouvrir ce type de lien, il s\'est ouvert dans WhatsApp</string>
+    <string name="links_opened_in_whatsapp">PwrWhatsApp ne peut pas encore ouvrir ce type de lien, il s\'est ouvert dans WhatsApp</string>
     <string name="links_cannot_open">Aucune appli pour ouvrir ce lien</string>
     <plurals name="invite_link_followers">
         <item quantity="one">%1$s abonné</item>
@@ -1921,7 +1921,7 @@
     </plurals>
     <string name="links_settings_off">Désactivé. WhatsApp ouvre encore ces liens. Touchez, ouvrez Ajouter un lien et cochez-les tous</string>
     <string name="links_settings_partial">Activé pour %1$d types de liens sur %2$d. Touchez pour ajouter le reste</string>
-    <string name="links_settings_on">Activé. Les liens WhatsApp s\'ouvrent dans Wupp</string>
+    <string name="links_settings_on">Activé. Les liens WhatsApp s\'ouvrent dans PwrWhatsApp</string>
     <string name="invite_link_channel">Chaîne</string>
     <string name="invite_link_group">Groupe</string>
     <string name="invite_link_needs_approval">Un admin doit approuver les nouveaux membres</string>
@@ -1929,7 +1929,7 @@
     <string name="invite_link_join">Rejoindre le groupe</string>
     <string name="invite_link_open">Ouvrir</string>
     <string name="invite_link_open_in_whatsapp">Ouvrir dans WhatsApp</string>
-    <string name="invite_link_lookup_failed">Wupp n\'a pas pu charger ce lien. Vous pouvez l\'ouvrir dans WhatsApp.</string>
+    <string name="invite_link_lookup_failed">PwrWhatsApp n\'a pas pu charger ce lien. Vous pouvez l\'ouvrir dans WhatsApp.</string>
     <string name="invite_link_offline">Désactivez le mode hors ligne pour suivre ou rejoindre</string>
     <string name="invite_link_join_failed">Impossible de rejoindre. Réessayez dans un moment.</string>
     <string name="invite_link_request_sent">Demande envoyée. Un admin doit l\'approuver.</string>
@@ -1950,15 +1950,15 @@
     <string name="ghost_profile_ghost">Fantôme</string>
     <string name="ghost_profile_switched_visible">Profil visible activé</string>
     <string name="ghost_profile_switched_ghost">Profil fantôme activé</string>
-    <string name="hide_read_receipts_still_see_others">Vous voyez toujours les coches bleues quand les autres lisent vos messages, tant que les confirmations de lecture sont activées dans la confidentialité WhatsApp. Wupp arrête seulement d\'envoyer les vôtres.</string>
+    <string name="hide_read_receipts_still_see_others">Vous voyez toujours les coches bleues quand les autres lisent vos messages, tant que les confirmations de lecture sont activées dans la confidentialité WhatsApp. PwrWhatsApp arrête seulement d\'envoyer les vôtres.</string>
     <string name="settings_confirm_sticker_title">Confirmer les stickers</string>
     <string name="settings_confirm_sticker_subtitle">Afficher un aperçu et demander avant d\'envoyer un sticker.</string>
     <string name="settings_status_auto_advance_title">Statuts automatiques</string>
     <string name="settings_status_auto_advance_subtitle">Passer seul au statut suivant. Désactivez pour rester sur chaque statut jusqu\'à un appui.</string>
     <string name="settings_notify_group_bundle_title">Regrouper les notifications</string>
     <string name="settings_notify_group_bundle_subtitle">Regrouper les notifications de discussion en une seule pile, comme WhatsApp.</string>
-    <string name="local_pin_added">Épinglé dans Wupp uniquement. WhatsApp synchronise jusqu\'à %1$d discussions épinglées.</string>
-    <string name="local_pin_label">Épinglé dans Wupp</string>
+    <string name="local_pin_added">Épinglé dans PwrWhatsApp uniquement. WhatsApp synchronise jusqu\'à %1$d discussions épinglées.</string>
+    <string name="local_pin_label">Épinglé dans PwrWhatsApp</string>
     <string name="last_seen_today_at">aujourd\'hui à %1$s</string>
     <string name="last_seen_yesterday_at">hier à %1$s</string>
     <string name="last_seen_date_at">%1$s à %2$s</string>
@@ -2053,7 +2053,7 @@
     <string name="camera_error_start">Impossible de démarrer l’appareil photo.</string>
     <string name="camera_error_in_use">La caméra est utilisée par une autre appli ou un appel.</string>
     <string name="camera_error_disabled">La caméra est désactivée sur ce téléphone.</string>
-    <string name="camera_error_no_camera">Wupp ne trouve aucune caméra sur ce téléphone.</string>
+    <string name="camera_error_no_camera">PwrWhatsApp ne trouve aucune caméra sur ce téléphone.</string>
     <string name="camera_retry">Réessayer</string>
     <string name="camera_use_phone_camera">Utiliser l’appli photo du téléphone</string>
     <string name="camera_photo_failed">Impossible de prendre la photo. Réessayez.</string>
@@ -2062,7 +2062,7 @@
     <string name="camera_mic_needed">Autorisez le micro pour filmer avec le son.</string>
     <string name="camera_recording_muted">Enregistrement sans son. Autorisez le micro dans les paramètres pour l’ajouter.</string>
     <string name="settings_in_app_camera_title">Appareil photo intégré</string>
-    <string name="settings_in_app_camera_subtitle">Prenez photos et vidéos directement dans Wupp. Désactivez pour utiliser l’appli photo du téléphone.</string>
+    <string name="settings_in_app_camera_subtitle">Prenez photos et vidéos directement dans PwrWhatsApp. Désactivez pour utiliser l’appli photo du téléphone.</string>
     <plurals name="camera_selected_count">
         <item quantity="one">%1$d sélectionné</item>
         <item quantity="many">%1$d sélectionnés</item>
@@ -2087,8 +2087,8 @@
     <string name="chat_lists_delete_confirm_body">Seule la liste est supprimée. Vos discussions restent intactes.</string>
     <string name="chat_lists_new_chip">Nouvelle liste</string>
     <string name="chat_lists_limit_reached">Vous pouvez avoir jusqu’à %1$d listes</string>
-    <string name="history_clear_on_close_title">Effacer l’historique à la fermeture de Wupp</string>
-    <string name="history_clear_on_close_desc">Les messages supprimés, modifiés et les messages éphémères gardés restent visibles jusqu’à ce que vous fermiez et rouvriez Wupp. Ensuite ils sont effacés.</string>
+    <string name="history_clear_on_close_title">Effacer l’historique à la fermeture de PwrWhatsApp</string>
+    <string name="history_clear_on_close_desc">Les messages supprimés, modifiés et les messages éphémères gardés restent visibles jusqu’à ce que vous fermiez et rouvriez PwrWhatsApp. Ensuite ils sont effacés.</string>
     <string name="git_hub_logs_title">Ajoutez les journaux à votre rapport</string>
     <string name="git_hub_logs_desc">Les liens GitHub ne peuvent pas contenir de fichiers. Partagez le fichier journal puis glissez-le dans le ticket sur GitHub.</string>
     <string name="poll_label">Sondage</string>
@@ -2118,7 +2118,7 @@
     <string name="poll_allow_multiple">Autoriser plusieurs réponses</string>
     <string name="poll_send">Envoyer le sondage</string>
     <string name="poll_error_first_message">Envoyez un premier message depuis votre téléphone avant d’envoyer un sondage dans cette discussion</string>
-    <string name="poll_error_cannot_vote_here">Impossible de voter à ce sondage depuis Wupp. Votez depuis votre téléphone.</string>
+    <string name="poll_error_cannot_vote_here">Impossible de voter à ce sondage depuis PwrWhatsApp. Votez depuis votre téléphone.</string>
     <string name="poll_error_generic">Envoi impossible. Vérifiez votre connexion et réessayez.</string>
     <string name="username_copy">Copier le nom d’utilisateur</string>
     <string name="username_copied">Nom d’utilisateur copié</string>
@@ -2170,7 +2170,7 @@
     <string name="emoji_style_download_size">Appuyez pour télécharger (%1$s)</string>
     <string name="emoji_style_downloading">Téléchargement…</string>
     <string name="emoji_style_download_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
-    <string name="emoji_style_import_failed">Ce fichier n’est pas une police utilisable par Wupp.</string>
+    <string name="emoji_style_import_failed">Ce fichier n’est pas une police utilisable par PwrWhatsApp.</string>
     <string name="emoji_style_import_other">Importer une autre police</string>
     <string name="emoji_style_remove">Supprimer la police</string>
     <string name="emoji_style_note">Change les emojis dans les messages et la liste des discussions sur ce téléphone. Les polices viennent de leurs créateurs, pas de WhatsApp. Les autres voient toujours leurs propres emojis.</string>
@@ -2201,14 +2201,14 @@
     <string name="chat_broadcast_message">Diffusion</string>
     <string name="forward_many_times_one_chat">Transféré plusieurs fois : il ne peut être envoyé qu\'à une discussion à la fois.</string>
     <string name="home_hide_forwarded_flag">Masquer l\'étiquette Transféré</string>
-    <string name="home_hide_forwarded_flag_info">Activé, les messages que vous transférez depuis Wupp sont envoyés comme de nouveaux messages : leurs destinataires ne voient pas \"Transféré\". Désactivé, ils affichent \"Transféré\", comme sur WhatsApp.</string>
+    <string name="home_hide_forwarded_flag_info">Activé, les messages que vous transférez depuis PwrWhatsApp sont envoyés comme de nouveaux messages : leurs destinataires ne voient pas \"Transféré\". Désactivé, ils affichent \"Transféré\", comme sur WhatsApp.</string>
     <string name="call_message">Message</string>
     <string name="call_slide_to_accept">Glissez pour répondre</string>
     <string name="call_full_screen_title">Appels sur l\'écran de verrouillage</string>
     <string name="call_full_screen_on">Autorisé. Les appels s\'ouvrent en plein écran quand le téléphone est verrouillé.</string>
     <string name="call_full_screen_off">Désactivé. Android n\'affiche qu\'une notification pour les appels quand le téléphone est verrouillé. Touchez pour autoriser.</string>
     <string name="call_full_screen_prompt_title">Afficher les appels sur l\'écran de verrouillage ?</string>
-    <string name="call_full_screen_prompt_body">Android bloque l\'écran d\'appel de Wupp : quand le téléphone est verrouillé, vous ne voyez qu\'une notification. Activez les notifications plein écran pour Wupp pour corriger ça.</string>
+    <string name="call_full_screen_prompt_body">Android bloque l\'écran d\'appel de PwrWhatsApp : quand le téléphone est verrouillé, vous ne voyez qu\'une notification. Activez les notifications plein écran pour PwrWhatsApp pour corriger ça.</string>
     <string name="call_full_screen_allow">Autoriser</string>
     <string name="call_full_screen_not_now">Pas maintenant</string>
     <string name="home_appearance_default_filter_title">Discussions s’ouvre sur</string>
@@ -2232,7 +2232,7 @@
         <item quantity="other">Son réactivé pour %1$d discussions</item>
     </plurals>
     <string name="settings_status_keep_title">Garder les statuts pendant</string>
-    <string name="settings_status_keep_subtitle">Les statuts des autres restent dans Wupp aussi longtemps, même après leur disparition sur WhatsApp. Les vôtres partent après 24 heures. Plus long prend plus de place.</string>
+    <string name="settings_status_keep_subtitle">Les statuts des autres restent dans PwrWhatsApp aussi longtemps, même après leur disparition sur WhatsApp. Les vôtres partent après 24 heures. Plus long prend plus de place.</string>
     <string name="settings_status_keep_default">24 heures (comme WhatsApp)</string>
     <string name="reaction_quick_add_add_to_list">Ajouter à la liste</string>
     <string name="reaction_saved_added">%1$s ajouté à vos réactions. Appuyez longuement dessus pour le retirer.</string>
@@ -2251,9 +2251,9 @@
     <string name="settings_meta_ai_place_top">Dans la barre du haut</string>
     <string name="settings_meta_ai_place_off">Désactivé</string>
     <string name="applock_notif_content_title">Afficher les messages dans les notifications verrouillé</string>
-    <string name="applock_notif_content_subtitle">Les noms et le texte s’affichent dans les alertes même quand Wupp est verrouillé. Les discussions verrouillées restent masquées.</string>
-    <string name="share_nothing_readable">Wupp n\'a pas pu lire ce qui a été partagé. Réessayez de le partager.</string>
-    <string name="channel_post_cant_change">Cette publication de la chaîne ne peut pas être modifiée depuis Wupp. Utilisez votre téléphone.</string>
+    <string name="applock_notif_content_subtitle">Les noms et le texte s’affichent dans les alertes même quand PwrWhatsApp est verrouillé. Les discussions verrouillées restent masquées.</string>
+    <string name="share_nothing_readable">PwrWhatsApp n\'a pas pu lire ce qui a été partagé. Réessayez de le partager.</string>
+    <string name="channel_post_cant_change">Cette publication de la chaîne ne peut pas être modifiée depuis PwrWhatsApp. Utilisez votre téléphone.</string>
 
     <!-- Voice message transcripts -->
     <string name="voice_transcript_settings_title">Transcriptions de messages vocaux</string>

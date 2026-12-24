@@ -26,7 +26,7 @@ val detectedGithubRepo: String = runCatching {
 val wuppGithubRepo: String = (
     (project.findProperty("WUPP_GITHUB_REPO") as? String)?.takeIf { detectedGithubRepo.isBlank() && it.contains("/") }
         ?: detectedGithubRepo.ifBlank {
-            (project.findProperty("WUPP_GITHUB_REPO") as? String).orEmpty().ifBlank { "hanzalaramz/Wupp" }
+            (project.findProperty("WUPP_GITHUB_REPO") as? String).orEmpty().ifBlank { "sonar-chat/PwrWhatsApp" }
         }
     ).replace("\"", "")
 

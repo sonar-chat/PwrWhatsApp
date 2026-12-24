@@ -114,7 +114,7 @@ class TelecomCallCoordinator(
         runCatching {
             if (call.incoming) {
                 if (!tm.isIncomingCallPermitted(handle)) {
-                    Log.w(TAG, "Telecom won't take an incoming call now; Wupp rings on its own")
+                    Log.w(TAG, "Telecom won't take an incoming call now; PwrWhatsApp rings on its own")
                     dropPending(call)
                     return
                 }
@@ -125,7 +125,7 @@ class TelecomCallCoordinator(
                 })
             } else {
                 if (!tm.isOutgoingCallPermitted(handle)) {
-                    Log.w(TAG, "Telecom won't take an outgoing call now; Wupp calls on its own")
+                    Log.w(TAG, "Telecom won't take an outgoing call now; PwrWhatsApp calls on its own")
                     dropPending(call)
                     return
                 }
@@ -136,7 +136,7 @@ class TelecomCallCoordinator(
                 })
             }
         }.onFailure { err ->
-            Log.w(TAG, "Telecom call setup failed; Wupp carries on without it: ${err.message}")
+            Log.w(TAG, "Telecom call setup failed; PwrWhatsApp carries on without it: ${err.message}")
             dropPending(call)
         }
     }
@@ -226,7 +226,7 @@ class TelecomCallCoordinator(
     internal fun onConnectionFailed(requestedId: Long) {
         val call = activeCall ?: return
         if (requestedId > 0L && requestedId != call.id) return
-        Log.w(TAG, "Telecom couldn't create the call; Wupp carries on without it")
+        Log.w(TAG, "Telecom couldn't create the call; PwrWhatsApp carries on without it")
         dropPending(call)
     }
 
@@ -278,7 +278,7 @@ class TelecomCallCoordinator(
         private const val ACCOUNT_ID = "wupp_voip"
 
         /** App name Android shows for Wupp's calls. A brand name, so not translated. */
-        private const val ACCOUNT_LABEL = "Wupp"
+        private const val ACCOUNT_LABEL = "PwrWhatsApp"
         internal const val EXTRA_SESSION_ID = "com.wa.beastclient.call.SESSION_ID"
 
         @Volatile

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full-bleed launcher background. Matches the logo's top-to-bottom gradient
-     across the visible 72dp area, so any launcher mask shape fills cleanly. -->
+<!-- PwrWhatsApp launcher background gradient (deep emerald to bright green). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -16,8 +15,8 @@
                 android:endX="54"
                 android:endY="90"
                 android:tileMode="clamp"
-                android:startColor="#0C7E6D"
-                android:endColor="#19BD90" />
+                android:startColor="#06231F"
+                android:endColor="#0E8A6B" />
         </aapt:attr>
     </path>
 </vector>

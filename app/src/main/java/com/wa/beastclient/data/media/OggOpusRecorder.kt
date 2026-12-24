@@ -57,7 +57,7 @@ internal class OggOpusMuxer(
             granulePos = 0L,
             packets = listOf(opusHead)
         )
-        val opusTags = buildOpusTagsPacket(vendor = "Wupp")
+        val opusTags = buildOpusTagsPacket(vendor = "PwrWhatsApp")
         writePage(
             headerType = FLAG_NONE,
             granulePos = 0L,
@@ -195,7 +195,7 @@ internal class OggOpusMuxer(
             return out
         }
 
-        internal fun buildOpusTagsPacket(vendor: String = "Wupp"): ByteArray {
+        internal fun buildOpusTagsPacket(vendor: String = "PwrWhatsApp"): ByteArray {
             val vendorBytes = vendor.toByteArray(Charsets.UTF_8)
             val out = ByteArray(16 + vendorBytes.size)
             val buf = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)

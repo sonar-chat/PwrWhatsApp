@@ -74,7 +74,7 @@ object AppLogManager {
                 previousHandler?.uncaughtException(thread, throwable)
             }
         }
-        log("INFO", "App", "Wupp v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) started on ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, SDK ${Build.VERSION.SDK_INT})")
+        log("INFO", "App", "PwrWhatsApp v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) started on ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, SDK ${Build.VERSION.SDK_INT})")
         logFlushExecutor.execute { runCatching { capturePreviousAbnormalExit(appCtx) } }
     }
 
@@ -188,7 +188,7 @@ object AppLogManager {
     fun log(level: String, tag: String, message: String, throwable: Throwable? = null) {
         val ctx = appContext ?: return
         val cleanLevel = level.trim().uppercase(Locale.US).ifBlank { "INFO" }
-        val cleanTag = tag.trim().ifBlank { "Wupp" }
+        val cleanTag = tag.trim().ifBlank { "PwrWhatsApp" }
         val ts = lineTimeFormat.get()?.format(Date()).orEmpty()
         val stack = throwable?.let { "\n${stackTraceToString(it)}" }.orEmpty()
         val entry = "$ts [$cleanLevel/$cleanTag] $message$stack"
@@ -240,7 +240,7 @@ object AppLogManager {
         abisCsv: String,
         generatedAtFormatted: String
     ): String = buildString {
-        appendLine("=== Wupp Diagnostic Report ===")
+        appendLine("=== PwrWhatsApp Diagnostic Report ===")
         appendLine("Generated: $generatedAtFormatted")
         appendLine("App Version: $versionName ($versionCode)")
         appendLine("Device: $manufacturer $model")
@@ -446,7 +446,7 @@ object AppLogManager {
             val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", outFile)
             Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "Wupp Diagnostic Logs (${BuildConfig.VERSION_NAME})")
+                putExtra(Intent.EXTRA_SUBJECT, "PwrWhatsApp Diagnostic Logs (${BuildConfig.VERSION_NAME})")
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
@@ -469,7 +469,7 @@ object AppLogManager {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, fileName)
                 put(MediaStore.Downloads.MIME_TYPE, "text/plain")
-                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Wupp")
+                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/PwrWhatsApp")
             }
             val resolver = ctx.contentResolver
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -477,10 +477,10 @@ object AppLogManager {
             resolver.openOutputStream(uri)?.use { stream ->
                 stream.bufferedWriter().use { it.write(content) }
             } ?: error("Unable to write to Downloads")
-            "Downloads/Wupp/$fileName"
+            "Downloads/PwrWhatsApp/$fileName"
         } else {
             val baseDir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: ensureLogDir(ctx)
-            val targetDir = File(baseDir, "Wupp").apply { mkdirs() }
+            val targetDir = File(baseDir, "PwrWhatsApp").apply { mkdirs() }
             val outFile = File(targetDir, fileName)
             outFile.writeText(content)
             outFile.absolutePath
