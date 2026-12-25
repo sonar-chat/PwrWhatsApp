@@ -2061,6 +2061,55 @@ interface WaDao {
     suspend fun pruneLookupCache(cutoff: Long)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertIntelJob(job: IntelJobEntity)
+
+    @Query("SELECT * FROM intel_jobs WHERE id = :id LIMIT 1")
+    suspend fun getIntelJob(id: String): IntelJobEntity?
+
+    @Query("SELECT * FROM intel_jobs ORDER BY created_at DESC LIMIT :limit")
+    suspend fun listIntelJobs(limit: Int = 50): List<IntelJobEntity>
+
+    @Query("SELECT * FROM intel_jobs WHERE status IN ('queued','running') ORDER BY priority DESC, updated_at ASC")
+    suspend fun getActiveIntelJobs(): List<IntelJobEntity>
+
+    /** Completes a phone's pending items across every active job (multi-user dedupe / fan-out). */
+    @Query("UPDATE intel_job_items SET status = 'done', result_json = :json, updated_at = :now WHERE phone = :phone AND status = 'pending'")
+    suspend fun completeIntelPhoneAcrossJobs(phone: String, json: String, now: Long)
+
+    @Query("DELETE FROM intel_jobs WHERE id = :id")
+    suspend fun deleteIntelJob(id: String)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIntelJobItems(items: List<IntelJobItemEntity>)
+
+    @Query("SELECT * FROM intel_job_items WHERE job_id = :jobId AND status = 'pending' ORDER BY phone ASC LIMIT :limit")
+    suspend fun getPendingIntelItems(jobId: String, limit: Int): List<IntelJobItemEntity>
+
+    @Query("UPDATE intel_job_items SET status = :status, result_json = :json, attempts = :attempts, updated_at = :now WHERE job_id = :jobId AND phone = :phone")
+    suspend fun updateIntelItem(jobId: String, phone: String, status: String, json: String, attempts: Int, now: Long)
+
+    @Query("SELECT COUNT(*) FROM intel_job_items WHERE job_id = :jobId AND status = 'pending'")
+    suspend fun countPendingIntelItems(jobId: String): Int
+
+    @Query("SELECT COUNT(*) FROM intel_job_items WHERE job_id = :jobId AND status = 'done'")
+    suspend fun countDoneIntelItems(jobId: String): Int
+
+    @Query("SELECT COUNT(*) FROM intel_job_items WHERE job_id = :jobId AND status = 'error'")
+    suspend fun countErrorIntelItems(jobId: String): Int
+
+    @Query("SELECT * FROM intel_job_items WHERE job_id = :jobId ORDER BY phone ASC LIMIT :limit OFFSET :offset")
+    suspend fun getIntelJobItems(jobId: String, limit: Int, offset: Int): List<IntelJobItemEntity>
+
+    @Query("SELECT * FROM intel_job_items WHERE job_id = :jobId ORDER BY phone ASC")
+    suspend fun getAllIntelJobItems(jobId: String): List<IntelJobItemEntity>
+
+    @Query("SELECT * FROM intel_job_items WHERE job_id = :jobId AND phone = :phone LIMIT 1")
+    suspend fun getIntelJobItem(jobId: String, phone: String): IntelJobItemEntity?
+
+    @Query("UPDATE intel_job_items SET status = 'error', updated_at = :now WHERE job_id = :jobId AND status = 'pending'")
+    suspend fun cancelPendingIntelItems(jobId: String, now: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPrivacyRule(rule: PrivacyRuleEntity)
 
     @Query("SELECT * FROM privacy_rules WHERE jid = :jid LIMIT 1")

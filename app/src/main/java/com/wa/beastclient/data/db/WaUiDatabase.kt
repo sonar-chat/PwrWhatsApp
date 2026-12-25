@@ -31,9 +31,11 @@ import com.wa.beastclient.domain.accounts.AccountManager
         GroupMemberSyncEntity::class,
         AccountCacheEntity::class,
         VaultAvatarEntity::class,
-        LookupCacheEntity::class
+        LookupCacheEntity::class,
+        IntelJobEntity::class,
+        IntelJobItemEntity::class
     ],
-    version = 25,
+    version = 26,
     exportSchema = true
 )
 abstract class WaUiDatabase : RoomDatabase() {
@@ -342,6 +344,27 @@ abstract class WaUiDatabase : RoomDatabase() {
             }
         }
 
+        /** Durable Intel API jobs + per-phone items (10k-number batches survive restarts). */
+        internal val MIGRATION_25_26 = object : Migration(25, 26) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `intel_jobs` (" +
+                        "`id` TEXT NOT NULL, `status` TEXT NOT NULL, `total` INTEGER NOT NULL, " +
+                        "`done` INTEGER NOT NULL, `failed` INTEGER NOT NULL, `fields` TEXT NOT NULL, " +
+                        "`priority` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, " +
+                        "`updated_at` INTEGER NOT NULL, `error` TEXT NOT NULL, PRIMARY KEY(`id`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_intel_jobs_created_at` ON `intel_jobs` (`created_at`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `intel_job_items` (" +
+                        "`job_id` TEXT NOT NULL, `phone` TEXT NOT NULL, `status` TEXT NOT NULL, " +
+                        "`result_json` TEXT NOT NULL, `attempts` INTEGER NOT NULL, " +
+                        "`updated_at` INTEGER NOT NULL, PRIMARY KEY(`job_id`, `phone`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_intel_job_items_job_id_status` ON `intel_job_items` (`job_id`, `status`)")
+            }
+        }
+
         fun getInstance(context: Context): WaUiDatabase {
             AccountManager.init(context)
             return INSTANCE ?: synchronized(this) {
@@ -374,7 +397,8 @@ abstract class WaUiDatabase : RoomDatabase() {
                         MIGRATION_21_22,
                         MIGRATION_22_23,
                         MIGRATION_23_24,
-                        MIGRATION_24_25
+                        MIGRATION_24_25,
+                        MIGRATION_25_26
                     )
                     .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                     .addCallback(ConnectionSetupCallback)

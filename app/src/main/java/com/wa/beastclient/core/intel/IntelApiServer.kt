@@ -3,6 +3,8 @@ package com.wa.beastclient.core.intel
 import android.content.Context
 import android.os.SystemClock
 import com.wa.beastclient.core.logging.AppLogManager
+import com.wa.beastclient.data.db.IntelJobEntity
+import com.wa.beastclient.data.db.IntelJobItemEntity
 import com.wa.beastclient.data.db.LookupCacheEntity
 import com.wa.beastclient.data.db.WaUiDatabase
 import com.wa.beastclient.data.media.EagerMediaVault
@@ -26,60 +28,62 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Localhost HTTP API for number intelligence lookups (single + bulk queue).
+ * Localhost HTTP API for number intelligence lookups, built for large batches (10k+ numbers).
  *
- * Endpoints (all require X-API-Key or Authorization: Bearer <key> when a key is configured):
- *   GET  /v1/health
- *   GET  /v1/lookup?phone=+92300...&force=1
- *   POST /v1/lookup            {"phones": ["+92300...", "0300..."]}
- *   GET  /v1/job/{id}
- *   GET  /v1/cache?phone=+92300...
+ * Durable design: jobs and per-phone items live in Room (`intel_jobs`, `intel_job_items`), so a
+ * 10k-number batch survives app restarts and is processed in WhatsApp-safe batches:
+ *   - <=25 numbers per usync verify batch, >=30 s between usync calls (configurable)
+ *   - one batched user-info usync per batch (about / pictureId / business / devices / username)
+ *   - profile-picture + business-profile fetches paced separately (configurable ms gaps)
+ *   - adaptive backoff on rate-limit errors (429/463/too many/flood)
+ *   - 6 h result cache: already-fresh numbers are answered without touching WhatsApp
  *
- * WhatsApp rate limits honoured: <=25 numbers per verify batch, >=30 s between batches,
- * 1.2 s between per-number enrichment calls, 6 h result cache.
+ * Endpoints (X-API-Key or Authorization: Bearer <key>):
+ *   GET    /v1/health
+ *   GET    /v1/lookup?phone=+92300...&force=1          single (waits up to 45 s, else 202 + job_id)
+ *   POST   /v1/lookup  {"phones":[...],"fields":"exists,about,avatar,business,devices,groups","force":false}
+ *   GET    /v1/job/{id}?offset=0&limit=100             job status + paginated results
+ *   GET    /v1/job/{id}/export?format=ndjson|csv       full result export
+ *   GET    /v1/jobs                                    recent jobs
+ *   DELETE /v1/job/{id}                                cancel job
+ *   GET    /v1/cache?phone=+92300...
  */
 object IntelApiServer {
     private const val TAG = "IntelApi"
     private const val PORT_DEFAULT = 8088
     private const val CACHE_TTL_MS = 6 * 60 * 60 * 1000L
     private const val BATCH_SIZE = 25
-    private const val BATCH_GAP_MS = 30_000L
-    private const val ENRICH_GAP_MS = 1_200L
     private const val SINGLE_WAIT_MS = 45_000L
+    private const val MAX_BACKOFF_MS = 10 * 60 * 1000L
+    private const val DEFAULT_FIELDS = "exists,about,avatar,business,devices,groups"
 
     private var appCtx: Context? = null
     private var serverSocket: ServerSocket? = null
     private var acceptJob: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val queue = ArrayDeque<String>()
-    private val queueLock = Any()
     private var workerJob: Job? = null
-    private val jobs = ConcurrentHashMap<String, JobState>()
-    private var lastBatchAtMs = 0L
     private val activeCount = AtomicInteger(0)
-
-    data class JobState(
-        val id: String,
-        val phones: List<String>,
-        var status: String = "queued",
-        val createdAt: Long = System.currentTimeMillis()
-    )
+    @Volatile private var lastUsyncAtMs = 0L
+    @Volatile private var lastAvatarAtMs = 0L
+    @Volatile private var lastBusinessAtMs = 0L
+    @Volatile private var extraGapMs = 0L
+    @Volatile private var lastError: String = ""
 
     fun start(context: Context) {
         val app = context.applicationContext
         appCtx = app
         if (serverSocket != null) return
-        val port = StealthMatrixManager.config.value.intelApiPort.takeIf { it in 1024..65535 } ?: PORT_DEFAULT
+        val port = StealthMatrixManager.config.value.intel.port.takeIf { it in 1024..65535 } ?: PORT_DEFAULT
         runCatching {
             val ss = ServerSocket()
             ss.reuseAddress = true
             ss.bind(InetSocketAddress("127.0.0.1", port))
             serverSocket = ss
             acceptJob = scope.launch { acceptLoop(app, ss) }
+            ensureWorker()
             AppLogManager.log("INFO", TAG, "API server listening on 127.0.0.1:$port")
         }.onFailure { AppLogManager.log("ERROR", TAG, "API server start failed: ${it.message}") }
     }
@@ -89,16 +93,13 @@ object IntelApiServer {
         runCatching { serverSocket?.close() }
         serverSocket = null
         acceptJob = null
-        synchronized(queueLock) { queue.clear() }
         workerJob?.cancel()
         workerJob = null
     }
 
     fun isRunning(): Boolean = serverSocket != null
-
-    fun queueDepth(): Int = synchronized(queueLock) { queue.size }
-
     fun activeCount(): Int = activeCount.get()
+    fun queueDepth(): Int = activeCount.get()
 
     private suspend fun acceptLoop(app: Context, ss: ServerSocket) {
         while (currentCoroutineContext().isActive) {
@@ -109,7 +110,7 @@ object IntelApiServer {
 
     private suspend fun handleConnection(app: Context, socket: Socket) {
         socket.use { s ->
-            s.soTimeout = 15_000
+            s.soTimeout = 20_000
             val reader = BufferedReader(InputStreamReader(s.getInputStream()))
             val requestLine = reader.readLine() ?: return
             val parts = requestLine.split(" ")
@@ -125,7 +126,7 @@ object IntelApiServer {
             }
             val contentLength = headers["content-length"]?.toIntOrNull() ?: 0
             val body = if (contentLength > 0) {
-                val buf = CharArray(contentLength.coerceAtMost(1_000_000))
+                val buf = CharArray(contentLength.coerceAtMost(8_000_000))
                 var read = 0
                 while (read < buf.size) {
                     val r = reader.read(buf, read, buf.size - read)
@@ -134,19 +135,19 @@ object IntelApiServer {
                 }
                 String(buf, 0, read)
             } else ""
-            val (status, json) = route(app, method, target, headers, body)
-            respond(s.getOutputStream(), status, json)
+            val resp = route(app, method, target, headers, body)
+            respond(s.getOutputStream(), resp.first, resp.second, resp.third)
         }
     }
 
-    private fun respond(out: OutputStream, status: Int, body: String) {
+    private fun respond(out: OutputStream, status: Int, body: String, contentType: String = "application/json; charset=utf-8") {
         val bytes = body.toByteArray(Charsets.UTF_8)
         val reason = when (status) {
             200 -> "OK"; 202 -> "Accepted"; 400 -> "Bad Request"; 401 -> "Unauthorized"
             404 -> "Not Found"; 405 -> "Method Not Allowed"; 429 -> "Too Many Requests"
             500 -> "Internal Server Error"; else -> "OK"
         }
-        val head = "HTTP/1.1 $status $reason\r\nContent-Type: application/json; charset=utf-8\r\n" +
+        val head = "HTTP/1.1 $status $reason\r\nContent-Type: $contentType\r\n" +
             "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
         runCatching {
             out.write(head.toByteArray(Charsets.UTF_8))
@@ -161,86 +162,174 @@ object IntelApiServer {
         target: String,
         headers: Map<String, String>,
         body: String
-    ): Pair<Int, String> {
+    ): Triple<Int, String, String> {
         val path = target.substringBefore("?")
         val query = target.substringAfter("?", "")
         val cfg = StealthMatrixManager.config.value
-        val key = cfg.intelApiKey
+        val keys = cfg.intel.apiKey.split(",", "\n").map { it.trim() }.filter { it.isNotBlank() }
         val provided = headers["x-api-key"] ?: headers["authorization"]?.removePrefix("Bearer ")?.trim()
-        if (key.isNotBlank() && provided != key) {
-            return 401 to JSONObject().put("error", "unauthorized").toString()
+        if (keys.isNotEmpty() && provided !in keys) {
+            return Triple(401, JSONObject().put("error", "unauthorized").toString(), "application/json")
         }
+        val dao = WaUiDatabase.getInstance(app).waDao()
         return when {
-            path == "/v1/health" && method == "GET" -> 200 to JSONObject()
-                .put("ok", true)
-                .put("connected", runCatching { Whatsbridge.isConnected() }.getOrDefault(false))
-                .put("queue", queueDepth())
-                .put("active", activeCount())
-                .put("jobs", jobs.size)
-                .put("tunnel", TunnelManager.isRunning())
-                .toString()
+            path == "/v1/health" && method == "GET" -> {
+                val jobs = runCatching { dao.getActiveIntelJobs() }.getOrDefault(emptyList())
+                val pending = jobs.sumOf { j -> runCatching { dao.countPendingIntelItems(j.id) }.getOrDefault(0) }
+                Triple(200, JSONObject()
+                    .put("ok", true)
+                    .put("connected", runCatching { Whatsbridge.isConnected() }.getOrDefault(false))
+                    .put("tunnel", TunnelManager.isRunning())
+                    .put("active_jobs", jobs.size)
+                    .put("pending_items", pending)
+                    .put("active_batch", activeCount.get())
+                    .put("usync_gap_sec", cfg.intel.usyncGapSec)
+                    .put("extra_gap_ms", extraGapMs)
+                    .put("last_error", lastError)
+                    .toString(), "application/json")
+            }
 
             path == "/v1/lookup" && method == "GET" -> {
                 val params = queryParams(query)
-                val phone = params["phone"] ?: return 400 to JSONObject().put("error", "phone required").toString()
+                val phone = params["phone"] ?: return Triple(400, JSONObject().put("error", "phone required").toString(), "application/json")
                 val force = params["force"] == "1"
-                val norm = normalizePhone(app, phone) ?: return 400 to JSONObject().put("error", "invalid phone").toString()
-                val cached = freshCache(app, norm)
-                if (cached != null && !force) return 200 to cached.toString()
-                enqueue(listOf(norm))
+                val norm = normalizePhone(app, phone) ?: return Triple(400, JSONObject().put("error", "invalid phone").toString(), "application/json")
+                if (!force) {
+                    freshCache(app, norm)?.let { return Triple(200, it.toString(), "application/json") }
+                }
+                val jobId = createJob(app, listOf(norm), DEFAULT_FIELDS, force = force, priority = 1)
                 val deadline = SystemClock.elapsedRealtime() + SINGLE_WAIT_MS
                 while (SystemClock.elapsedRealtime() < deadline) {
-                    delay(500)
-                    val row = freshCache(app, norm)
-                    if (row != null) return 200 to row.toString()
+                    delay(400)
+                    val item = runCatching { dao.getIntelJobItem(jobId, norm) }.getOrNull()
+                    if (item != null && item.status == "done" && item.resultJson.isNotBlank()) {
+                        return Triple(200, item.resultJson, "application/json")
+                    }
+                    if (item != null && item.status == "error") {
+                        return Triple(200, JSONObject().put("phone", "+$norm").put("error", item.resultJson.ifBlank { "lookup failed" }).toString(), "application/json")
+                    }
                 }
-                202 to JSONObject().put("status", "queued").put("phone", "+$norm").toString()
+                Triple(202, JSONObject().put("status", "queued").put("job_id", jobId).put("phone", "+$norm").toString(), "application/json")
             }
 
             path == "/v1/lookup" && method == "POST" -> {
-                val arr = runCatching { JSONObject(body).optJSONArray("phones") }.getOrNull()
-                    ?: return 400 to JSONObject().put("error", "body must be {\"phones\":[...]}").toString()
-                val phones = (0 until arr.length()).mapNotNull { normalizePhone(app, arr.optString(it)) }.distinct()
-                if (phones.isEmpty()) return 400 to JSONObject().put("error", "no valid phones").toString()
-                val job = JobState(id = UUID.randomUUID().toString().take(8), phones = phones)
-                jobs[job.id] = job
-                enqueue(phones)
-                202 to JSONObject().put("job_id", job.id).put("count", phones.size).toString()
+                val obj = runCatching { JSONObject(body) }.getOrNull()
+                    ?: return Triple(400, JSONObject().put("error", "body must be JSON {\"phones\":[...]}").toString(), "application/json")
+                val arr = obj.optJSONArray("phones")
+                    ?: return Triple(400, JSONObject().put("error", "phones array required").toString(), "application/json")
+                val raw = (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { s -> s.isNotBlank() } }
+                val phones = raw.mapNotNull { normalizePhone(app, it) }.distinct()
+                if (phones.isEmpty()) return Triple(400, JSONObject().put("error", "no valid phones").toString(), "application/json")
+                val fields = parseFields(obj.optString("fields", DEFAULT_FIELDS))
+                val force = obj.optBoolean("force", false)
+                val jobId = createJob(app, phones, fields, force = force, priority = 0)
+                val eta = estimateEtaSeconds(app, phones.size, fields)
+                Triple(202, JSONObject()
+                    .put("job_id", jobId)
+                    .put("total", phones.size)
+                    .put("duplicates_removed", raw.size - phones.size)
+                    .put("fields", fields)
+                    .put("eta_seconds", eta)
+                    .toString(), "application/json")
+            }
+
+            path.startsWith("/v1/job/") && path.endsWith("/export") && method == "GET" -> {
+                val id = path.removePrefix("/v1/job/").removeSuffix("/export")
+                val job = dao.getIntelJob(id) ?: return Triple(404, JSONObject().put("error", "job not found").toString(), "application/json")
+                val items = dao.getAllIntelJobItems(id)
+                val format = queryParams(query)["format"] ?: "ndjson"
+                if (format == "csv") {
+                    val sb = StringBuilder()
+                    sb.append("phone,exists,jid,lid,business_name,about,is_business,verified_name,devices,username,avatar_sha256,avatar_versions,error\n")
+                    items.forEach { it ->
+                        val r = runCatching { JSONObject(it.resultJson) }.getOrNull() ?: JSONObject()
+                        fun esc(v: String) = "\"" + v.replace("\"", "\"\"") + "\""
+                        sb.append(listOf(
+                            r.optString("phone"), r.optBoolean("exists").toString(), r.optString("jid"), r.optString("lid"),
+                            r.optString("business_name"), r.optString("about"), r.optBoolean("is_business").toString(),
+                            r.optString("verified_name"), r.optJSONArray("devices")?.toString().orEmpty(),
+                            r.optString("username"), r.optString("avatar_sha256"),
+                            r.optInt("avatar_versions").toString(), if (it.status == "error") it.resultJson else ""
+                        ).joinToString(",") { esc(it) })
+                        sb.append("\n")
+                    }
+                    Triple(200, sb.toString(), "text/csv; charset=utf-8")
+                } else {
+                    val sb = StringBuilder()
+                    items.forEach { it ->
+                        val line = if (it.resultJson.isNotBlank()) it.resultJson else JSONObject().put("phone", "+${it.phone}").put("status", it.status).toString()
+                        sb.append(line).append("\n")
+                    }
+                    Triple(200, sb.toString(), "application/x-ndjson; charset=utf-8")
+                }
             }
 
             path.startsWith("/v1/job/") && method == "GET" -> {
                 val id = path.removePrefix("/v1/job/")
-                val job = jobs[id] ?: return 404 to JSONObject().put("error", "job not found").toString()
+                val job = dao.getIntelJob(id) ?: return Triple(404, JSONObject().put("error", "job not found").toString(), "application/json")
+                val params = queryParams(query)
+                val offset = (params["offset"]?.toIntOrNull() ?: 0).coerceAtLeast(0)
+                val limit = (params["limit"]?.toIntOrNull() ?: 100).coerceIn(1, 1000)
+                val items = dao.getIntelJobItems(id, limit, offset)
+                val pending = dao.countPendingIntelItems(id)
+                val done = dao.countDoneIntelItems(id)
+                val failed = dao.countErrorIntelItems(id)
                 val arr = JSONArray()
-                var done = 0
-                job.phones.forEach { p ->
-                    val row = runCatching { WaUiDatabase.getInstance(app).waDao().getLookupCache(p) }.getOrNull()
-                    if (row != null && row.updatedAt >= job.createdAt) {
-                        done++
-                        arr.put(runCatching { JSONObject(row.json) }.getOrNull() ?: JSONObject().put("phone", "+$p"))
+                items.forEach { it ->
+                    if (it.status == "done" && it.resultJson.isNotBlank()) {
+                        arr.put(runCatching { JSONObject(it.resultJson) }.getOrNull() ?: JSONObject().put("phone", "+${it.phone}"))
                     } else {
-                        arr.put(JSONObject().put("phone", "+$p").put("status", "pending"))
+                        arr.put(JSONObject().put("phone", "+${it.phone}").put("status", it.status).put("attempts", it.attempts))
                     }
                 }
-                if (done >= job.phones.size) job.status = "done" else if (done > 0) job.status = "running"
-                JSONObject()
+                Triple(200, JSONObject()
                     .put("job_id", job.id)
                     .put("status", job.status)
-                    .put("total", job.phones.size)
+                    .put("total", job.total)
                     .put("done", done)
+                    .put("failed", failed)
+                    .put("pending", pending)
+                    .put("offset", offset)
+                    .put("limit", limit)
+                    .put("eta_seconds", estimateEtaSeconds(app, pending, job.fields))
                     .put("results", arr)
-                    .toString().let { 200 to it }
+                    .toString(), "application/json")
+            }
+
+            path == "/v1/jobs" && method == "GET" -> {
+                val jobs = dao.listIntelJobs(50)
+                val arr = JSONArray()
+                jobs.forEach { j ->
+                    arr.put(JSONObject()
+                        .put("job_id", j.id)
+                        .put("status", j.status)
+                        .put("total", j.total)
+                        .put("done", j.done)
+                        .put("failed", j.failed)
+                        .put("fields", j.fields)
+                        .put("created_at", j.createdAt)
+                        .put("updated_at", j.updatedAt))
+                }
+                Triple(200, JSONObject().put("jobs", arr).toString(), "application/json")
+            }
+
+            path.startsWith("/v1/job/") && method == "DELETE" -> {
+                val id = path.removePrefix("/v1/job/")
+                val job = dao.getIntelJob(id) ?: return Triple(404, JSONObject().put("error", "job not found").toString(), "application/json")
+                dao.cancelPendingIntelItems(id, System.currentTimeMillis())
+                dao.upsertIntelJob(job.copy(status = "cancelled", updatedAt = System.currentTimeMillis()))
+                Triple(200, JSONObject().put("job_id", id).put("status", "cancelled").toString(), "application/json")
             }
 
             path == "/v1/cache" && method == "GET" -> {
-                val phone = queryParams(query)["phone"] ?: return 400 to JSONObject().put("error", "phone required").toString()
-                val norm = normalizePhone(app, phone) ?: return 400 to JSONObject().put("error", "invalid phone").toString()
-                val row = WaUiDatabase.getInstance(app).waDao().getLookupCache(norm)
-                if (row == null) 404 to JSONObject().put("error", "not cached").toString()
-                else 200 to row.json
+                val phone = queryParams(query)["phone"] ?: return Triple(400, JSONObject().put("error", "phone required").toString(), "application/json")
+                val norm = normalizePhone(app, phone) ?: return Triple(400, JSONObject().put("error", "invalid phone").toString(), "application/json")
+                val row = dao.getLookupCache(norm)
+                if (row == null) Triple(404, JSONObject().put("error", "not cached").toString(), "application/json")
+                else Triple(200, row.json, "application/json")
             }
 
-            else -> 404 to JSONObject().put("error", "not found").toString()
+            else -> Triple(404, JSONObject().put("error", "not found").toString(), "application/json")
         }
     }
 
@@ -263,7 +352,7 @@ object IntelApiServer {
         var d = raw.filter { it.isDigit() }
         if (d.isEmpty()) return null
         if (d.startsWith("00")) d = d.substring(2)
-        val cc = StealthMatrixManager.config.value.intelCountryCode.filter { it.isDigit() }
+        val cc = StealthMatrixManager.config.value.intel.countryCode.filter { it.isDigit() }
         if (d.startsWith("0")) {
             if (cc.isBlank()) return null
             d = cc + d.substring(1)
@@ -272,15 +361,45 @@ object IntelApiServer {
         return d
     }
 
+    private fun parseFields(raw: String): String {
+        val allowed = setOf("exists", "about", "avatar", "business", "devices", "groups")
+        val parts = raw.split(",").map { it.trim().lowercase() }.filter { it in allowed }.distinct()
+        return if (parts.isEmpty()) DEFAULT_FIELDS else parts.joinToString(",")
+    }
+
+    private fun fieldsNeedUserInfo(fields: String): Boolean =
+        fields.split(",").any { it == "about" || it == "devices" || it == "business" }
+
+    private fun fieldsNeedAvatar(fields: String): Boolean = fields.split(",").contains("avatar")
+    private fun fieldsNeedBusiness(fields: String): Boolean = fields.split(",").contains("business")
+    private fun fieldsNeedGroups(fields: String): Boolean = fields.split(",").contains("groups")
+
+    private fun estimateEtaSeconds(app: Context, pending: Int, fields: String): Long {
+        if (pending <= 0) return 0
+        val cfg = StealthMatrixManager.config.value
+        val usyncGap = cfg.intel.usyncGapSec.toLong()
+        val batches = (pending + BATCH_SIZE - 1) / BATCH_SIZE
+        val usyncPerBatch = if (fieldsNeedUserInfo(fields)) 2 else 1
+        val usyncSec = batches * usyncPerBatch * usyncGap
+        val avatarSec = if (fieldsNeedAvatar(fields)) (pending * cfg.intel.avatarGapMs / 1000L) / 2 else 0
+        return usyncSec + avatarSec
+    }
+
     private suspend fun freshCache(app: Context, phone: String): JSONObject? {
         val row = runCatching { WaUiDatabase.getInstance(app).waDao().getLookupCache(phone) }.getOrNull() ?: return null
         if (System.currentTimeMillis() - row.updatedAt > CACHE_TTL_MS) return null
         return runCatching { JSONObject(row.json) }.getOrNull()
     }
 
-    private fun enqueue(phones: List<String>) {
-        synchronized(queueLock) { queue.addAll(phones) }
+    private suspend fun createJob(app: Context, phones: List<String>, fields: String, force: Boolean, priority: Int): String {
+        val dao = WaUiDatabase.getInstance(app).waDao()
+        val id = UUID.randomUUID().toString().take(8)
+        val now = System.currentTimeMillis()
+        val f = if (force) "$fields,force" else fields
+        dao.upsertIntelJob(IntelJobEntity(id = id, status = "queued", total = phones.size, fields = f, priority = priority, createdAt = now, updatedAt = now))
+        dao.insertIntelJobItems(phones.map { IntelJobItemEntity(jobId = id, phone = it, status = "pending") })
         ensureWorker()
+        return id
     }
 
     private fun ensureWorker() {
@@ -289,51 +408,138 @@ object IntelApiServer {
     }
 
     private suspend fun workerLoop() {
+        val app = appCtx ?: return
+        val dao = WaUiDatabase.getInstance(app).waDao()
         while (currentCoroutineContext().isActive) {
-            val batch = synchronized(queueLock) {
-                val b = ArrayList<String>()
-                while (queue.isNotEmpty() && b.size < BATCH_SIZE) b.add(queue.removeFirst())
-                b
+            val jobs = runCatching { dao.getActiveIntelJobs() }.getOrDefault(emptyList())
+            if (jobs.isEmpty()) {
+                delay(1000)
+                continue
             }
+            val job = jobs.first()
+            val batch = runCatching { dao.getPendingIntelItems(job.id, BATCH_SIZE) }.getOrDefault(emptyList())
             if (batch.isEmpty()) {
-                delay(500)
+                val pending = dao.countPendingIntelItems(job.id)
+                if (pending == 0) {
+                    val done = dao.countDoneIntelItems(job.id)
+                    val failed = dao.countErrorIntelItems(job.id)
+                    dao.upsertIntelJob(job.copy(status = "done", done = done, failed = failed, updatedAt = System.currentTimeMillis()))
+                }
                 continue
             }
             activeCount.set(batch.size)
             try {
-                processBatch(batch)
+                processBatch(app, job, batch)
             } catch (t: Throwable) {
+                lastError = t.message.orEmpty().take(200)
                 AppLogManager.log("ERROR", TAG, "batch failed: ${t.message}")
+                delay(2000)
             } finally {
                 activeCount.set(0)
             }
-            val since = SystemClock.elapsedRealtime() - lastBatchAtMs
-            if (since < BATCH_GAP_MS) delay(BATCH_GAP_MS - since)
+            val done = runCatching { dao.countDoneIntelItems(job.id) }.getOrDefault(0)
+            val failed = runCatching { dao.countErrorIntelItems(job.id) }.getOrDefault(0)
+            val pending = runCatching { dao.countPendingIntelItems(job.id) }.getOrDefault(0)
+            val status = if (pending == 0) "done" else "running"
+            runCatching { dao.upsertIntelJob(job.copy(status = status, done = done, failed = failed, updatedAt = System.currentTimeMillis())) }
         }
     }
 
-    private suspend fun processBatch(batch: List<String>) {
+    private fun isRateLimitError(msg: String): Boolean {
+        val m = msg.lowercase()
+        return m.contains("429") || m.contains("463") || m.contains("rate") || m.contains("too many") ||
+            m.contains("flood") || m.contains("throttl") || m.contains("wait 30s") || m.contains("please wait")
+    }
+
+    private suspend fun paceUsync() {
+        val gap = StealthMatrixManager.config.value.intel.usyncGapSec * 1000L + extraGapMs
+        val since = SystemClock.elapsedRealtime() - lastUsyncAtMs
+        if (lastUsyncAtMs > 0 && since < gap) delay(gap - since)
+        lastUsyncAtMs = SystemClock.elapsedRealtime()
+    }
+
+    private suspend fun paceAvatar() {
+        val gap = StealthMatrixManager.config.value.intel.avatarGapMs.toLong() + extraGapMs / 4
+        val since = SystemClock.elapsedRealtime() - lastAvatarAtMs
+        if (lastAvatarAtMs > 0 && since < gap) delay(gap - since)
+        lastAvatarAtMs = SystemClock.elapsedRealtime()
+    }
+
+    private suspend fun paceBusiness() {
+        val gap = StealthMatrixManager.config.value.intel.businessGapMs.toLong() + extraGapMs / 4
+        val since = SystemClock.elapsedRealtime() - lastBusinessAtMs
+        if (lastBusinessAtMs > 0 && since < gap) delay(gap - since)
+        lastBusinessAtMs = SystemClock.elapsedRealtime()
+    }
+
+    private fun bumpBackoff() {
+        extraGapMs = if (extraGapMs <= 0) 15_000L else (extraGapMs * 2).coerceAtMost(MAX_BACKOFF_MS)
+    }
+
+    private fun decayBackoff() {
+        if (extraGapMs > 0) extraGapMs = (extraGapMs / 2).coerceAtLeast(0L)
+    }
+
+    private suspend fun processBatch(app: Context, job: IntelJobEntity, batch: List<IntelJobItemEntity>) {
+        val dao = WaUiDatabase.getInstance(app).waDao()
+        val fields = job.fields
+        val force = fields.split(",").contains("force")
+        val now = System.currentTimeMillis()
+        val cfg = StealthMatrixManager.config.value
+        val maxAttempts = cfg.intel.maxAttempts
+
+        // 1) cache hits first (no WhatsApp traffic)
+        val toQuery = ArrayList<IntelJobItemEntity>()
+        batch.forEach { item ->
+            val cached = if (force) null else freshCache(app, item.phone)
+            if (cached != null) {
+                runCatching { dao.completeIntelPhoneAcrossJobs(item.phone, cached.toString(), now) }
+            } else {
+                toQuery.add(item)
+            }
+        }
+        if (toQuery.isEmpty()) return
+
         if (!runCatching { Whatsbridge.isConnected() }.getOrDefault(false)) {
-            synchronized(queueLock) { batch.asReversed().forEach { queue.addFirst(it) } }
             delay(3000)
             return
         }
-        val app = appCtx ?: return
-        val dao = WaUiDatabase.getInstance(app).waDao()
-        lastBatchAtMs = SystemClock.elapsedRealtime()
-        val verifyJson = runCatching { Whatsbridge.verifyNumbersOnWhatsApp(batch.joinToString(",")) }.getOrNull() ?: "[]"
+
+        // 2) verify batch (usync, <=25)
+        paceUsync()
+        val verifyJson = runCatching { Whatsbridge.verifyNumbersOnWhatsApp(toQuery.joinToString(",") { it.phone }) }
+            .getOrElse { e ->
+                val msg = e.message.orEmpty()
+                lastError = msg.take(200)
+                if (isRateLimitError(msg)) {
+                    bumpBackoff()
+                    AppLogManager.log("WARN", TAG, "verify rate-limited: $msg — backoff=${extraGapMs}ms")
+                    return
+                }
+                toQuery.forEach { item ->
+                    val attempts = item.attempts + 1
+                    if (attempts >= maxAttempts) dao.updateIntelItem(job.id, item.phone, "error", msg.take(200), attempts, now)
+                    else dao.updateIntelItem(job.id, item.phone, "pending", "", attempts, now)
+                }
+                return
+            }
+        decayBackoff()
         val verifyArr = runCatching { JSONArray(verifyJson) }.getOrNull() ?: JSONArray()
         val byQuery = HashMap<String, JSONObject>()
         for (i in 0 until verifyArr.length()) {
             val o = verifyArr.optJSONObject(i) ?: continue
             byQuery[o.optString("query")] = o
         }
-        batch.forEach { phone ->
+
+        // 3) build base records
+        val records = LinkedHashMap<String, JSONObject>()
+        val registeredJids = ArrayList<String>()
+        toQuery.forEach { item ->
             val rec = JSONObject()
-            rec.put("phone", "+$phone")
-            rec.put("e164", "+$phone")
-            rec.put("queried_at", System.currentTimeMillis())
-            val v = byQuery[phone]
+            rec.put("phone", "+${item.phone}")
+            rec.put("e164", "+${item.phone}")
+            rec.put("queried_at", now)
+            val v = byQuery[item.phone]
             if (v == null) {
                 rec.put("exists", false)
                 rec.put("error", "no verify result")
@@ -343,61 +549,104 @@ object IntelApiServer {
                 rec.put("jid", v.optString("jid"))
                 rec.put("lid", v.optString("lid"))
                 rec.put("business_name", v.optString("businessName"))
-                if (exists) {
-                    val jid = v.optString("jid")
-                    val ui = runCatching { JSONArray(Whatsbridge.getUserInfoJson(jid)).optJSONObject(0) }.getOrNull()
-                    if (ui != null) {
-                        rec.put("about", ui.optString("status"))
-                        rec.put("picture_id", ui.optString("pictureId"))
-                        rec.put("is_business", ui.optBoolean("isBusiness"))
-                        rec.put("verified_name", ui.optString("verifiedName"))
-                        rec.put("devices", ui.optJSONArray("devices") ?: JSONArray())
-                        rec.put("username", ui.optString("username"))
-                    }
-                    delay(ENRICH_GAP_MS)
-                    val fetched = runCatching { Whatsbridge.fetchFullProfilePicture(jid) }.getOrDefault("")
-                    if (fetched.isNotBlank()) {
-                        val name = runCatching { dao.getChat(jid)?.name?.takeIf { it.isNotBlank() } }.getOrNull()
-                            ?: ui?.optString("verifiedName")?.takeIf { it.isNotBlank() }
-                            ?: "+$phone"
-                        val file = runCatching {
-                            EagerMediaVault.archiveAvatarWithMeta(
-                                context = app,
-                                sourcePath = fetched,
-                                jid = jid,
-                                displayName = name,
-                                timestampMs = System.currentTimeMillis(),
-                                allowLowRes = false,
-                                source = EagerMediaVault.AvatarCaptureSource.FETCH,
-                                pn = phone,
-                                lid = v.optString("lid"),
-                                pushname = "",
-                                aboutText = ui?.optString("status").orEmpty(),
-                                groups = ""
-                            )
-                        }.getOrNull()
-                        if (file != null) {
-                            rec.put("avatar_path", file.absolutePath)
-                            rec.put("avatar_sha256", runCatching { EagerMediaVault.computeSha256(file) }.getOrDefault(""))
-                            val versions = runCatching { dao.getVaultAvatarsForJid(jid).size }.getOrDefault(1)
-                            rec.put("avatar_versions", versions)
-                        }
-                    }
-                    delay(ENRICH_GAP_MS)
-                    val bp = runCatching { Whatsbridge.getBusinessProfileJson(jid) }.getOrNull()
-                    if (!bp.isNullOrBlank() && bp != "null") {
-                        rec.put("business", runCatching { JSONObject(bp) }.getOrNull() ?: JSONObject())
-                    }
-                    val groups = runCatching {
-                        dao.getGroupJidsForMember(jid).mapNotNull { g ->
-                            dao.getChat(g)?.name?.takeIf { it.isNotBlank() } ?: g.substringBefore("@")
-                        }
-                    }.getOrDefault(emptyList())
-                    rec.put("groups", JSONArray(groups))
+                if (exists) registeredJids.add(v.optString("jid"))
+            }
+            records[item.phone] = rec
+        }
+
+        // 4) batched user info (about / pictureId / isBusiness / verifiedName / devices / username)
+        if (fieldsNeedUserInfo(fields) && registeredJids.isNotEmpty()) {
+            paceUsync()
+            val uiJson = runCatching { Whatsbridge.getUserInfoJson(registeredJids.joinToString(",")) }.getOrNull()
+            if (uiJson != null) {
+                val uiArr = runCatching { JSONArray(uiJson) }.getOrNull() ?: JSONArray()
+                val byJid = HashMap<String, JSONObject>()
+                for (i in 0 until uiArr.length()) {
+                    val o = uiArr.optJSONObject(i) ?: continue
+                    byJid[o.optString("jid")] = o
+                }
+                records.forEach { (_, rec) ->
+                    val jid = rec.optString("jid")
+                    val ui = byJid[jid] ?: return@forEach
+                    rec.put("about", ui.optString("status"))
+                    rec.put("picture_id", ui.optString("pictureId"))
+                    rec.put("is_business", ui.optBoolean("isBusiness"))
+                    rec.put("verified_name", ui.optString("verifiedName"))
+                    rec.put("devices", ui.optJSONArray("devices") ?: JSONArray())
+                    rec.put("username", ui.optString("username"))
                 }
             }
+        }
+
+        // 5) avatar fetch per registered number
+        if (fieldsNeedAvatar(fields)) {
+            records.forEach { (phone, rec) ->
+                if (!rec.optBoolean("exists")) return@forEach
+                val jid = rec.optString("jid")
+                paceAvatar()
+                val fetched = runCatching { Whatsbridge.fetchFullProfilePicture(jid) }.getOrDefault("")
+                if (fetched.isNotBlank()) {
+                    val name = runCatching { dao.getChat(jid)?.name?.takeIf { it.isNotBlank() } }.getOrNull()
+                        ?: rec.optString("verified_name").takeIf { it.isNotBlank() }
+                        ?: "+$phone"
+                    val file = runCatching {
+                        EagerMediaVault.archiveAvatarWithMeta(
+                            context = app,
+                            sourcePath = fetched,
+                            jid = jid,
+                            displayName = name,
+                            timestampMs = System.currentTimeMillis(),
+                            allowLowRes = false,
+                            source = EagerMediaVault.AvatarCaptureSource.FETCH,
+                            pn = phone,
+                            lid = rec.optString("lid"),
+                            pushname = "",
+                            aboutText = rec.optString("about"),
+                            groups = ""
+                        )
+                    }.getOrNull()
+                    if (file != null) {
+                        rec.put("avatar_path", file.absolutePath)
+                        rec.put("avatar_sha256", runCatching { EagerMediaVault.computeSha256(file) }.getOrDefault(""))
+                        rec.put("avatar_versions", runCatching { dao.getVaultAvatarsForJid(jid).size }.getOrDefault(1))
+                    }
+                }
+            }
+        }
+
+        // 6) business profile only for business accounts
+        if (fieldsNeedBusiness(fields)) {
+            records.forEach { (_, rec) ->
+                if (!rec.optBoolean("exists") || !rec.optBoolean("is_business")) return@forEach
+                val jid = rec.optString("jid")
+                paceBusiness()
+                val bp = runCatching { Whatsbridge.getBusinessProfileJson(jid) }.getOrNull()
+                if (!bp.isNullOrBlank() && bp != "null") {
+                    rec.put("business", runCatching { JSONObject(bp) }.getOrNull() ?: JSONObject())
+                }
+            }
+        }
+
+        // 7) groups from local DB (free)
+        if (fieldsNeedGroups(fields)) {
+            records.forEach { (_, rec) ->
+                if (!rec.optBoolean("exists")) return@forEach
+                val jid = rec.optString("jid")
+                val groups = runCatching {
+                    dao.getGroupJidsForMember(jid).mapNotNull { g ->
+                        dao.getChat(g)?.name?.takeIf { it.isNotBlank() } ?: g.substringBefore("@")
+                    }
+                }.getOrDefault(emptyList())
+                rec.put("groups", JSONArray(groups))
+            }
+        }
+
+        // 8) persist cache + complete this phone across EVERY active job (multi-user dedupe)
+        records.forEach { (phone, rec) ->
             runCatching {
-                dao.upsertLookupCache(LookupCacheEntity(phone = phone, json = rec.toString(), updatedAt = System.currentTimeMillis()))
+                val nowMs = System.currentTimeMillis()
+                dao.upsertLookupCache(LookupCacheEntity(phone = phone, json = rec.toString(), updatedAt = nowMs))
+                dao.completeIntelPhoneAcrossJobs(phone, rec.toString(), nowMs)
             }
         }
     }

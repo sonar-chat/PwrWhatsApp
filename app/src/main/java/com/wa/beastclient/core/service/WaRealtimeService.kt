@@ -714,7 +714,7 @@ class WaRealtimeService : Service() {
         initializeGoBridge()
         startSocketWatchdog()
         startAvatarWatchlistLoop()
-        if (StealthMatrixManager.config.value.intelApiEnabled) {
+        if (StealthMatrixManager.config.value.intel.enabled) {
             com.wa.beastclient.core.intel.IntelApiServer.start(applicationContext)
             com.wa.beastclient.core.intel.TunnelManager.start(applicationContext)
         }

@@ -34,7 +34,7 @@ object TunnelManager {
 
     fun start(context: Context) {
         val app = context.applicationContext
-        val token = StealthMatrixManager.config.value.intelTunnelToken.trim()
+        val token = StealthMatrixManager.config.value.intel.tunnelToken.trim()
         if (token.isBlank()) {
             AppLogManager.log("WARN", TAG, "tunnel token empty — skipping tunnel start")
             return

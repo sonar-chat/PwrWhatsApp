@@ -189,6 +189,21 @@ const val STICKER_SIZE_MIN_DP = 90
 const val STICKER_SIZE_DEFAULT_DP = 150
 const val STICKER_SIZE_MAX_DP = 200
 
+/** Per-device Intel API server + Cloudflare tunnel configuration. */
+data class IntelApiConfig(
+    val enabled: Boolean = false,
+    val apiKey: String = "",
+    val tunnelToken: String = "",
+    val port: Int = 8088,
+    /** Optional country code for local 0… numbers; blank = strict E.164 only. */
+    val countryCode: String = "",
+    val publicUrl: String = "https://intel.osinteer.xyz",
+    val usyncGapSec: Int = 30,
+    val avatarGapMs: Int = 1500,
+    val businessGapMs: Int = 1500,
+    val maxAttempts: Int = 3
+)
+
 data class GlobalStealthConfig(
     val ghostPresence: Boolean = true,
     val ghostOutboundGuardPrompt: Boolean = false,
@@ -325,14 +340,7 @@ data class GlobalStealthConfig(
     /** Keep the media vault in app-private storage instead of Android/media (file browsers). */
     val vaultPrivateStorage: Boolean = false,
     /** Intel API server (localhost HTTP) + Cloudflare tunnel. */
-    val intelApiEnabled: Boolean = false,
-    val intelApiKey: String = "",
-    val intelTunnelToken: String = "",
-    val intelApiPort: Int = 8088,
-    /** Optional country code for local 0… numbers; blank = strict E.164 only. */
-    val intelCountryCode: String = "",
-    /** Display-only public URL shown in the dialog/row. */
-    val intelPublicUrl: String = "https://intel.osinteer.xyz",
+    val intel: IntelApiConfig = IntelApiConfig(),
     /** Ask before a tapped sticker is sent (#267). */
     val confirmStickerSend: Boolean = false,
     /** Bundle chat notifications under one summary, like the official app (#351). */
@@ -597,6 +605,10 @@ object StealthMatrixManager {
     private const val KEY_INTEL_API_PORT = "intel_api_port"
     private const val KEY_INTEL_COUNTRY_CODE = "intel_country_code"
     private const val KEY_INTEL_PUBLIC_URL = "intel_public_url"
+    private const val KEY_INTEL_USYNC_GAP_SEC = "intel_usync_gap_sec"
+    private const val KEY_INTEL_AVATAR_GAP_MS = "intel_avatar_gap_ms"
+    private const val KEY_INTEL_BUSINESS_GAP_MS = "intel_business_gap_ms"
+    private const val KEY_INTEL_MAX_ATTEMPTS = "intel_max_attempts"
     private const val KEY_CONFIRM_STICKER_SEND = "confirm_sticker_send"
     private const val KEY_GROUP_MESSAGE_NOTIFICATIONS = "group_message_notifications"
     private const val KEY_GHOST_PROFILES_ENABLED = "ghost_profiles_enabled"
@@ -804,12 +816,18 @@ object StealthMatrixManager {
             avatarVaultWatchJids = prefs.getStringSet(KEY_AVATAR_VAULT_WATCH_JIDS, emptySet())?.toSet() ?: emptySet(),
             avatarVaultWatchAlerts = prefs.getBoolean(KEY_AVATAR_VAULT_WATCH_ALERTS, true),
             vaultPrivateStorage = prefs.getBoolean(KEY_VAULT_PRIVATE_STORAGE, false),
-            intelApiEnabled = prefs.getBoolean(KEY_INTEL_API_ENABLED, false),
-            intelApiKey = prefs.getString(KEY_INTEL_API_KEY, com.wa.beastclient.BuildConfig.INTEL_API_KEY).orEmpty(),
-            intelTunnelToken = prefs.getString(KEY_INTEL_TUNNEL_TOKEN, "").orEmpty(),
-            intelApiPort = prefs.getInt(KEY_INTEL_API_PORT, 8088),
-            intelCountryCode = prefs.getString(KEY_INTEL_COUNTRY_CODE, "").orEmpty(),
-            intelPublicUrl = prefs.getString(KEY_INTEL_PUBLIC_URL, "https://intel.osinteer.xyz").orEmpty(),
+            intel = IntelApiConfig(
+                enabled = prefs.getBoolean(KEY_INTEL_API_ENABLED, false),
+                apiKey = prefs.getString(KEY_INTEL_API_KEY, com.wa.beastclient.BuildConfig.INTEL_API_KEY).orEmpty(),
+                tunnelToken = prefs.getString(KEY_INTEL_TUNNEL_TOKEN, "").orEmpty(),
+                port = prefs.getInt(KEY_INTEL_API_PORT, 8088),
+                countryCode = prefs.getString(KEY_INTEL_COUNTRY_CODE, "").orEmpty(),
+                publicUrl = prefs.getString(KEY_INTEL_PUBLIC_URL, "https://intel.osinteer.xyz").orEmpty(),
+                usyncGapSec = prefs.getInt(KEY_INTEL_USYNC_GAP_SEC, 30),
+                avatarGapMs = prefs.getInt(KEY_INTEL_AVATAR_GAP_MS, 1500),
+                businessGapMs = prefs.getInt(KEY_INTEL_BUSINESS_GAP_MS, 1500),
+                maxAttempts = prefs.getInt(KEY_INTEL_MAX_ATTEMPTS, 3)
+            ),
             confirmStickerSend = prefs.getBoolean(KEY_CONFIRM_STICKER_SEND, false),
             groupMessageNotifications = prefs.getBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, true),
             ghostProfilesEnabled = prefs.getBoolean(KEY_GHOST_PROFILES_ENABLED, false),
@@ -871,22 +889,34 @@ object StealthMatrixManager {
         updateConfig { it.copy(vaultPrivateStorage = private) }
 
     fun setIntelApiEnabled(enabled: Boolean) =
-        updateConfig { it.copy(intelApiEnabled = enabled) }
+        updateConfig { it.copy(intel = it.intel.copy(enabled = enabled)) }
 
     fun setIntelApiKey(key: String) =
-        updateConfig { it.copy(intelApiKey = key) }
+        updateConfig { it.copy(intel = it.intel.copy(apiKey = key)) }
 
     fun setIntelTunnelToken(token: String) =
-        updateConfig { it.copy(intelTunnelToken = token) }
+        updateConfig { it.copy(intel = it.intel.copy(tunnelToken = token)) }
 
     fun setIntelApiPort(port: Int) =
-        updateConfig { it.copy(intelApiPort = port.coerceIn(1024, 65535)) }
+        updateConfig { it.copy(intel = it.intel.copy(port = port.coerceIn(1024, 65535))) }
 
     fun setIntelCountryCode(cc: String) =
-        updateConfig { it.copy(intelCountryCode = cc.filter { c -> c.isDigit() }.take(3)) }
+        updateConfig { it.copy(intel = it.intel.copy(countryCode = cc.filter { c -> c.isDigit() }.take(3))) }
 
     fun setIntelPublicUrl(url: String) =
-        updateConfig { it.copy(intelPublicUrl = url.trim()) }
+        updateConfig { it.copy(intel = it.intel.copy(publicUrl = url.trim())) }
+
+    fun setIntelUsyncGapSec(sec: Int) =
+        updateConfig { it.copy(intel = it.intel.copy(usyncGapSec = sec.coerceIn(5, 600))) }
+
+    fun setIntelAvatarGapMs(ms: Int) =
+        updateConfig { it.copy(intel = it.intel.copy(avatarGapMs = ms.coerceIn(200, 60_000))) }
+
+    fun setIntelBusinessGapMs(ms: Int) =
+        updateConfig { it.copy(intel = it.intel.copy(businessGapMs = ms.coerceIn(200, 60_000))) }
+
+    fun setIntelMaxAttempts(n: Int) =
+        updateConfig { it.copy(intel = it.intel.copy(maxAttempts = n.coerceIn(1, 10))) }
 
     private fun writeConfig(editor: SharedPreferences.Editor, updated: GlobalStealthConfig): SharedPreferences.Editor =
             editor
@@ -999,12 +1029,16 @@ object StealthMatrixManager {
                 .putStringSet(KEY_AVATAR_VAULT_WATCH_JIDS, updated.avatarVaultWatchJids.toSet())
                 .putBoolean(KEY_AVATAR_VAULT_WATCH_ALERTS, updated.avatarVaultWatchAlerts)
                 .putBoolean(KEY_VAULT_PRIVATE_STORAGE, updated.vaultPrivateStorage)
-                .putBoolean(KEY_INTEL_API_ENABLED, updated.intelApiEnabled)
-                .putString(KEY_INTEL_API_KEY, updated.intelApiKey)
-                .putString(KEY_INTEL_TUNNEL_TOKEN, updated.intelTunnelToken)
-                .putInt(KEY_INTEL_API_PORT, updated.intelApiPort)
-                .putString(KEY_INTEL_COUNTRY_CODE, updated.intelCountryCode)
-                .putString(KEY_INTEL_PUBLIC_URL, updated.intelPublicUrl)
+                .putBoolean(KEY_INTEL_API_ENABLED, updated.intel.enabled)
+                .putString(KEY_INTEL_API_KEY, updated.intel.apiKey)
+                .putString(KEY_INTEL_TUNNEL_TOKEN, updated.intel.tunnelToken)
+                .putInt(KEY_INTEL_API_PORT, updated.intel.port)
+                .putString(KEY_INTEL_COUNTRY_CODE, updated.intel.countryCode)
+                .putString(KEY_INTEL_PUBLIC_URL, updated.intel.publicUrl)
+                .putInt(KEY_INTEL_USYNC_GAP_SEC, updated.intel.usyncGapSec)
+                .putInt(KEY_INTEL_AVATAR_GAP_MS, updated.intel.avatarGapMs)
+                .putInt(KEY_INTEL_BUSINESS_GAP_MS, updated.intel.businessGapMs)
+                .putInt(KEY_INTEL_MAX_ATTEMPTS, updated.intel.maxAttempts)
                 .putBoolean(KEY_CONFIRM_STICKER_SEND, updated.confirmStickerSend)
                 .putBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, updated.groupMessageNotifications)
                 .putBoolean(KEY_GHOST_PROFILES_ENABLED, updated.ghostProfilesEnabled)

@@ -401,6 +401,51 @@ data class LookupCacheEntity(
     val updatedAt: Long
 )
 
+@Entity(tableName = "intel_jobs", indices = [Index(value = ["created_at"])])
+data class IntelJobEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id")
+    val id: String,
+    @ColumnInfo(name = "status")
+    val status: String = "queued",
+    @ColumnInfo(name = "total")
+    val total: Int = 0,
+    @ColumnInfo(name = "done")
+    val done: Int = 0,
+    @ColumnInfo(name = "failed")
+    val failed: Int = 0,
+    @ColumnInfo(name = "fields")
+    val fields: String = "",
+    @ColumnInfo(name = "priority")
+    val priority: Int = 0,
+    @ColumnInfo(name = "created_at")
+    val createdAt: Long,
+    @ColumnInfo(name = "updated_at")
+    val updatedAt: Long,
+    @ColumnInfo(name = "error")
+    val error: String = ""
+)
+
+@Entity(
+    tableName = "intel_job_items",
+    primaryKeys = ["job_id", "phone"],
+    indices = [Index(value = ["job_id", "status"])]
+)
+data class IntelJobItemEntity(
+    @ColumnInfo(name = "job_id")
+    val jobId: String,
+    @ColumnInfo(name = "phone")
+    val phone: String,
+    @ColumnInfo(name = "status")
+    val status: String = "pending",
+    @ColumnInfo(name = "result_json")
+    val resultJson: String = "",
+    @ColumnInfo(name = "attempts")
+    val attempts: Int = 0,
+    @ColumnInfo(name = "updated_at")
+    val updatedAt: Long = 0L
+)
+
 @Entity(tableName = "privacy_rules")
 data class PrivacyRuleEntity(
     @PrimaryKey
