@@ -6670,11 +6670,15 @@ class WaRealtimeService : Service() {
                 msg.mimeType.equals("application/x-view-once-stub", ignoreCase = true)
 
         /**
-         * View-once media can always be downloaded locally when keys exist without sending an
-         * automatic played/read receipt; the user decides when to mark it as seen.
+         * PwrWhatsApp mod: view-once media can be downloaded in ANY link mode (standard Web
+         * companion as well as native Android companion). A standard companion receives the
+         * view-once message with its 32-byte media key and direct path (the same way WhatsApp Web
+         * and whatsmeow clients like yawac open it), so the existing rbridge download decrypts it
+         * without the experimental View Once mode. No automatic played/read receipt is sent; the
+         * user chooses when to mark it as seen. Messages whose keys WhatsApp withheld stay stubs.
          */
-        internal fun isViewOnceDownloadAllowed(isAndroidCompanion: Boolean): Boolean =
-            isAndroidCompanion
+        @Suppress("UNUSED_PARAMETER")
+        internal fun isViewOnceDownloadAllowed(isAndroidCompanion: Boolean): Boolean = true
 
         internal fun isViewOnceBlockedDownload(
             msg: ChatMessage,

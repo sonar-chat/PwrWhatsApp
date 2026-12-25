@@ -43,9 +43,10 @@ class MediaDownloadPolicyTest {
     }
 
     @Test
-    fun standardModeNeverDownloadsViewOnceMedia() {
-        // Standard (Web) companion: view-once media is opened in the official app, never here.
-        assertFalse(WaRealtimeService.isViewOnceDownloadAllowed(isAndroidCompanion = false))
+    fun standardModeCanDownloadViewOnceMediaLikeAndroidCompanion() {
+        // PwrWhatsApp mod: a standard (Web) companion downloads view-once media too. WhatsApp
+        // delivers it with the 32-byte media key (like WhatsApp Web / whatsmeow clients do).
+        assertTrue(WaRealtimeService.isViewOnceDownloadAllowed(isAndroidCompanion = false))
         assertTrue(WaRealtimeService.isViewOnceDownloadAllowed(isAndroidCompanion = true))
         val unopened = MessageEntity(
             id = "vo-3",
@@ -56,10 +57,12 @@ class MediaDownloadPolicyTest {
             isViewOnce = true,
             viewOnceState = "AVAILABLE"
         )
-        assertTrue(WaRealtimeService.isViewOnceBlockedDownload(unopened, userInitiated = true, viewOnceDownloadAllowed = false))
-        assertTrue(WaRealtimeService.isViewOnceBlockedDownload(unopened, userInitiated = false, viewOnceDownloadAllowed = false))
+        assertFalse(WaRealtimeService.isViewOnceBlockedDownload(unopened, userInitiated = true, viewOnceDownloadAllowed = true))
+        assertFalse(WaRealtimeService.isViewOnceBlockedDownload(unopened, userInitiated = false, viewOnceDownloadAllowed = true))
+        // Opened (stripped) view-once stays blocked.
+        assertTrue(WaRealtimeService.isViewOnceBlockedDownload(unopened.copy(viewOnceState = "STRIPPED"), userInitiated = true, viewOnceDownloadAllowed = true))
         // Normal media is unaffected.
-        assertFalse(WaRealtimeService.isViewOnceBlockedDownload(unopened.copy(isViewOnce = false), userInitiated = true, viewOnceDownloadAllowed = false))
+        assertFalse(WaRealtimeService.isViewOnceBlockedDownload(unopened.copy(isViewOnce = false), userInitiated = true, viewOnceDownloadAllowed = true))
     }
 
     @Test

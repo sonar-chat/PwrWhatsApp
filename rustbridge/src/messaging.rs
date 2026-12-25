@@ -458,10 +458,9 @@ pub async fn normalize_message(
             if !found_existing
                 && !files_dir.is_empty()
                 && (was_wanted
-                    // View-once media is only fetched in View Once mode (native Android
-                    // companion, test builds). A standard companion leaves it to the phone.
+                    // PwrWhatsApp mod: view-once media with keys is fetched in every link mode
+                    // (standard Web companion included), like WhatsApp Web / whatsmeow clients.
                     || (is_view_once
-                        && runtime.is_android_companion()
                         && !from_history
                         && !info.source.is_from_me
                         && meta.media_key.len() == 32
