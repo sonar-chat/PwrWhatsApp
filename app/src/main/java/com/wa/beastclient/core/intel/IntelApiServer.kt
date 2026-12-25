@@ -8,6 +8,7 @@ import com.wa.beastclient.data.db.IntelJobItemEntity
 import com.wa.beastclient.data.db.LookupCacheEntity
 import com.wa.beastclient.data.db.WaUiDatabase
 import com.wa.beastclient.data.media.EagerMediaVault
+import com.wa.beastclient.domain.stealth.IntelApiConfig
 import com.wa.beastclient.domain.stealth.StealthMatrixManager
 import com.wa.bridge.whatsbridge.Whatsbridge
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStreamReader
 import java.io.OutputStream
 import java.net.InetSocketAddress
@@ -71,6 +73,9 @@ object IntelApiServer {
     @Volatile private var lastBusinessAtMs = 0L
     @Volatile private var extraGapMs = 0L
     @Volatile private var lastError: String = ""
+    @Volatile private var avatarFreezeUntilMs = 0L
+    @Volatile private var businessFreezeUntilMs = 0L
+    private val avatarFetchTimesMs = ArrayDeque<Long>()
 
     fun start(context: Context) {
         val app = context.applicationContext
@@ -185,6 +190,9 @@ object IntelApiServer {
                     .put("active_batch", activeCount.get())
                     .put("usync_gap_sec", cfg.intel.usyncGapSec)
                     .put("extra_gap_ms", extraGapMs)
+                    .put("avatar_hour_count", avatarWindowCount())
+                    .put("avatar_per_hour", cfg.intel.avatarPerHour)
+                    .put("avatar_freeze_ms", (avatarFreezeUntilMs - System.currentTimeMillis()).coerceAtLeast(0))
                     .put("last_error", lastError)
                     .toString(), "application/json")
             }
@@ -448,8 +456,25 @@ object IntelApiServer {
     private fun isRateLimitError(msg: String): Boolean {
         val m = msg.lowercase()
         return m.contains("429") || m.contains("463") || m.contains("rate") || m.contains("too many") ||
-            m.contains("flood") || m.contains("throttl") || m.contains("wait 30s") || m.contains("please wait")
+            m.contains("flood") || m.contains("throttl") || m.contains("wait 30s") || m.contains("please wait") ||
+            m.contains("resource-limit") || m.contains("419")
     }
+
+    private fun avatarWindowCount(): Int {
+        val cutoff = System.currentTimeMillis() - 3600_000L
+        synchronized(avatarFetchTimesMs) {
+            while (avatarFetchTimesMs.isNotEmpty() && avatarFetchTimesMs.first() < cutoff) {
+                avatarFetchTimesMs.removeFirst()
+            }
+            return avatarFetchTimesMs.size
+        }
+    }
+
+    private fun recordAvatarFetch() {
+        synchronized(avatarFetchTimesMs) { avatarFetchTimesMs.addLast(System.currentTimeMillis()) }
+    }
+
+    private fun avatarBudgetLeft(cfg: IntelApiConfig): Int = cfg.avatarPerHour - avatarWindowCount()
 
     private suspend fun paceUsync() {
         val gap = StealthMatrixManager.config.value.intel.usyncGapSec * 1000L + extraGapMs
@@ -458,11 +483,21 @@ object IntelApiServer {
         lastUsyncAtMs = SystemClock.elapsedRealtime()
     }
 
-    private suspend fun paceAvatar() {
-        val gap = StealthMatrixManager.config.value.intel.avatarGapMs.toLong() + extraGapMs / 4
+    /** Returns false when the avatar lane is frozen or the hourly cap is exhausted. */
+    private suspend fun paceAvatar(): Boolean {
+        val cfg = StealthMatrixManager.config.value.intel
+        if (avatarBudgetLeft(cfg) <= 0) return false
+        val nowMs = System.currentTimeMillis()
+        if (avatarFreezeUntilMs > nowMs) {
+            delay((avatarFreezeUntilMs - nowMs).coerceAtMost(60_000L))
+            if (avatarFreezeUntilMs > System.currentTimeMillis()) return false
+        }
+        val gap = cfg.avatarGapMs.toLong() + extraGapMs / 4
         val since = SystemClock.elapsedRealtime() - lastAvatarAtMs
         if (lastAvatarAtMs > 0 && since < gap) delay(gap - since)
         lastAvatarAtMs = SystemClock.elapsedRealtime()
+        recordAvatarFetch()
+        return true
     }
 
     private suspend fun paceBusiness() {
@@ -557,8 +592,19 @@ object IntelApiServer {
         // 4) batched user info (about / pictureId / isBusiness / verifiedName / devices / username)
         if (fieldsNeedUserInfo(fields) && registeredJids.isNotEmpty()) {
             paceUsync()
-            val uiJson = runCatching { Whatsbridge.getUserInfoJson(registeredJids.joinToString(",")) }.getOrNull()
-            if (uiJson != null) {
+            var uiErr: Throwable? = null
+            val uiJson = runCatching { Whatsbridge.getUserInfoJson(registeredJids.joinToString(",")) }
+                .onFailure { uiErr = it }
+                .getOrNull()
+            if (uiJson == null) {
+                val msg = uiErr?.message.orEmpty()
+                lastError = msg.take(200)
+                if (isRateLimitError(msg)) {
+                    bumpBackoff()
+                    AppLogManager.log("WARN", TAG, "user-info rate-limited: $msg — backoff=${extraGapMs}ms (batch stays pending)")
+                    return
+                }
+            } else {
                 val uiArr = runCatching { JSONArray(uiJson) }.getOrNull() ?: JSONArray()
                 val byJid = HashMap<String, JSONObject>()
                 for (i in 0 until uiArr.length()) {
@@ -578,13 +624,65 @@ object IntelApiServer {
             }
         }
 
-        // 5) avatar fetch per registered number
+        // 5) avatar fetch per registered number: skip unchanged picture_id, respect freeze + hourly cap
         if (fieldsNeedAvatar(fields)) {
             records.forEach { (phone, rec) ->
                 if (!rec.optBoolean("exists")) return@forEach
                 val jid = rec.optString("jid")
-                paceAvatar()
-                val fetched = runCatching { Whatsbridge.fetchFullProfilePicture(jid) }.getOrDefault("")
+                val pictureId = rec.optString("picture_id")
+                if (pictureId.isBlank()) {
+                    rec.put("avatar_status", "no_picture_id")
+                    return@forEach
+                }
+                // Same picture_id already archived on disk? Reuse it — no WhatsApp IQ needed.
+                val prevRow = runCatching { dao.getLookupCache(phone) }.getOrNull()
+                val prevRec = prevRow?.json?.let { runCatching { JSONObject(it) }.getOrNull() }
+                if (prevRec != null && prevRec.optString("picture_id") == pictureId && prevRec.optString("avatar_sha256").isNotBlank()) {
+                    val avPath = prevRec.optString("avatar_path")
+                    if (avPath.isNotBlank() && File(avPath).exists()) {
+                        rec.put("avatar_path", avPath)
+                        rec.put("avatar_sha256", prevRec.optString("avatar_sha256"))
+                        rec.put("avatar_versions", prevRec.optInt("avatar_versions", 1))
+                        rec.put("avatar_status", "unchanged")
+                        return@forEach
+                    }
+                }
+                val nowMs = System.currentTimeMillis()
+                if (avatarFreezeUntilMs > nowMs) {
+                    rec.put("avatar_status", "rate_limited")
+                    rec.put("avatar_deferred", true)
+                    return@forEach
+                }
+                if (avatarBudgetLeft(cfg.intel) <= 0) {
+                    rec.put("avatar_status", "hour_cap")
+                    rec.put("avatar_deferred", true)
+                    return@forEach
+                }
+                if (!paceAvatar()) {
+                    val status = if (avatarBudgetLeft(cfg.intel) <= 0) "hour_cap" else "rate_limited"
+                    rec.put("avatar_status", status)
+                    rec.put("avatar_deferred", true)
+                    return@forEach
+                }
+                var avErr: Throwable? = null
+                val fetched = runCatching { Whatsbridge.fetchFullProfilePicture(jid) }
+                    .onFailure { avErr = it }
+                    .getOrNull()
+                    .orEmpty()
+                if (avErr != null) {
+                    val msg = avErr.message.orEmpty()
+                    lastError = msg.take(200)
+                    if (isRateLimitError(msg)) {
+                        bumpBackoff()
+                        avatarFreezeUntilMs = System.currentTimeMillis() + extraGapMs.coerceAtLeast(5 * 60_000L)
+                        AppLogManager.log("WARN", TAG, "avatar rate-limited: $msg — freeze ${extraGapMs}ms, backoff=${extraGapMs}ms")
+                        rec.put("avatar_status", "rate_limited")
+                        rec.put("avatar_deferred", true)
+                    } else {
+                        rec.put("avatar_status", "error:" + msg.take(80))
+                    }
+                    return@forEach
+                }
                 if (fetched.isNotBlank()) {
                     val name = runCatching { dao.getChat(jid)?.name?.takeIf { it.isNotBlank() } }.getOrNull()
                         ?: rec.optString("verified_name").takeIf { it.isNotBlank() }
@@ -609,20 +707,43 @@ object IntelApiServer {
                         rec.put("avatar_path", file.absolutePath)
                         rec.put("avatar_sha256", runCatching { EagerMediaVault.computeSha256(file) }.getOrDefault(""))
                         rec.put("avatar_versions", runCatching { dao.getVaultAvatarsForJid(jid).size }.getOrDefault(1))
+                        rec.put("avatar_status", "fetched")
+                    } else {
+                        rec.put("avatar_status", "archive_failed")
                     }
+                } else {
+                    rec.put("avatar_status", "empty")
                 }
             }
         }
 
-        // 6) business profile only for business accounts
+        // 6) business profile only for business accounts (rate-limit aware)
         if (fieldsNeedBusiness(fields)) {
             records.forEach { (_, rec) ->
                 if (!rec.optBoolean("exists") || !rec.optBoolean("is_business")) return@forEach
                 val jid = rec.optString("jid")
+                val nowMs = System.currentTimeMillis()
+                if (businessFreezeUntilMs > nowMs) {
+                    rec.put("business_status", "rate_limited")
+                    return@forEach
+                }
                 paceBusiness()
-                val bp = runCatching { Whatsbridge.getBusinessProfileJson(jid) }.getOrNull()
+                var bpErr: Throwable? = null
+                val bp = runCatching { Whatsbridge.getBusinessProfileJson(jid) }.onFailure { bpErr = it }.getOrNull()
+                if (bpErr != null) {
+                    val msg = bpErr.message.orEmpty()
+                    if (isRateLimitError(msg)) {
+                        bumpBackoff()
+                        businessFreezeUntilMs = System.currentTimeMillis() + extraGapMs.coerceAtLeast(5 * 60_000L)
+                        rec.put("business_status", "rate_limited")
+                    } else {
+                        rec.put("business_status", "error:" + msg.take(80))
+                    }
+                    return@forEach
+                }
                 if (!bp.isNullOrBlank() && bp != "null") {
                     rec.put("business", runCatching { JSONObject(bp) }.getOrNull() ?: JSONObject())
+                    rec.put("business_status", "ok")
                 }
             }
         }
@@ -641,12 +762,18 @@ object IntelApiServer {
             }
         }
 
-        // 8) persist cache + complete this phone across EVERY active job (multi-user dedupe)
+        // 8) persist: deferred-avatar records are NOT cached and only complete this job; full records
+        //    are cached (6 h) and complete the phone across every active job (multi-user dedupe)
         records.forEach { (phone, rec) ->
             runCatching {
                 val nowMs = System.currentTimeMillis()
-                dao.upsertLookupCache(LookupCacheEntity(phone = phone, json = rec.toString(), updatedAt = nowMs))
-                dao.completeIntelPhoneAcrossJobs(phone, rec.toString(), nowMs)
+                val deferred = rec.optBoolean("avatar_deferred", false)
+                if (!deferred) {
+                    dao.upsertLookupCache(LookupCacheEntity(phone = phone, json = rec.toString(), updatedAt = nowMs))
+                    dao.completeIntelPhoneAcrossJobs(phone, rec.toString(), nowMs)
+                } else {
+                    dao.updateIntelItem(job.id, phone, "done", rec.toString(), 0, nowMs)
+                }
             }
         }
     }

@@ -201,7 +201,9 @@ data class IntelApiConfig(
     val usyncGapSec: Int = 30,
     val avatarGapMs: Int = 1500,
     val businessGapMs: Int = 1500,
-    val maxAttempts: Int = 3
+    val maxAttempts: Int = 3,
+    /** Hard cap of profile-picture IQ fetches per hour (sliding window). */
+    val avatarPerHour: Int = 2000
 )
 
 data class GlobalStealthConfig(
@@ -609,6 +611,7 @@ object StealthMatrixManager {
     private const val KEY_INTEL_AVATAR_GAP_MS = "intel_avatar_gap_ms"
     private const val KEY_INTEL_BUSINESS_GAP_MS = "intel_business_gap_ms"
     private const val KEY_INTEL_MAX_ATTEMPTS = "intel_max_attempts"
+    private const val KEY_INTEL_AVATAR_PER_HOUR = "intel_avatar_per_hour"
     private const val KEY_CONFIRM_STICKER_SEND = "confirm_sticker_send"
     private const val KEY_GROUP_MESSAGE_NOTIFICATIONS = "group_message_notifications"
     private const val KEY_GHOST_PROFILES_ENABLED = "ghost_profiles_enabled"
@@ -826,7 +829,8 @@ object StealthMatrixManager {
                 usyncGapSec = prefs.getInt(KEY_INTEL_USYNC_GAP_SEC, 30),
                 avatarGapMs = prefs.getInt(KEY_INTEL_AVATAR_GAP_MS, 1500),
                 businessGapMs = prefs.getInt(KEY_INTEL_BUSINESS_GAP_MS, 1500),
-                maxAttempts = prefs.getInt(KEY_INTEL_MAX_ATTEMPTS, 3)
+                maxAttempts = prefs.getInt(KEY_INTEL_MAX_ATTEMPTS, 3),
+                avatarPerHour = prefs.getInt(KEY_INTEL_AVATAR_PER_HOUR, 2000)
             ),
             confirmStickerSend = prefs.getBoolean(KEY_CONFIRM_STICKER_SEND, false),
             groupMessageNotifications = prefs.getBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, true),
@@ -917,6 +921,9 @@ object StealthMatrixManager {
 
     fun setIntelMaxAttempts(n: Int) =
         updateConfig { it.copy(intel = it.intel.copy(maxAttempts = n.coerceIn(1, 10))) }
+
+    fun setIntelAvatarPerHour(n: Int) =
+        updateConfig { it.copy(intel = it.intel.copy(avatarPerHour = n.coerceIn(50, 50_000))) }
 
     private fun writeConfig(editor: SharedPreferences.Editor, updated: GlobalStealthConfig): SharedPreferences.Editor =
             editor
@@ -1039,6 +1046,7 @@ object StealthMatrixManager {
                 .putInt(KEY_INTEL_AVATAR_GAP_MS, updated.intel.avatarGapMs)
                 .putInt(KEY_INTEL_BUSINESS_GAP_MS, updated.intel.businessGapMs)
                 .putInt(KEY_INTEL_MAX_ATTEMPTS, updated.intel.maxAttempts)
+                .putInt(KEY_INTEL_AVATAR_PER_HOUR, updated.intel.avatarPerHour)
                 .putBoolean(KEY_CONFIRM_STICKER_SEND, updated.confirmStickerSend)
                 .putBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, updated.groupMessageNotifications)
                 .putBoolean(KEY_GHOST_PROFILES_ENABLED, updated.ghostProfilesEnabled)
