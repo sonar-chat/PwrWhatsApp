@@ -184,6 +184,7 @@ private fun formatVaultDate(epochMs: Long): String {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediaVaultSheet(
+    startAtAvatars: Boolean = false,
     viewOnceMessages: List<ChatMessage>,
     statuses: List<StatusEntity>,
     vaultLockEnabled: Boolean,
@@ -221,7 +222,7 @@ fun MediaVaultSheet(
     var lockError by remember { mutableStateOf<String?>(null) }
     var pinEntry by remember { mutableStateOf("") }
 
-    var activeFolder by remember { mutableStateOf<VaultFolderTarget>(VaultFolderTarget.Root) }
+    var activeFolder by remember { mutableStateOf<VaultFolderTarget>(if (startAtAvatars) VaultFolderTarget.Avatars else VaultFolderTarget.Root) }
     var folderRefreshTick by remember { mutableIntStateOf(0) }
     var showCreateFolderDialog by remember { mutableStateOf(false) }
     var newFolderName by remember { mutableStateOf("") }

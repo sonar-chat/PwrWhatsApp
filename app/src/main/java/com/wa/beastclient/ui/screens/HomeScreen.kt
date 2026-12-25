@@ -344,6 +344,7 @@ import com.wa.beastclient.ui.components.resolveChatLongPressBehavior
 import com.wa.beastclient.ui.components.ChatSelectionState
 import com.wa.beastclient.ui.components.DeliveryTickIcon
 import com.wa.beastclient.ui.components.FloatingChatSelectionMenuOverlay
+import com.wa.beastclient.ui.components.IntelConsoleSheet
 import com.wa.beastclient.ui.components.MediaVaultSheet
 import com.wa.beastclient.ui.components.applyChatLongPress
 import com.wa.beastclient.ui.components.applyChatTapInSelection
@@ -622,6 +623,7 @@ fun HomeScreen(
     var activeVaultViewer by remember { mutableStateOf<MessageEntity?>(null) }
     var showAccountSwitcherSheet by remember { mutableStateOf(false) }
     var showMediaVaultSheet by remember { mutableStateOf(false) }
+    var openVaultAtAvatars by remember { mutableStateOf(false) }
     var showScheduledSheet by remember { mutableStateOf(false) }
     var showScheduleDialog by remember { mutableStateOf(false) }
     var editingScheduledMessage by remember { mutableStateOf<com.wa.beastclient.domain.scheduling.ScheduledMessage?>(null) }
@@ -1800,6 +1802,7 @@ fun HomeScreen(
                     showMessageHistorySheet = true
                 },
                 onOpenMediaVault = { showMediaVaultSheet = true },
+                onOpenAvatars = { openVaultAtAvatars = true; showMediaVaultSheet = true },
                 onOpenStickerStudio = { showStickerStudioDialog = true },
                 onOpenContactQr = {
                     contactQrInitialTab = 0
@@ -2517,6 +2520,7 @@ fun HomeScreen(
                 .sortedBy { it.second.lowercase() }
         }
         MediaVaultSheet(
+            startAtAvatars = openVaultAtAvatars,
             viewOnceMessages = voVault,
             statuses = statuses,
             vaultLockEnabled = stealth.vaultLockEnabled,
@@ -2525,7 +2529,7 @@ fun HomeScreen(
             onExportFileToGallery = { file, name, mime ->
                 viewModel.exportMediaToGallery(file.absolutePath, name, mime)
             },
-            onDismiss = { showMediaVaultSheet = false },
+            onDismiss = { showMediaVaultSheet = false; openVaultAtAvatars = false },
             availableContacts = vaultContacts,
             avatarAutoFetchEnabled = stealth.avatarVaultAutoFetchEnabled,
             avatarSelectedOnly = stealth.avatarVaultSelectedOnly,
@@ -7187,6 +7191,7 @@ private enum class SettingsCategory(
     NOTIFICATIONS(R.string.first_install_setup_notifications, R.string.settings_page_notifications_sub, WuppGlyphs.CatAlerts),
     CALLS(R.string.nav_calls, R.string.settings_page_calls_sub, WuppGlyphs.CatCalls),
     STORAGE(R.string.settings_page_storage, R.string.settings_page_storage_sub, WuppGlyphs.Database),
+    INTEL(R.string.settings_category_intel_label, R.string.settings_category_intel_subtitle, WuppGlyphs.Signal),
     HELP(R.string.settings_page_help, R.string.settings_page_help_sub, WuppGlyphs.Bulb);
 
     val label: String get() = appString(labelRes)
@@ -7343,6 +7348,7 @@ private fun ToolsVaultTab(
     isTabActive: Boolean = false,
     onOpenMessageHistory: () -> Unit = {},
     onOpenMediaVault: () -> Unit = {},
+    onOpenAvatars: () -> Unit = {},
     onOpenStickerStudio: () -> Unit = {},
     onOpenContactQr: () -> Unit = {},
     onOpenNavBarEditor: () -> Unit = {}
@@ -7379,8 +7385,8 @@ private fun ToolsVaultTab(
     var showProfileEditorDialog by remember { mutableStateOf(false) }
     var showDiagnosticsLogsDialog by rememberSaveable { mutableStateOf(false) }
     var pendingViewOnceModeToggle by remember { mutableStateOf<Boolean?>(null) }
-    var showIntelApiDialog by remember { mutableStateOf(false) }
-    var showPresenceWatchDialog by remember { mutableStateOf(false) }
+    var showIntelConsole by remember { mutableStateOf(false) }
+    var intelConsoleTab by remember { mutableIntStateOf(0) }
     // #349: (feature key, feature name, what to do after Continue)
     var pendingExperimental by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
     var settingsBackupMode by rememberSaveable { mutableStateOf<SettingsBackupMode?>(null) }
@@ -7765,6 +7771,11 @@ private fun ToolsVaultTab(
             "deleted", "edited", "history", "vault", "call recordings", "sticker studio", "saved",
             stringResource(R.string.home_saved_items)
         )
+        val showIntel = groupVisible(
+            SettingsCategory.INTEL,
+            "intel", "lookup", "api", "presence", "watch", "avatar", "osint", "tunnel", "operator",
+            SettingsCategory.INTEL.label
+        )
         val showHelp = groupVisible(
             SettingsCategory.HELP,
             "help", "logs", "crash", "diagnostics", "about",
@@ -7782,6 +7793,7 @@ private fun ToolsVaultTab(
             showNotifBackground || showNotifMessages || showNotifRead ||
             showCallsSetup || showCallsMode || showCallsIncoming || showCallsDuring ||
             showStorageMain || showStorageAuto || showStorageGallery || showStorageSaved ||
+            showIntel ||
             showHelp || showLanguageResult
 
         LazyColumn(
@@ -7848,7 +7860,8 @@ private fun ToolsVaultTab(
                             SettingsCategory.HOME_SCREEN,
                             SettingsCategory.NOTIFICATIONS,
                             SettingsCategory.CALLS,
-                            SettingsCategory.STORAGE
+                            SettingsCategory.STORAGE,
+                            SettingsCategory.INTEL
                         ).forEach { page ->
                             ExpressiveSegmentedActionRow(
                                 icon = page.icon,
@@ -9372,26 +9385,40 @@ private fun ToolsVaultTab(
                             onClick = onOpenMediaVault
                         )
                         ExpressiveSegmentedActionRow(
-                            icon = WuppGlyphs.Globe,
-                            title = "Intel API server",
-                            subtitle = if (stealth.intel.enabled) "On · ${stealth.intel.publicUrl}" else "Off · number lookup API + Cloudflare tunnel",
-                            position = ExpressiveSegmentPosition.MIDDLE,
-                            onClick = { showIntelApiDialog = true }
-                        )
-                        ExpressiveSegmentedActionRow(
-                            icon = WuppGlyphs.Ghost,
-                            title = "Presence watch",
-                            subtitle = if (stealth.intel.presenceWatchJids.isEmpty()) "Track online/offline timelines for selected numbers" else "${stealth.intel.presenceWatchJids.size} watched · online/offline timeline + API",
-                            position = ExpressiveSegmentPosition.MIDDLE,
-                            onClick = { showPresenceWatchDialog = true }
-                        )
-                        ExpressiveSegmentedActionRow(
                             icon = WuppGlyphs.Sticker,
                             title = appString(R.string.ui_sticker_studio_sticker_studio),
                             subtitle = appString(R.string.home_create_transparent_webp_stickers),
                             badgeText = if (customStickerCount > 0) "$customStickerCount" else null,
                             position = ExpressiveSegmentPosition.BOTTOM,
                             onClick = onOpenStickerStudio
+                        )
+                    }
+                }
+            }
+
+            if (showIntel) {
+                item(key = "settings_intel") {
+                    ExpressiveSegmentedGroup(title = groupTitle(SettingsCategory.INTEL)) {
+                        ExpressiveSegmentedActionRow(
+                            icon = WuppGlyphs.Signal,
+                            title = "Intel console",
+                            subtitle = if (stealth.intel.enabled) "API up · ${stealth.intel.publicUrl}" else "Lookup API, Cloudflare tunnel, presence watch, avatars",
+                            position = ExpressiveSegmentPosition.TOP,
+                            onClick = { intelConsoleTab = 0; showIntelConsole = true }
+                        )
+                        ExpressiveSegmentedActionRow(
+                            icon = WuppGlyphs.Ghost,
+                            title = "Presence watch",
+                            subtitle = if (stealth.intel.presenceWatchJids.isEmpty()) "Track online/offline timelines for numbers" else "${stealth.intel.presenceWatchJids.size} watched · online/offline timeline",
+                            position = ExpressiveSegmentPosition.MIDDLE,
+                            onClick = { intelConsoleTab = 1; showIntelConsole = true }
+                        )
+                        ExpressiveSegmentedActionRow(
+                            icon = WuppGlyphs.Vault,
+                            title = "Avatar Intel",
+                            subtitle = "Photo history, timelines, shared-photo index",
+                            position = ExpressiveSegmentPosition.BOTTOM,
+                            onClick = onOpenAvatars
                         )
                     }
                 }
@@ -9715,104 +9742,16 @@ private fun ToolsVaultTab(
         )
     }
 
-    if (showIntelApiDialog) {
-        var apiKeyInput by remember { mutableStateOf(stealth.intel.apiKey) }
-        var tokenInput by remember { mutableStateOf(stealth.intel.tunnelToken) }
-        var ccInput by remember { mutableStateOf(stealth.intel.countryCode) }
-        var urlInput by remember { mutableStateOf(stealth.intel.publicUrl) }
-        var intelTick by remember { mutableIntStateOf(0) }
-        LaunchedEffect(Unit) {
-            while (true) {
-                delay(2000)
-                intelTick++
-            }
-        }
-        val serverUp = remember(intelTick) { com.wa.beastclient.core.intel.IntelApiServer.isRunning() }
-        val tunnelUp = remember(intelTick) { com.wa.beastclient.core.intel.TunnelManager.isRunning() }
-        val qDepth = remember(intelTick) { com.wa.beastclient.core.intel.IntelApiServer.queueDepth() }
-        val activeNow = remember(intelTick) { com.wa.beastclient.core.intel.IntelApiServer.activeCount() }
-        AlertDialog(
-            onDismissRequest = { showIntelApiDialog = false },
-            containerColor = colors.elevatedBar,
-            title = { Text("Intel API server", color = colors.textPrimary, fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Enable API + Cloudflare tunnel", color = colors.textPrimary, fontSize = WuppTextSize.Body, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "server ${if (serverUp) "up" else "down"} · tunnel ${if (tunnelUp) "up" else "down"} · queue $qDepth · active $activeNow",
-                                color = colors.textSecondary,
-                                fontSize = WuppTextSize.Label
-                            )
-                        }
-                        WuppSwitch(
-                            checked = stealth.intel.enabled,
-                            onCheckedChange = { com.wa.beastclient.core.service.WaRealtimeService.setIntelApiEnabled(context, it) }
-                        )
-                    }
-                    Text("URL: ${stealth.intel.publicUrl}", color = colors.textPrimary, fontSize = WuppTextSize.Label, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TextButton(onClick = {
-                            val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            cm.setPrimaryClip(android.content.ClipData.newPlainText("url", stealth.intel.publicUrl))
-                            Toast.makeText(context, "URL copied", Toast.LENGTH_SHORT).show()
-                        }) { Text("Copy URL", fontSize = WuppTextSize.Label) }
-                        TextButton(onClick = {
-                            val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            cm.setPrimaryClip(android.content.ClipData.newPlainText("key", stealth.intel.apiKey))
-                            Toast.makeText(context, "API key copied", Toast.LENGTH_SHORT).show()
-                        }) { Text("Copy API key", fontSize = WuppTextSize.Label) }
-                    }
-                    OutlinedTextField(value = apiKeyInput, onValueChange = { apiKeyInput = it }, label = { Text("API keys (comma/newline separated — one per user)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = urlInput, onValueChange = { urlInput = it }, label = { Text("Public URL (display only)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = tokenInput, onValueChange = { tokenInput = it }, label = { Text("Cloudflare tunnel token (per device)") }, placeholder = { Text("Paste this phone's tunnel token") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = ccInput, onValueChange = { ccInput = it.filter { c -> c.isDigit() }.take(3) }, label = { Text("Optional country code for local 0… numbers") }, placeholder = { Text("blank = strict E.164 only") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Text(
-                        "GET /v1/lookup?phone=+92300…  ·  POST /v1/lookup {\"phones\":[…]}  ·  GET /v1/job/{id}  ·  GET /v1/health",
-                        color = colors.textSecondary,
-                        fontSize = WuppTextSize.Caption,
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    StealthMatrixManager.setIntelApiKey(apiKeyInput.trim())
-                    StealthMatrixManager.setIntelPublicUrl(urlInput.trim())
-                    StealthMatrixManager.setIntelCountryCode(ccInput.trim())
-                    StealthMatrixManager.setIntelTunnelToken(tokenInput.trim())
-                    if (StealthMatrixManager.config.value.intel.enabled) {
-                        com.wa.beastclient.core.intel.TunnelManager.stop()
-                        com.wa.beastclient.core.intel.TunnelManager.start(context)
-                    }
-                    Toast.makeText(context, "Saved", Toast.LENGTH_SHORT).show()
-                    showIntelApiDialog = false
-                }) { Text("Save", color = colors.accentGreen) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showIntelApiDialog = false }) {
-                    Text(stringResource(R.string.common_cancel), color = colors.textSecondary)
-                }
-            }
-        )
-    }
-
-    if (showPresenceWatchDialog) {
-        PresenceWatchDialog(
-            onDismiss = { showPresenceWatchDialog = false },
-            onAddPhone = { raw ->
-                val digits = raw.filter { it.isDigit() }
-                if (digits.length in 7..15) {
-                    val jid = "$digits@s.whatsapp.net"
-                    val next = StealthMatrixManager.config.value.intel.presenceWatchJids + jid
-                    StealthMatrixManager.setIntelPresenceWatchJids(next)
-                    com.wa.beastclient.core.service.WaRealtimeService.subscribePresenceWatchJid(context, jid)
-                }
-            },
-            onRemoveJid = { jid ->
-                val next = StealthMatrixManager.config.value.intel.presenceWatchJids - jid
-                StealthMatrixManager.setIntelPresenceWatchJids(next)
+    if (showIntelConsole) {
+        IntelConsoleSheet(
+            initialTab = intelConsoleTab,
+            onDismiss = { showIntelConsole = false },
+            onOpenAvatars = onOpenAvatars,
+            onFetchAvatars = {
+                com.wa.beastclient.core.service.WaRealtimeService.triggerAppOpenAvatarVaultFetch(
+                    context = context,
+                    force = true
+                )
             }
         )
     }

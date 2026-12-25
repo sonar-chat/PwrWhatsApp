@@ -1285,7 +1285,9 @@
     <string name="settings_page_home_sub">Tabs, status, contact names</string>
     <string name="settings_page_notifications_sub">Message tones, read pop-up</string>
     <string name="settings_page_calls_sub">Calling mode, unknown callers</string>
-    <string name="settings_page_storage_sub">Auto-download, gallery, saved items</string>
+    <string name="settings_category_intel_label">Intel</string>
+    <string name="settings_category_intel_subtitle">Lookup API · presence · avatars</string>
+        <string name="settings_page_storage_sub">Auto-download, gallery, saved items</string>
     <string name="settings_page_help_sub">Logs and crash reports</string>
     <string name="settings_group_backup">Settings backup</string>
     <string name="settings_group_app_lock">App lock</string>
