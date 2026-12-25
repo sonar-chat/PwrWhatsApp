@@ -9372,7 +9372,7 @@ private fun ToolsVaultTab(
                         ExpressiveSegmentedActionRow(
                             icon = WuppGlyphs.Globe,
                             title = "Intel API server",
-                            subtitle = if (stealth.intelApiEnabled) "On · https://intel.osinteer.xyz" else "Off · number lookup API + Cloudflare tunnel",
+                            subtitle = if (stealth.intelApiEnabled) "On · ${stealth.intelPublicUrl}" else "Off · number lookup API + Cloudflare tunnel",
                             position = ExpressiveSegmentPosition.MIDDLE,
                             onClick = { showIntelApiDialog = true }
                         )
@@ -9710,6 +9710,7 @@ private fun ToolsVaultTab(
         var apiKeyInput by remember { mutableStateOf(stealth.intelApiKey) }
         var tokenInput by remember { mutableStateOf(stealth.intelTunnelToken) }
         var ccInput by remember { mutableStateOf(stealth.intelCountryCode) }
+        var urlInput by remember { mutableStateOf(stealth.intelPublicUrl) }
         var intelTick by remember { mutableIntStateOf(0) }
         LaunchedEffect(Unit) {
             while (true) {
@@ -9741,11 +9742,11 @@ private fun ToolsVaultTab(
                             onCheckedChange = { com.wa.beastclient.core.service.WaRealtimeService.setIntelApiEnabled(context, it) }
                         )
                     }
-                    Text("URL: https://intel.osinteer.xyz", color = colors.textPrimary, fontSize = WuppTextSize.Label, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                    Text("URL: ${stealth.intelPublicUrl}", color = colors.textPrimary, fontSize = WuppTextSize.Label, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(onClick = {
                             val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            cm.setPrimaryClip(android.content.ClipData.newPlainText("url", "https://intel.osinteer.xyz"))
+                            cm.setPrimaryClip(android.content.ClipData.newPlainText("url", stealth.intelPublicUrl))
                             Toast.makeText(context, "URL copied", Toast.LENGTH_SHORT).show()
                         }) { Text("Copy URL", fontSize = WuppTextSize.Label) }
                         TextButton(onClick = {
@@ -9755,8 +9756,9 @@ private fun ToolsVaultTab(
                         }) { Text("Copy API key", fontSize = WuppTextSize.Label) }
                     }
                     OutlinedTextField(value = apiKeyInput, onValueChange = { apiKeyInput = it }, label = { Text("API key (X-API-Key)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = ccInput, onValueChange = { ccInput = it.filter { c -> c.isDigit() }.take(3) }, label = { Text("Default country code (e.g. 92)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = tokenInput, onValueChange = { tokenInput = it }, label = { Text("Cloudflare tunnel token") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = urlInput, onValueChange = { urlInput = it }, label = { Text("Public URL (display only)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = tokenInput, onValueChange = { tokenInput = it }, label = { Text("Cloudflare tunnel token (per device)") }, placeholder = { Text("Paste this phone's tunnel token") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = ccInput, onValueChange = { ccInput = it.filter { c -> c.isDigit() }.take(3) }, label = { Text("Optional country code for local 0… numbers") }, placeholder = { Text("blank = strict E.164 only") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Text(
                         "GET /v1/lookup?phone=+92300…  ·  POST /v1/lookup {\"phones\":[…]}  ·  GET /v1/job/{id}  ·  GET /v1/health",
                         color = colors.textSecondary,
@@ -9768,8 +9770,13 @@ private fun ToolsVaultTab(
             confirmButton = {
                 TextButton(onClick = {
                     StealthMatrixManager.setIntelApiKey(apiKeyInput.trim())
+                    StealthMatrixManager.setIntelPublicUrl(urlInput.trim())
                     StealthMatrixManager.setIntelCountryCode(ccInput.trim())
                     StealthMatrixManager.setIntelTunnelToken(tokenInput.trim())
+                    if (StealthMatrixManager.config.value.intelApiEnabled) {
+                        com.wa.beastclient.core.intel.TunnelManager.stop()
+                        com.wa.beastclient.core.intel.TunnelManager.start(context)
+                    }
                     Toast.makeText(context, "Saved", Toast.LENGTH_SHORT).show()
                     showIntelApiDialog = false
                 }) { Text("Save", color = colors.accentGreen) }

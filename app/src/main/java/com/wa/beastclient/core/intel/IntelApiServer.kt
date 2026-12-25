@@ -253,14 +253,21 @@ object IntelApiServer {
         }.toMap()
     }
 
-    /** Normalizes a phone to E.164 digits (no +): strips 00, converts leading 0 to the configured country code. */
+    /**
+     * Normalizes a phone to E.164 digits (no +). Accepts any country's E.164 number
+     * ("+92300…", "92300…", "0092300…"). Local numbers starting with 0 are only accepted
+     * when an optional country code is configured; otherwise they are rejected (strict E.164).
+     */
     fun normalizePhone(app: Context, raw: String?): String? {
         if (raw.isNullOrBlank()) return null
         var d = raw.filter { it.isDigit() }
         if (d.isEmpty()) return null
         if (d.startsWith("00")) d = d.substring(2)
-        val cc = StealthMatrixManager.config.value.intelCountryCode.filter { it.isDigit() }.ifBlank { "92" }
-        if (d.startsWith("0") && d.length >= 9) d = cc + d.substring(1)
+        val cc = StealthMatrixManager.config.value.intelCountryCode.filter { it.isDigit() }
+        if (d.startsWith("0")) {
+            if (cc.isBlank()) return null
+            d = cc + d.substring(1)
+        }
         if (d.length < 7 || d.length > 15) return null
         return d
     }

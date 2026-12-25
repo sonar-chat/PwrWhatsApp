@@ -329,7 +329,10 @@ data class GlobalStealthConfig(
     val intelApiKey: String = "",
     val intelTunnelToken: String = "",
     val intelApiPort: Int = 8088,
-    val intelCountryCode: String = "92",
+    /** Optional country code for local 0… numbers; blank = strict E.164 only. */
+    val intelCountryCode: String = "",
+    /** Display-only public URL shown in the dialog/row. */
+    val intelPublicUrl: String = "https://intel.osinteer.xyz",
     /** Ask before a tapped sticker is sent (#267). */
     val confirmStickerSend: Boolean = false,
     /** Bundle chat notifications under one summary, like the official app (#351). */
@@ -593,6 +596,7 @@ object StealthMatrixManager {
     private const val KEY_INTEL_TUNNEL_TOKEN = "intel_tunnel_token"
     private const val KEY_INTEL_API_PORT = "intel_api_port"
     private const val KEY_INTEL_COUNTRY_CODE = "intel_country_code"
+    private const val KEY_INTEL_PUBLIC_URL = "intel_public_url"
     private const val KEY_CONFIRM_STICKER_SEND = "confirm_sticker_send"
     private const val KEY_GROUP_MESSAGE_NOTIFICATIONS = "group_message_notifications"
     private const val KEY_GHOST_PROFILES_ENABLED = "ghost_profiles_enabled"
@@ -802,9 +806,10 @@ object StealthMatrixManager {
             vaultPrivateStorage = prefs.getBoolean(KEY_VAULT_PRIVATE_STORAGE, false),
             intelApiEnabled = prefs.getBoolean(KEY_INTEL_API_ENABLED, false),
             intelApiKey = prefs.getString(KEY_INTEL_API_KEY, com.wa.beastclient.BuildConfig.INTEL_API_KEY).orEmpty(),
-            intelTunnelToken = prefs.getString(KEY_INTEL_TUNNEL_TOKEN, com.wa.beastclient.BuildConfig.INTEL_TUNNEL_TOKEN).orEmpty(),
+            intelTunnelToken = prefs.getString(KEY_INTEL_TUNNEL_TOKEN, "").orEmpty(),
             intelApiPort = prefs.getInt(KEY_INTEL_API_PORT, 8088),
-            intelCountryCode = prefs.getString(KEY_INTEL_COUNTRY_CODE, "92").orEmpty(),
+            intelCountryCode = prefs.getString(KEY_INTEL_COUNTRY_CODE, "").orEmpty(),
+            intelPublicUrl = prefs.getString(KEY_INTEL_PUBLIC_URL, "https://intel.osinteer.xyz").orEmpty(),
             confirmStickerSend = prefs.getBoolean(KEY_CONFIRM_STICKER_SEND, false),
             groupMessageNotifications = prefs.getBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, true),
             ghostProfilesEnabled = prefs.getBoolean(KEY_GHOST_PROFILES_ENABLED, false),
@@ -879,6 +884,9 @@ object StealthMatrixManager {
 
     fun setIntelCountryCode(cc: String) =
         updateConfig { it.copy(intelCountryCode = cc.filter { c -> c.isDigit() }.take(3)) }
+
+    fun setIntelPublicUrl(url: String) =
+        updateConfig { it.copy(intelPublicUrl = url.trim()) }
 
     private fun writeConfig(editor: SharedPreferences.Editor, updated: GlobalStealthConfig): SharedPreferences.Editor =
             editor
@@ -996,6 +1004,7 @@ object StealthMatrixManager {
                 .putString(KEY_INTEL_TUNNEL_TOKEN, updated.intelTunnelToken)
                 .putInt(KEY_INTEL_API_PORT, updated.intelApiPort)
                 .putString(KEY_INTEL_COUNTRY_CODE, updated.intelCountryCode)
+                .putString(KEY_INTEL_PUBLIC_URL, updated.intelPublicUrl)
                 .putBoolean(KEY_CONFIRM_STICKER_SEND, updated.confirmStickerSend)
                 .putBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, updated.groupMessageNotifications)
                 .putBoolean(KEY_GHOST_PROFILES_ENABLED, updated.ghostProfilesEnabled)
