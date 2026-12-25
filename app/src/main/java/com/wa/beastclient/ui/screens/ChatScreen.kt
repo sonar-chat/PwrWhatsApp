@@ -5457,13 +5457,17 @@ internal fun MessageBubbleRow(
     }
     val isViewOnceOpened = msg.viewOnceState == "STRIPPED" ||
         (msg.msgType == "VIEW_ONCE_STRIPPED" && msg.viewOnceState != "AVAILABLE")
-    // Standard mode never downloads view-once media; it's opened in the official app instead.
+    // PwrWhatsApp mod: view-once media can be downloaded in standard link mode when WhatsApp
+    // actually delivered it with keys (viewOnceState AVAILABLE). A message that arrived as an
+    // "unavailable / view_once" fanout carries no keys (stub) and can never be downloaded on a
+    // companion — that case keeps the "Open in official WhatsApp" row, like WhatsApp Web does.
     val viewOnceBridgeStatus by WaRealtimeService.bridgeStatus.collectAsStateWithLifecycle()
     val viewOnceDownloadAllowed = WaRealtimeService.isViewOnceDownloadAllowed(viewOnceBridgeStatus.isAndroidCompanion)
+    val viewOnceThisAllowed = viewOnceDownloadAllowed && !WaRealtimeService.isViewOnceStubWithoutKeys(msg)
     val handleViewOnceTap: () -> Unit = {
         when {
             hasVaultFile -> onOpenMedia()
-            !isViewOnceOpened && !viewOnceDownloadAllowed -> {
+            !isViewOnceOpened && !viewOnceThisAllowed -> {
                 if (!com.wa.beastclient.core.calling.OfficialWhatsAppHelper.openChat(context, msg.chatJid)) {
                     Toast.makeText(
                         context,
@@ -5744,8 +5748,9 @@ internal fun MessageBubbleRow(
                         )
                     }
 
-                    // Not opened, standard mode: can't be opened here. Points to the official app.
-                    msg.isViewOnce && !viewOnceDownloadAllowed && !hasVaultFile -> {
+                    // Not opened, no keys delivered (view-once unavailable fanout / stub):
+                    // can't be opened here. Points to the official app.
+                    msg.isViewOnce && !viewOnceThisAllowed && !hasVaultFile -> {
                         val voKind = when (msg.msgType.uppercase()) {
                             "VIDEO" -> appString(R.string.chat_video)
                             "PTT", "AUDIO" -> appString(R.string.chat_voice_message)
