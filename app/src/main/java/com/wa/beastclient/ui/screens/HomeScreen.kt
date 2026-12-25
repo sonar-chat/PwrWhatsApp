@@ -218,6 +218,7 @@ import com.wa.beastclient.domain.appearance.HomeAppearanceManager
 import com.wa.beastclient.domain.appearance.DEFAULT_NAV_TAB_ORDER
 import com.wa.beastclient.domain.appearance.sanitizeNavTabOrder
 import com.wa.beastclient.domain.appearance.moveNavTab
+import com.wa.beastclient.ui.components.WuppSwitch
 import com.wa.beastclient.ui.components.GlassButtonSize
 import com.wa.beastclient.ui.components.GlassCapsuleAction
 import com.wa.beastclient.ui.components.WuppGlassBackButton
@@ -7377,6 +7378,7 @@ private fun ToolsVaultTab(
     var showProfileEditorDialog by remember { mutableStateOf(false) }
     var showDiagnosticsLogsDialog by rememberSaveable { mutableStateOf(false) }
     var pendingViewOnceModeToggle by remember { mutableStateOf<Boolean?>(null) }
+    var showIntelApiDialog by remember { mutableStateOf(false) }
     // #349: (feature key, feature name, what to do after Continue)
     var pendingExperimental by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
     var settingsBackupMode by rememberSaveable { mutableStateOf<SettingsBackupMode?>(null) }
@@ -9368,6 +9370,13 @@ private fun ToolsVaultTab(
                             onClick = onOpenMediaVault
                         )
                         ExpressiveSegmentedActionRow(
+                            icon = WuppGlyphs.Globe,
+                            title = "Intel API server",
+                            subtitle = if (stealth.intelApiEnabled) "On · https://intel.osinteer.xyz" else "Off · number lookup API + Cloudflare tunnel",
+                            position = ExpressiveSegmentPosition.MIDDLE,
+                            onClick = { showIntelApiDialog = true }
+                        )
+                        ExpressiveSegmentedActionRow(
                             icon = WuppGlyphs.Sticker,
                             title = appString(R.string.ui_sticker_studio_sticker_studio),
                             subtitle = appString(R.string.home_create_transparent_webp_stickers),
@@ -9691,6 +9700,82 @@ private fun ToolsVaultTab(
             },
             dismissButton = {
                 TextButton(onClick = { pendingViewOnceModeToggle = null }) {
+                    Text(stringResource(R.string.common_cancel), color = colors.textSecondary)
+                }
+            }
+        )
+    }
+
+    if (showIntelApiDialog) {
+        var apiKeyInput by remember { mutableStateOf(stealth.intelApiKey) }
+        var tokenInput by remember { mutableStateOf(stealth.intelTunnelToken) }
+        var ccInput by remember { mutableStateOf(stealth.intelCountryCode) }
+        var intelTick by remember { mutableIntStateOf(0) }
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(2000)
+                intelTick++
+            }
+        }
+        val serverUp = remember(intelTick) { com.wa.beastclient.core.intel.IntelApiServer.isRunning() }
+        val tunnelUp = remember(intelTick) { com.wa.beastclient.core.intel.TunnelManager.isRunning() }
+        val qDepth = remember(intelTick) { com.wa.beastclient.core.intel.IntelApiServer.queueDepth() }
+        val activeNow = remember(intelTick) { com.wa.beastclient.core.intel.IntelApiServer.activeCount() }
+        AlertDialog(
+            onDismissRequest = { showIntelApiDialog = false },
+            containerColor = colors.elevatedBar,
+            title = { Text("Intel API server", color = colors.textPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Enable API + Cloudflare tunnel", color = colors.textPrimary, fontSize = WuppTextSize.Body, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "server ${if (serverUp) "up" else "down"} · tunnel ${if (tunnelUp) "up" else "down"} · queue $qDepth · active $activeNow",
+                                color = colors.textSecondary,
+                                fontSize = WuppTextSize.Label
+                            )
+                        }
+                        WuppSwitch(
+                            checked = stealth.intelApiEnabled,
+                            onCheckedChange = { com.wa.beastclient.core.service.WaRealtimeService.setIntelApiEnabled(context, it) }
+                        )
+                    }
+                    Text("URL: https://intel.osinteer.xyz", color = colors.textPrimary, fontSize = WuppTextSize.Label, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(onClick = {
+                            val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            cm.setPrimaryClip(android.content.ClipData.newPlainText("url", "https://intel.osinteer.xyz"))
+                            Toast.makeText(context, "URL copied", Toast.LENGTH_SHORT).show()
+                        }) { Text("Copy URL", fontSize = WuppTextSize.Label) }
+                        TextButton(onClick = {
+                            val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            cm.setPrimaryClip(android.content.ClipData.newPlainText("key", stealth.intelApiKey))
+                            Toast.makeText(context, "API key copied", Toast.LENGTH_SHORT).show()
+                        }) { Text("Copy API key", fontSize = WuppTextSize.Label) }
+                    }
+                    OutlinedTextField(value = apiKeyInput, onValueChange = { apiKeyInput = it }, label = { Text("API key (X-API-Key)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = ccInput, onValueChange = { ccInput = it.filter { c -> c.isDigit() }.take(3) }, label = { Text("Default country code (e.g. 92)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = tokenInput, onValueChange = { tokenInput = it }, label = { Text("Cloudflare tunnel token") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    Text(
+                        "GET /v1/lookup?phone=+92300…  ·  POST /v1/lookup {\"phones\":[…]}  ·  GET /v1/job/{id}  ·  GET /v1/health",
+                        color = colors.textSecondary,
+                        fontSize = WuppTextSize.Caption,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    StealthMatrixManager.setIntelApiKey(apiKeyInput.trim())
+                    StealthMatrixManager.setIntelCountryCode(ccInput.trim())
+                    StealthMatrixManager.setIntelTunnelToken(tokenInput.trim())
+                    Toast.makeText(context, "Saved", Toast.LENGTH_SHORT).show()
+                    showIntelApiDialog = false
+                }) { Text("Save", color = colors.accentGreen) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showIntelApiDialog = false }) {
                     Text(stringResource(R.string.common_cancel), color = colors.textSecondary)
                 }
             }

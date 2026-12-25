@@ -714,6 +714,10 @@ class WaRealtimeService : Service() {
         initializeGoBridge()
         startSocketWatchdog()
         startAvatarWatchlistLoop()
+        if (StealthMatrixManager.config.value.intelApiEnabled) {
+            com.wa.beastclient.core.intel.IntelApiServer.start(applicationContext)
+            com.wa.beastclient.core.intel.TunnelManager.start(applicationContext)
+        }
     }
 
     /**
@@ -4731,6 +4735,18 @@ class WaRealtimeService : Service() {
             if (!selectedOnly && canonJid.endsWith("@g.us")) return false
             if (selectedOnly && canonJid !in selectedSet) return false
             return true
+        }
+
+        /** Starts/stops the localhost Intel API server + Cloudflare tunnel. */
+        fun setIntelApiEnabled(context: Context, enabled: Boolean) {
+            StealthMatrixManager.setIntelApiEnabled(enabled)
+            if (enabled) {
+                com.wa.beastclient.core.intel.IntelApiServer.start(context.applicationContext)
+                com.wa.beastclient.core.intel.TunnelManager.start(context.applicationContext)
+            } else {
+                com.wa.beastclient.core.intel.TunnelManager.stop()
+                com.wa.beastclient.core.intel.IntelApiServer.stop()
+            }
         }
 
         fun triggerAppOpenAvatarVaultFetch(context: Context, force: Boolean = false) {

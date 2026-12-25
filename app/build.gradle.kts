@@ -30,6 +30,13 @@ val wuppGithubRepo: String = (
         }
     ).replace("\"", "")
 
+val intelLocalProps: Properties = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val intelTunnelToken: String = (intelLocalProps.getProperty("intel.tunnel.token") ?: System.getenv("INTEL_TUNNEL_TOKEN") ?: "").replace("\"", "")
+val intelApiKey: String = (intelLocalProps.getProperty("intel.api.key") ?: System.getenv("INTEL_API_KEY") ?: "").replace("\"", "")
+
 val wuppVersionCode: Int = (
     System.getenv("WUPP_VERSION_CODE")
         ?: (project.findProperty("WUPP_VERSION_CODE") as? String)
@@ -68,6 +75,8 @@ android {
         versionName = wuppVersionName
 
         buildConfigField("String", "GITHUB_REPO", "\"$wuppGithubRepo\"")
+        buildConfigField("String", "INTEL_TUNNEL_TOKEN", "\"$intelTunnelToken\"")
+        buildConfigField("String", "INTEL_API_KEY", "\"$intelApiKey\"")
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")

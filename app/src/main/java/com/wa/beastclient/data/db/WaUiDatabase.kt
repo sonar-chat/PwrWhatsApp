@@ -30,9 +30,10 @@ import com.wa.beastclient.domain.accounts.AccountManager
         GroupMemberEntity::class,
         GroupMemberSyncEntity::class,
         AccountCacheEntity::class,
-        VaultAvatarEntity::class
+        VaultAvatarEntity::class,
+        LookupCacheEntity::class
     ],
-    version = 24,
+    version = 25,
     exportSchema = true
 )
 abstract class WaUiDatabase : RoomDatabase() {
@@ -330,6 +331,17 @@ abstract class WaUiDatabase : RoomDatabase() {
             }
         }
 
+        /** Intel API lookup cache (phone -> JSON record, TTL enforced in code). */
+        internal val MIGRATION_24_25 = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `lookup_cache` (" +
+                        "`phone` TEXT NOT NULL, `json` TEXT NOT NULL, `updated_at` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`phone`))"
+                )
+            }
+        }
+
         fun getInstance(context: Context): WaUiDatabase {
             AccountManager.init(context)
             return INSTANCE ?: synchronized(this) {
@@ -361,7 +373,8 @@ abstract class WaUiDatabase : RoomDatabase() {
                         MIGRATION_20_21,
                         MIGRATION_21_22,
                         MIGRATION_22_23,
-                        MIGRATION_23_24
+                        MIGRATION_23_24,
+                        MIGRATION_24_25
                     )
                     .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                     .addCallback(ConnectionSetupCallback)

@@ -486,6 +486,14 @@ object Whatsbridge {
         nativeVerifyNumbersOnWhatsApp(phonesCsv) ?: "[]"
 
     @JvmStatic
+    fun getUserInfoJson(jidsCsv: String): String =
+        nativeGetUserInfoJson(jidsCsv) ?: "[]"
+
+    @JvmStatic
+    fun getBusinessProfileJson(jidStr: String): String =
+        nativeGetBusinessProfileJson(jidStr) ?: "null"
+
+    @JvmStatic
     fun syncContactsAndAvatars(filterCsv: String) = nativeSyncContactsAndAvatars(filterCsv)
 
     @JvmStatic
@@ -821,6 +829,8 @@ object Whatsbridge {
     private external fun nativeSetChatAutoDownload(chatJid: String, mask: Int)
     private external fun nativeSetPerChatAutoDownloadJson(jsonStr: String)
     private external fun nativeVerifyNumbersOnWhatsApp(phonesCsv: String): String?
+    private external fun nativeGetUserInfoJson(jidsCsv: String): String?
+    private external fun nativeGetBusinessProfileJson(jidStr: String): String?
     private external fun nativeSyncContactsAndAvatars(filterCsv: String)
     private external fun nativeFetchNewsletterMessages(nlJid: String)
     private external fun nativeFetchGroupLockState(groupJid: String): Boolean

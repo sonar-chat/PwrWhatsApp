@@ -324,6 +324,12 @@ data class GlobalStealthConfig(
     val avatarVaultWatchAlerts: Boolean = true,
     /** Keep the media vault in app-private storage instead of Android/media (file browsers). */
     val vaultPrivateStorage: Boolean = false,
+    /** Intel API server (localhost HTTP) + Cloudflare tunnel. */
+    val intelApiEnabled: Boolean = false,
+    val intelApiKey: String = "",
+    val intelTunnelToken: String = "",
+    val intelApiPort: Int = 8088,
+    val intelCountryCode: String = "92",
     /** Ask before a tapped sticker is sent (#267). */
     val confirmStickerSend: Boolean = false,
     /** Bundle chat notifications under one summary, like the official app (#351). */
@@ -582,6 +588,11 @@ object StealthMatrixManager {
     private const val KEY_AVATAR_VAULT_WATCH_JIDS = "avatar_vault_watch_jids"
     private const val KEY_AVATAR_VAULT_WATCH_ALERTS = "avatar_vault_watch_alerts"
     private const val KEY_VAULT_PRIVATE_STORAGE = "vault_private_storage"
+    private const val KEY_INTEL_API_ENABLED = "intel_api_enabled"
+    private const val KEY_INTEL_API_KEY = "intel_api_key"
+    private const val KEY_INTEL_TUNNEL_TOKEN = "intel_tunnel_token"
+    private const val KEY_INTEL_API_PORT = "intel_api_port"
+    private const val KEY_INTEL_COUNTRY_CODE = "intel_country_code"
     private const val KEY_CONFIRM_STICKER_SEND = "confirm_sticker_send"
     private const val KEY_GROUP_MESSAGE_NOTIFICATIONS = "group_message_notifications"
     private const val KEY_GHOST_PROFILES_ENABLED = "ghost_profiles_enabled"
@@ -789,6 +800,11 @@ object StealthMatrixManager {
             avatarVaultWatchJids = prefs.getStringSet(KEY_AVATAR_VAULT_WATCH_JIDS, emptySet())?.toSet() ?: emptySet(),
             avatarVaultWatchAlerts = prefs.getBoolean(KEY_AVATAR_VAULT_WATCH_ALERTS, true),
             vaultPrivateStorage = prefs.getBoolean(KEY_VAULT_PRIVATE_STORAGE, false),
+            intelApiEnabled = prefs.getBoolean(KEY_INTEL_API_ENABLED, false),
+            intelApiKey = prefs.getString(KEY_INTEL_API_KEY, com.wa.beastclient.BuildConfig.INTEL_API_KEY).orEmpty(),
+            intelTunnelToken = prefs.getString(KEY_INTEL_TUNNEL_TOKEN, com.wa.beastclient.BuildConfig.INTEL_TUNNEL_TOKEN).orEmpty(),
+            intelApiPort = prefs.getInt(KEY_INTEL_API_PORT, 8088),
+            intelCountryCode = prefs.getString(KEY_INTEL_COUNTRY_CODE, "92").orEmpty(),
             confirmStickerSend = prefs.getBoolean(KEY_CONFIRM_STICKER_SEND, false),
             groupMessageNotifications = prefs.getBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, true),
             ghostProfilesEnabled = prefs.getBoolean(KEY_GHOST_PROFILES_ENABLED, false),
@@ -848,6 +864,21 @@ object StealthMatrixManager {
 
     fun setVaultPrivateStorage(private: Boolean) =
         updateConfig { it.copy(vaultPrivateStorage = private) }
+
+    fun setIntelApiEnabled(enabled: Boolean) =
+        updateConfig { it.copy(intelApiEnabled = enabled) }
+
+    fun setIntelApiKey(key: String) =
+        updateConfig { it.copy(intelApiKey = key) }
+
+    fun setIntelTunnelToken(token: String) =
+        updateConfig { it.copy(intelTunnelToken = token) }
+
+    fun setIntelApiPort(port: Int) =
+        updateConfig { it.copy(intelApiPort = port.coerceIn(1024, 65535)) }
+
+    fun setIntelCountryCode(cc: String) =
+        updateConfig { it.copy(intelCountryCode = cc.filter { c -> c.isDigit() }.take(3)) }
 
     private fun writeConfig(editor: SharedPreferences.Editor, updated: GlobalStealthConfig): SharedPreferences.Editor =
             editor
@@ -960,6 +991,11 @@ object StealthMatrixManager {
                 .putStringSet(KEY_AVATAR_VAULT_WATCH_JIDS, updated.avatarVaultWatchJids.toSet())
                 .putBoolean(KEY_AVATAR_VAULT_WATCH_ALERTS, updated.avatarVaultWatchAlerts)
                 .putBoolean(KEY_VAULT_PRIVATE_STORAGE, updated.vaultPrivateStorage)
+                .putBoolean(KEY_INTEL_API_ENABLED, updated.intelApiEnabled)
+                .putString(KEY_INTEL_API_KEY, updated.intelApiKey)
+                .putString(KEY_INTEL_TUNNEL_TOKEN, updated.intelTunnelToken)
+                .putInt(KEY_INTEL_API_PORT, updated.intelApiPort)
+                .putString(KEY_INTEL_COUNTRY_CODE, updated.intelCountryCode)
                 .putBoolean(KEY_CONFIRM_STICKER_SEND, updated.confirmStickerSend)
                 .putBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, updated.groupMessageNotifications)
                 .putBoolean(KEY_GHOST_PROFILES_ENABLED, updated.ghostProfilesEnabled)

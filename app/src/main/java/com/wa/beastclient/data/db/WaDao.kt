@@ -2052,6 +2052,15 @@ interface WaDao {
     suspend fun getGroupJidsForMember(jid: String): List<String>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLookupCache(row: LookupCacheEntity)
+
+    @Query("SELECT * FROM lookup_cache WHERE phone = :phone LIMIT 1")
+    suspend fun getLookupCache(phone: String): LookupCacheEntity?
+
+    @Query("DELETE FROM lookup_cache WHERE updated_at < :cutoff")
+    suspend fun pruneLookupCache(cutoff: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPrivacyRule(rule: PrivacyRuleEntity)
 
     @Query("SELECT * FROM privacy_rules WHERE jid = :jid LIMIT 1")

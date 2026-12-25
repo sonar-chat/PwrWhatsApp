@@ -1034,6 +1034,44 @@ pub extern "system" fn Java_com_wa_bridge_whatsbridge_Whatsbridge_nativeVerifyNu
 }
 
 #[unsafe(no_mangle)]
+pub extern "system" fn Java_com_wa_bridge_whatsbridge_Whatsbridge_nativeGetUserInfoJson<'a>(
+    mut env: JNIEnv<'a>,
+    _cls: JClass<'a>,
+    jids_csv: JString<'a>,
+) -> jstring {
+    let csv = jstr(&mut env, &jids_csv);
+    let Some(rt) = get_rt(&mut env) else {
+        return std::ptr::null_mut();
+    };
+    match rt.rt.block_on(contacts_groups::get_user_info_json(&rt, &csv)) {
+        Ok(s) => new_jstr(&mut env, &s),
+        Err(e) => {
+            throw_rt(&mut env, &e);
+            std::ptr::null_mut()
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_wa_bridge_whatsbridge_Whatsbridge_nativeGetBusinessProfileJson<'a>(
+    mut env: JNIEnv<'a>,
+    _cls: JClass<'a>,
+    jid: JString<'a>,
+) -> jstring {
+    let jid_s = jstr(&mut env, &jid);
+    let Some(rt) = get_rt(&mut env) else {
+        return std::ptr::null_mut();
+    };
+    match rt.rt.block_on(contacts_groups::get_business_profile_json(&rt, &jid_s)) {
+        Ok(s) => new_jstr(&mut env, &s),
+        Err(e) => {
+            throw_rt(&mut env, &e);
+            std::ptr::null_mut()
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_com_wa_bridge_whatsbridge_Whatsbridge_nativeSyncContactsAndAvatars<'a>(
     mut env: JNIEnv<'a>,
     _cls: JClass<'a>,

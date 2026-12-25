@@ -390,6 +390,17 @@ data class SharedAvatarHashRow(
     @ColumnInfo(name = "jids") val jids: String
 )
 
+@Entity(tableName = "lookup_cache")
+data class LookupCacheEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "phone")
+    val phone: String,
+    @ColumnInfo(name = "json")
+    val json: String,
+    @ColumnInfo(name = "updated_at")
+    val updatedAt: Long
+)
+
 @Entity(tableName = "privacy_rules")
 data class PrivacyRuleEntity(
     @PrimaryKey

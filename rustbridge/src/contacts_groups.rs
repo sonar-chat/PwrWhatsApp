@@ -1449,6 +1449,67 @@ pub async fn verify_numbers_on_whatsapp(
     Ok(Value::Array(arr).to_string())
 }
 
+pub async fn get_user_info_json(
+    runtime: &BridgeRuntime,
+    jids_csv: &str,
+) -> Result<String, String> {
+    let client = runtime
+        .client_arc()
+        .ok_or_else(|| "client not connected".to_string())?;
+    let inputs = split_csv(jids_csv);
+    let mut jids = Vec::new();
+    for p in inputs {
+        if let Ok(jid) = parse_jid_flexible(&p) {
+            if !jids.contains(&jid) {
+                jids.push(jid);
+                if jids.len() >= 25 {
+                    break;
+                }
+            }
+        }
+    }
+    if jids.is_empty() {
+        return Ok("[]".to_string());
+    }
+    let info = client
+        .contacts()
+        .get_user_info(&jids)
+        .await
+        .map_err(|e| format!("get user info failed: {e}"))?;
+    let arr: Vec<Value> = info
+        .into_values()
+        .map(|u| {
+            json!({
+                "jid": canonical_jid_str(&u.jid.to_string()),
+                "pn": u.pn_jid.as_ref().map(|j| canonical_jid_str(&j.to_string())).unwrap_or_default(),
+                "lid": u.lid.as_ref().map(|j| canonical_jid_str(&j.to_string())).unwrap_or_default(),
+                "status": u.status.clone().unwrap_or_default(),
+                "pictureId": u.picture_id.clone().unwrap_or_default(),
+                "isBusiness": u.is_business,
+                "verifiedName": u.verified_name.as_ref().and_then(|v| v.name.clone()).unwrap_or_default(),
+                "devices": u.devices.clone(),
+                "username": u.username.as_ref().map(|s| s.to_string()).unwrap_or_default(),
+            })
+        })
+        .collect();
+    Ok(Value::Array(arr).to_string())
+}
+
+pub async fn get_business_profile_json(
+    runtime: &BridgeRuntime,
+    jid_str: &str,
+) -> Result<String, String> {
+    let client = runtime
+        .client_arc()
+        .ok_or_else(|| "client not connected".to_string())?;
+    let jid = parse_jid_flexible(jid_str).map_err(|e| format!("bad jid: {e}"))?;
+    match client.get_business_profile(&jid).await {
+        Ok(Some(p)) => serde_json::to_string(&p).map_err(|e| e.to_string()),
+        Ok(None) => Ok("null".to_string()),
+        Err(e) => Err(format!("business profile failed: {e}")),
+    }
+}
+
 pub async fn get_own_profile_json(runtime: &BridgeRuntime) -> Result<String, String> {
     let client = runtime
         .client_arc()
