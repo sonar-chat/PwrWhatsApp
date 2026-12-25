@@ -55,6 +55,8 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -706,6 +708,33 @@ fun MediaVaultSheet(
                             }
                         }
                     }
+                } else if (activeFolder == VaultFolderTarget.Avatars) {
+                    AvatarIntelPanel(
+                        modifier = Modifier.weight(1f),
+                        avatarFiles = avatarFiles,
+                        avatarMeta = avatarMeta,
+                        sharedHashRows = sharedHashRows,
+                        availableContacts = availableContacts,
+                        availableGroups = availableGroups,
+                        avatarWatchJids = avatarWatchJids,
+                        avatarWatchAlerts = avatarWatchAlerts,
+                        avatarAutoFetchEnabled = avatarAutoFetchEnabled,
+                        avatarSelectedOnly = avatarSelectedOnly,
+                        avatarSelectedJids = avatarSelectedJids,
+                        avatarExcludedJids = avatarExcludedJids,
+                        avatarFetchProgress = avatarFetchProgress,
+                        vaultPrivateStorage = vaultPrivateStorage,
+                        onToggleAvatarAutoFetch = onToggleAvatarAutoFetch,
+                        onSetAvatarSelectedOnly = onSetAvatarSelectedOnly,
+                        onOpenSelectedPicker = { avatarPickerSearch = ""; avatarPickerMode = AvatarContactPickerMode.SELECTED },
+                        onOpenExcludedPicker = { avatarPickerSearch = ""; avatarPickerMode = AvatarContactPickerMode.EXCLUDED },
+                        onFetchAvatarsNow = onFetchAvatarsNow,
+                        onUpdateAvatarWatchJids = onUpdateAvatarWatchJids,
+                        onToggleAvatarWatchAlerts = onToggleAvatarWatchAlerts,
+                        onToggleVaultPrivateStorage = onToggleVaultPrivateStorage,
+                        onFetchGroupAvatars = onFetchGroupAvatars,
+                        onExportFileToGallery = onExportFileToGallery
+                    )
                 } else {
                     // Media Grid for ViewOnce, Statuses, Avatars, or Custom Folder
                     val customFolder = activeFolder as? VaultFolderTarget.Custom
@@ -1302,11 +1331,399 @@ fun MediaVaultSheet(
     }
 }
 
+private data class AvatarContactSummary(
+    val jid: String,
+    val name: String,
+    val pn: String,
+    val pushname: String,
+    val about: String,
+    val versionCount: Int,
+    val lastChangeAt: Long,
+    val latestPath: String
+)
+
 @Composable
-private fun AvatarTimelineDialog(jid: String, onDismiss: () -> Unit) {
+private fun AvatarIntelPanel(
+    modifier: Modifier = Modifier,
+    avatarFiles: List<File>,
+    avatarMeta: Map<String, VaultAvatarEntity>,
+    sharedHashRows: List<SharedAvatarHashRow>,
+    availableContacts: List<Pair<String, String>>,
+    availableGroups: List<Pair<String, String>>,
+    avatarWatchJids: Set<String>,
+    avatarWatchAlerts: Boolean,
+    avatarAutoFetchEnabled: Boolean,
+    avatarSelectedOnly: Boolean,
+    avatarSelectedJids: Set<String>,
+    avatarExcludedJids: Set<String>,
+    avatarFetchProgress: String?,
+    vaultPrivateStorage: Boolean,
+    onToggleAvatarAutoFetch: (Boolean) -> Unit,
+    onSetAvatarSelectedOnly: (Boolean) -> Unit,
+    onOpenSelectedPicker: () -> Unit,
+    onOpenExcludedPicker: () -> Unit,
+    onFetchAvatarsNow: () -> Unit,
+    onUpdateAvatarWatchJids: (Set<String>) -> Unit,
+    onToggleAvatarWatchAlerts: (Boolean) -> Unit,
+    onToggleVaultPrivateStorage: (Boolean) -> Unit,
+    onFetchGroupAvatars: (String) -> Unit,
+    onExportFileToGallery: (File, String, String) -> Unit
+) {
     val context = LocalContext.current
     val colors = LocalWaColors.current
     val mono = LocalWaMonoFamily.current
+    val scope = rememberCoroutineScope()
+    var tab by remember { mutableStateOf(0) }
+    var search by remember { mutableStateOf("") }
+    var showSettings by remember { mutableStateOf(false) }
+    var showGroupPicker by remember { mutableStateOf(false) }
+    var detailJid by remember { mutableStateOf<String?>(null) }
+    var exportBusy by remember { mutableStateOf(false) }
+
+    val contacts = remember(avatarMeta) {
+        avatarMeta.values.groupBy { it.jid }.map { (jid, rows) ->
+            val sorted = rows.sortedBy { it.capturedAt }
+            val latest = sorted.last()
+            AvatarContactSummary(
+                jid = jid,
+                name = latest.displayName.ifBlank { jid.substringBefore("@") },
+                pn = latest.pn,
+                pushname = latest.pushname,
+                about = latest.aboutText,
+                versionCount = sorted.size,
+                lastChangeAt = latest.capturedAt,
+                latestPath = latest.filePath
+            )
+        }.sortedByDescending { it.lastChangeAt }
+    }
+    val unindexed = avatarFiles.count { avatarMeta[it.absolutePath] == null }
+    val q = search.trim().lowercase()
+    val filteredContacts = remember(contacts, q) {
+        if (q.isBlank()) contacts else contacts.filter { c ->
+            c.name.lowercase().contains(q) || c.pn.contains(q) || c.jid.lowercase().contains(q) ||
+                c.pushname.lowercase().contains(q) || c.about.lowercase().contains(q)
+        }
+    }
+    fun isWatched(jid: String): Boolean = avatarWatchJids.any { it.substringBefore("@") == jid.substringBefore("@") }
+    fun toggleWatch(jid: String) {
+        val next = avatarWatchJids.toMutableSet()
+        val existing = next.firstOrNull { it.substringBefore("@") == jid.substringBefore("@") }
+        if (existing != null) next.remove(existing) else next.add(jid)
+        onUpdateAvatarWatchJids(next)
+    }
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("${contacts.size} contacts · ${avatarFiles.size} photos", color = colors.textSecondary, fontSize = WuppTextSize.Label)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { showSettings = true }) { Text("Settings", fontSize = WuppTextSize.Label) }
+                TextButton(
+                    enabled = !exportBusy,
+                    onClick = {
+                        if (!exportBusy) {
+                            exportBusy = true
+                            scope.launch {
+                                val zip = withContext(Dispatchers.IO) {
+                                    val rows = runCatching {
+                                        WaUiDatabase.getInstance(context).waDao().getAllVaultAvatars()
+                                    }.getOrDefault(emptyList())
+                                    EagerMediaVault.exportAvatarsZip(context, rows)
+                                }
+                                exportBusy = false
+                                Toast.makeText(
+                                    context,
+                                    if (zip != null) "Exported: ${zip.absolutePath}" else "Export failed",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    }
+                ) { Text(if (exportBusy) "Exporting…" else "Export", fontSize = WuppTextSize.Label) }
+            }
+        }
+        OutlinedTextField(
+            value = search,
+            onValueChange = { search = it },
+            leadingIcon = { Icon(Icons.Rounded.Search, null, tint = colors.textSecondary) },
+            placeholder = { Text("Search name, number, JID, about", fontSize = WuppTextSize.Label) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                0 to "Contacts (${contacts.size})",
+                1 to "Shared (${sharedHashRows.size})",
+                2 to "Watchlist (${avatarWatchJids.size})"
+            ).forEach { (idx, label) ->
+                FilterChip(
+                    selected = tab == idx,
+                    onClick = { tab = idx },
+                    label = { Text(label, fontSize = WuppTextSize.Label) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = colors.pillActiveBg,
+                        selectedLabelColor = colors.accentGreen
+                    )
+                )
+            }
+        }
+        if (unindexed > 0) {
+            Text("$unindexed photos not indexed yet — tap Fetch all to index them", color = colors.textSecondary, fontSize = WuppTextSize.Label)
+        }
+        if (tab == 0) {
+            if (filteredContacts.isEmpty()) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text(
+                        if (contacts.isEmpty()) "No avatars indexed yet — tap Fetch all" else "No matches",
+                        color = colors.textSecondary,
+                        fontSize = WuppTextSize.Body
+                    )
+                }
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(filteredContacts, key = { it.jid }) { c ->
+                        AvatarContactRow(
+                            c = c,
+                            watched = isWatched(c.jid),
+                            onToggleWatch = { toggleWatch(c.jid) },
+                            onClick = { detailJid = c.jid }
+                        )
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = onFetchAvatarsNow,
+                    enabled = avatarFetchProgress == null,
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentGreen)
+                ) {
+                    Text(
+                        avatarFetchProgress ?: "Fetch all",
+                        color = colors.accentGreen.contrastingContentColor(),
+                        fontSize = WuppTextSize.Label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                OutlinedButton(onClick = { showGroupPicker = true }, enabled = availableGroups.isNotEmpty()) {
+                    Text("Fetch group…", fontSize = WuppTextSize.Label)
+                }
+            }
+        } else if (tab == 1) {
+            if (sharedHashRows.isEmpty()) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text("No identical photos across different accounts", color = colors.textSecondary, fontSize = WuppTextSize.Body)
+                }
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(sharedHashRows, key = { it.sha256 }) { r ->
+                        val sample = avatarMeta.values.firstOrNull { it.sha256 == r.sha256 }
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = colors.appSurface),
+                            shape = RoundedCornerShape(WuppRadius.Large)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                if (sample != null) {
+                                    val bmp by produceState<ImageBitmap?>(initialValue = null, sample.filePath) {
+                                        value = withContext(Dispatchers.IO) {
+                                            val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+                                            BitmapFactory.decodeFile(sample.filePath, opts)?.asImageBitmap()
+                                        }
+                                    }
+                                    if (bmp != null) {
+                                        Image(
+                                            bitmap = bmp!!,
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(WuppRadius.Medium))
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        "${r.jidCount} accounts share this photo",
+                                        color = colors.accentGreen,
+                                        fontSize = WuppTextSize.Body,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    r.jids.split(",").forEach { j ->
+                                        Text(j.trim(), color = colors.textSecondary, fontSize = WuppTextSize.Caption, fontFamily = mono)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Alert when watched contact changes picture", color = colors.textPrimary, fontSize = WuppTextSize.Body, modifier = Modifier.weight(1f))
+                WuppSwitch(checked = avatarWatchAlerts, onCheckedChange = onToggleAvatarWatchAlerts)
+            }
+            val watched = filteredContacts.filter { isWatched(it.jid) }
+            if (watched.isEmpty()) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text("Star a contact in the Contacts tab to watch it", color = colors.textSecondary, fontSize = WuppTextSize.Body)
+                }
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(watched, key = { it.jid }) { c ->
+                        AvatarContactRow(
+                            c = c,
+                            watched = true,
+                            onToggleWatch = { toggleWatch(c.jid) },
+                            onClick = { detailJid = c.jid }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showSettings) {
+        AlertDialog(
+            onDismissRequest = { showSettings = false },
+            containerColor = colors.elevatedBar,
+            title = { Text("Avatar Intel settings", color = colors.textPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Fetch pictures on app open", color = colors.textPrimary, fontSize = WuppTextSize.Body, modifier = Modifier.weight(1f))
+                        WuppSwitch(checked = avatarAutoFetchEnabled, onCheckedChange = onToggleAvatarAutoFetch)
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Alert on watched changes", color = colors.textPrimary, fontSize = WuppTextSize.Body, modifier = Modifier.weight(1f))
+                        WuppSwitch(checked = avatarWatchAlerts, onCheckedChange = onToggleAvatarWatchAlerts)
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Keep vault private (app storage)", color = colors.textPrimary, fontSize = WuppTextSize.Body, modifier = Modifier.weight(1f))
+                        WuppSwitch(checked = vaultPrivateStorage, onCheckedChange = onToggleVaultPrivateStorage)
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Fetch only selected contacts", color = colors.textPrimary, fontSize = WuppTextSize.Body, modifier = Modifier.weight(1f))
+                        WuppSwitch(checked = avatarSelectedOnly, onCheckedChange = onSetAvatarSelectedOnly)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { showSettings = false; onOpenSelectedPicker() }) {
+                            Text("Selected (${avatarSelectedJids.size})", fontSize = WuppTextSize.Label)
+                        }
+                        OutlinedButton(onClick = { showSettings = false; onOpenExcludedPicker() }) {
+                            Text("Excluded (${avatarExcludedJids.size})", fontSize = WuppTextSize.Label)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done", color = colors.accentGreen) } }
+        )
+    }
+    if (showGroupPicker) {
+        GroupPickerDialog(
+            groups = availableGroups,
+            onPick = { g -> showGroupPicker = false; onFetchGroupAvatars(g) },
+            onDismiss = { showGroupPicker = false }
+        )
+    }
+    detailJid?.let { jid ->
+        AvatarTimelineDialog(jid = jid, onDismiss = { detailJid = null }, onExportFileToGallery = onExportFileToGallery)
+    }
+}
+
+@Composable
+private fun AvatarContactRow(
+    c: AvatarContactSummary,
+    watched: Boolean,
+    onToggleWatch: () -> Unit,
+    onClick: () -> Unit
+) {
+    val colors = LocalWaColors.current
+    val mono = LocalWaMonoFamily.current
+    val bmp by produceState<ImageBitmap?>(initialValue = null, c.latestPath) {
+        value = withContext(Dispatchers.IO) {
+            val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+            BitmapFactory.decodeFile(c.latestPath, opts)?.asImageBitmap()
+        }
+    }
+    Card(
+        colors = CardDefaults.cardColors(containerColor = colors.appSurface),
+        shape = RoundedCornerShape(WuppRadius.Large),
+        modifier = Modifier.fillMaxWidth().clickable { onClick() }
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (bmp != null) {
+                Image(
+                    bitmap = bmp!!,
+                    contentDescription = c.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(46.dp).clip(CircleShape)
+                )
+            } else {
+                Box(modifier = Modifier.size(46.dp).clip(CircleShape).background(colors.pillActiveBg))
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    c.name,
+                    color = colors.textPrimary,
+                    fontSize = WuppTextSize.Body,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    listOfNotNull(
+                        c.pn.takeIf { it.isNotBlank() }?.let { "+$it" },
+                        c.jid.substringBefore("@")
+                    ).joinToString(" · "),
+                    color = colors.textSecondary,
+                    fontSize = WuppTextSize.Label,
+                    fontFamily = mono,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    "${c.versionCount} version${if (c.versionCount == 1) "" else "s"} · last change ${formatVaultDate(c.lastChangeAt)}",
+                    color = colors.textSecondary,
+                    fontSize = WuppTextSize.Caption
+                )
+            }
+            IconButton(onClick = onToggleWatch) {
+                Icon(
+                    imageVector = if (watched) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    contentDescription = "Watch",
+                    tint = if (watched) colors.accentGreen else colors.textSecondary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AvatarTimelineDialog(
+    jid: String,
+    onDismiss: () -> Unit,
+    onExportFileToGallery: (File, String, String) -> Unit = { _, _, _ -> }
+) {
+    val context = LocalContext.current
+    val colors = LocalWaColors.current
+    val mono = LocalWaMonoFamily.current
+    val clipboard = LocalClipboardManager.current
     var rows by remember(jid) { mutableStateOf<List<VaultAvatarEntity>>(emptyList()) }
     var history by remember(jid) { mutableStateOf<List<ProfileHistoryEntity>>(emptyList()) }
     LaunchedEffect(jid) {
@@ -1328,7 +1745,7 @@ private fun AvatarTimelineDialog(jid: String, onDismiss: () -> Unit) {
         containerColor = colors.elevatedBar,
         title = {
             Text(
-                text = first?.displayName?.takeIf { it.isNotBlank() } ?: jid.substringBefore("@"),
+                text = last?.displayName?.takeIf { it.isNotBlank() } ?: jid.substringBefore("@"),
                 color = colors.textPrimary,
                 fontWeight = FontWeight.Bold,
                 fontSize = WuppTextSize.Title
@@ -1336,7 +1753,35 @@ private fun AvatarTimelineDialog(jid: String, onDismiss: () -> Unit) {
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(jid, color = colors.textSecondary, fontSize = WuppTextSize.Label, fontFamily = mono)
+                Text(
+                    listOfNotNull(
+                        last?.pn?.takeIf { it.isNotBlank() }?.let { "+$it" },
+                        jid
+                    ).joinToString(" · "),
+                    color = colors.textSecondary,
+                    fontSize = WuppTextSize.Label,
+                    fontFamily = mono
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { clipboard.setText(AnnotatedString(jid)) }) { Text("Copy JID", fontSize = WuppTextSize.Label) }
+                    if (!last?.pn.isNullOrBlank()) {
+                        TextButton(onClick = { clipboard.setText(AnnotatedString(last?.pn.orEmpty())) }) { Text("Copy PN", fontSize = WuppTextSize.Label) }
+                    }
+                    if (last != null) {
+                        TextButton(onClick = {
+                            runCatching {
+                                val f = File(last.filePath)
+                                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f)
+                                val send = Intent(Intent.ACTION_SEND).apply {
+                                    type = guessVaultMimeType(f)
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(Intent.createChooser(send, "Share avatar"))
+                            }
+                        }) { Text("Share", fontSize = WuppTextSize.Label) }
+                    }
+                }
                 if (first != null && last != null && rows.size > 1) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("First seen" to first, "Latest" to last).forEach { (label, row) ->
@@ -1360,7 +1805,7 @@ private fun AvatarTimelineDialog(jid: String, onDismiss: () -> Unit) {
                         }
                     }
                 }
-                LazyColumn(modifier = Modifier.fillMaxWidth().height(250.dp)) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().height(230.dp)) {
                     items(rows, key = { it.id }) { r ->
                         val bmp by produceState<ImageBitmap?>(initialValue = null, r.filePath) {
                             value = withContext(Dispatchers.IO) {
@@ -1413,10 +1858,31 @@ private fun AvatarTimelineDialog(jid: String, onDismiss: () -> Unit) {
                         }
                     }
                 }
+                last?.let { m ->
+                    val detailLines = listOfNotNull(
+                        "Pushname: ${m.pushname}".takeIf { m.pushname.isNotBlank() },
+                        "About: ${m.aboutText}".takeIf { m.aboutText.isNotBlank() },
+                        "Groups: ${m.groups}".takeIf { m.groups.isNotBlank() },
+                        "Source: ${m.source} · ${m.width}×${m.height} · ${formatFileBytes(m.sizeBytes)}",
+                        "SHA-256: ${m.sha256}",
+                        "EXIF: ${m.exif}".takeIf { m.exif.isNotBlank() }
+                    )
+                    detailLines.forEach { line ->
+                        Text(line, color = colors.textSecondary, fontSize = WuppTextSize.Caption, fontFamily = mono)
+                    }
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close", color = colors.accentGreen) }
+            Row {
+                if (last != null) {
+                    TextButton(onClick = {
+                        val f = File(last.filePath)
+                        onExportFileToGallery(f, f.name, guessVaultMimeType(f))
+                    }) { Text("Save", color = colors.accentGreen) }
+                }
+                TextButton(onClick = onDismiss) { Text("Close", color = colors.accentGreen) }
+            }
         }
     )
 }
