@@ -8182,9 +8182,13 @@ private fun ToolsVaultTab(
                                 viewModel.updateGlobalStealth { c -> c.copy(disappearingImmunity = it) }
                             }
                         )
-                        // View once isn't offered as a setting. This row only shows while it's still on from an
-                        // older version, so you can turn it off and go back to standard linking.
-                        if (bridgeStatus.isAndroidCompanion) {
+                        // PwrWhatsApp mod: show the View Once switch whenever this build allows the mode
+                        // (ANDROID_COMPANION_MODE=true) or it's already on, so it can also be turned off.
+                        if (WaRealtimeService.shouldShowViewOnceModeToggle(
+                                available = WaRealtimeService.isAndroidCompanionModeAvailable,
+                                currentlyOn = bridgeStatus.isAndroidCompanion
+                            )
+                        ) {
                             ExpressiveSegmentedSwitchRow(
                                 icon = WuppGlyphs.OnceRing,
                                 title = appString(R.string.home_view_once_media),

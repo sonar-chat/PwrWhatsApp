@@ -96,13 +96,15 @@ android {
     }
 
     buildTypes {
-        // View Once mode (native Android companion linking) is experimental: WhatsApp rejects it
-        // with error 516 on some accounts. Only debug/test builds offer it; release builds don't.
+        // PwrWhatsApp mod: View Once mode (native Android companion linking) is enabled in BOTH
+        // debug and release builds. Upstream hides it in releases (WhatsApp error 516 on some
+        // accounts) and then release builds can only point view-once messages to the official app.
+        // Here the Settings switch is restored too, so it can be switched on and linked as Android.
         debug {
             buildConfigField("boolean", "ANDROID_COMPANION_MODE", "true")
         }
         release {
-            buildConfigField("boolean", "ANDROID_COMPANION_MODE", "false")
+            buildConfigField("boolean", "ANDROID_COMPANION_MODE", "true")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
