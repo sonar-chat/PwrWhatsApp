@@ -318,6 +318,12 @@ data class GlobalStealthConfig(
     val avatarVaultSelectedJids: Set<String> = emptySet(),
     /** Canonical JIDs of contacts excluded from avatar vault auto-fetch and live change archiving. */
     val avatarVaultExcludedJids: Set<String> = emptySet(),
+    /** Canonical JIDs on the avatar watchlist: change alerts + periodic re-fetch. */
+    val avatarVaultWatchJids: Set<String> = emptySet(),
+    /** Post a notification when a watched contact changes their profile picture. */
+    val avatarVaultWatchAlerts: Boolean = true,
+    /** Keep the media vault in app-private storage instead of Android/media (file browsers). */
+    val vaultPrivateStorage: Boolean = false,
     /** Ask before a tapped sticker is sent (#267). */
     val confirmStickerSend: Boolean = false,
     /** Bundle chat notifications under one summary, like the official app (#351). */
@@ -573,6 +579,9 @@ object StealthMatrixManager {
     private const val KEY_AVATAR_VAULT_SELECTED_ONLY = "avatar_vault_selected_only"
     private const val KEY_AVATAR_VAULT_SELECTED_JIDS = "avatar_vault_selected_jids"
     private const val KEY_AVATAR_VAULT_EXCLUDED_JIDS = "avatar_vault_excluded_jids"
+    private const val KEY_AVATAR_VAULT_WATCH_JIDS = "avatar_vault_watch_jids"
+    private const val KEY_AVATAR_VAULT_WATCH_ALERTS = "avatar_vault_watch_alerts"
+    private const val KEY_VAULT_PRIVATE_STORAGE = "vault_private_storage"
     private const val KEY_CONFIRM_STICKER_SEND = "confirm_sticker_send"
     private const val KEY_GROUP_MESSAGE_NOTIFICATIONS = "group_message_notifications"
     private const val KEY_GHOST_PROFILES_ENABLED = "ghost_profiles_enabled"
@@ -777,6 +786,9 @@ object StealthMatrixManager {
             avatarVaultSelectedOnly = prefs.getBoolean(KEY_AVATAR_VAULT_SELECTED_ONLY, false),
             avatarVaultSelectedJids = prefs.getStringSet(KEY_AVATAR_VAULT_SELECTED_JIDS, emptySet())?.toSet() ?: emptySet(),
             avatarVaultExcludedJids = prefs.getStringSet(KEY_AVATAR_VAULT_EXCLUDED_JIDS, emptySet())?.toSet() ?: emptySet(),
+            avatarVaultWatchJids = prefs.getStringSet(KEY_AVATAR_VAULT_WATCH_JIDS, emptySet())?.toSet() ?: emptySet(),
+            avatarVaultWatchAlerts = prefs.getBoolean(KEY_AVATAR_VAULT_WATCH_ALERTS, true),
+            vaultPrivateStorage = prefs.getBoolean(KEY_VAULT_PRIVATE_STORAGE, false),
             confirmStickerSend = prefs.getBoolean(KEY_CONFIRM_STICKER_SEND, false),
             groupMessageNotifications = prefs.getBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, true),
             ghostProfilesEnabled = prefs.getBoolean(KEY_GHOST_PROFILES_ENABLED, false),
@@ -827,6 +839,15 @@ object StealthMatrixManager {
 
     fun setAvatarVaultExcludedJids(jids: Set<String>) =
         updateConfig { it.copy(avatarVaultExcludedJids = jids.toSet()) }
+
+    fun setAvatarVaultWatchJids(jids: Set<String>) =
+        updateConfig { it.copy(avatarVaultWatchJids = jids.toSet()) }
+
+    fun setAvatarVaultWatchAlerts(enabled: Boolean) =
+        updateConfig { it.copy(avatarVaultWatchAlerts = enabled) }
+
+    fun setVaultPrivateStorage(private: Boolean) =
+        updateConfig { it.copy(vaultPrivateStorage = private) }
 
     private fun writeConfig(editor: SharedPreferences.Editor, updated: GlobalStealthConfig): SharedPreferences.Editor =
             editor
@@ -936,6 +957,9 @@ object StealthMatrixManager {
                 .putBoolean(KEY_AVATAR_VAULT_SELECTED_ONLY, updated.avatarVaultSelectedOnly)
                 .putStringSet(KEY_AVATAR_VAULT_SELECTED_JIDS, updated.avatarVaultSelectedJids.toSet())
                 .putStringSet(KEY_AVATAR_VAULT_EXCLUDED_JIDS, updated.avatarVaultExcludedJids.toSet())
+                .putStringSet(KEY_AVATAR_VAULT_WATCH_JIDS, updated.avatarVaultWatchJids.toSet())
+                .putBoolean(KEY_AVATAR_VAULT_WATCH_ALERTS, updated.avatarVaultWatchAlerts)
+                .putBoolean(KEY_VAULT_PRIVATE_STORAGE, updated.vaultPrivateStorage)
                 .putBoolean(KEY_CONFIRM_STICKER_SEND, updated.confirmStickerSend)
                 .putBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, updated.groupMessageNotifications)
                 .putBoolean(KEY_GHOST_PROFILES_ENABLED, updated.ghostProfilesEnabled)

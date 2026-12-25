@@ -341,6 +341,55 @@ data class ProfileHistoryEntity(
     val capturedAt: Long
 )
 
+@Entity(
+    tableName = "vault_avatars",
+    indices = [
+        Index(value = ["jid", "captured_at"]),
+        Index(value = ["sha256"]),
+        Index(value = ["file_path"], unique = true)
+    ]
+)
+data class VaultAvatarEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0L,
+    @ColumnInfo(name = "jid")
+    val jid: String,
+    @ColumnInfo(name = "pn")
+    val pn: String = "",
+    @ColumnInfo(name = "lid")
+    val lid: String = "",
+    @ColumnInfo(name = "display_name")
+    val displayName: String = "",
+    @ColumnInfo(name = "pushname")
+    val pushname: String = "",
+    @ColumnInfo(name = "about_text")
+    val aboutText: String = "",
+    @ColumnInfo(name = "groups")
+    val groups: String = "",
+    @ColumnInfo(name = "source")
+    val source: String = "LIVE",
+    @ColumnInfo(name = "sha256")
+    val sha256: String = "",
+    @ColumnInfo(name = "width")
+    val width: Int = 0,
+    @ColumnInfo(name = "height")
+    val height: Int = 0,
+    @ColumnInfo(name = "size_bytes")
+    val sizeBytes: Long = 0L,
+    @ColumnInfo(name = "captured_at")
+    val capturedAt: Long = 0L,
+    @ColumnInfo(name = "file_path")
+    val filePath: String = "",
+    @ColumnInfo(name = "exif")
+    val exif: String = ""
+)
+
+data class SharedAvatarHashRow(
+    @ColumnInfo(name = "sha256") val sha256: String,
+    @ColumnInfo(name = "jid_count") val jidCount: Int,
+    @ColumnInfo(name = "jids") val jids: String
+)
+
 @Entity(tableName = "privacy_rules")
 data class PrivacyRuleEntity(
     @PrimaryKey

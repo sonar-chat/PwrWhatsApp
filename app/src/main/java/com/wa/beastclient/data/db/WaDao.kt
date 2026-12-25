@@ -2024,6 +2024,33 @@ interface WaDao {
     @Query("SELECT * FROM profile_history ORDER BY captured_at DESC LIMIT 150")
     fun observeAllProfileHistory(): Flow<List<ProfileHistoryEntity>>
 
+    @Query("SELECT * FROM profile_history WHERE jid = :jid ORDER BY captured_at ASC LIMIT 300")
+    suspend fun getProfileHistoryForJid(jid: String): List<ProfileHistoryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertVaultAvatar(row: VaultAvatarEntity): Long
+
+    @Query("SELECT * FROM vault_avatars WHERE file_path = :path LIMIT 1")
+    suspend fun getVaultAvatarByPath(path: String): VaultAvatarEntity?
+
+    @Query("SELECT * FROM vault_avatars ORDER BY captured_at DESC")
+    suspend fun getAllVaultAvatars(): List<VaultAvatarEntity>
+
+    @Query("SELECT * FROM vault_avatars WHERE jid = :jid ORDER BY captured_at ASC")
+    suspend fun getVaultAvatarsForJid(jid: String): List<VaultAvatarEntity>
+
+    @Query("UPDATE vault_avatars SET pn = :pn, lid = :lid, display_name = :displayName, pushname = :pushname, about_text = :aboutText, groups = :groups WHERE jid = :jid")
+    suspend fun updateVaultAvatarIdentity(jid: String, pn: String, lid: String, displayName: String, pushname: String, aboutText: String, groups: String)
+
+    @Query("DELETE FROM vault_avatars WHERE file_path = :path")
+    suspend fun deleteVaultAvatarByPath(path: String)
+
+    @Query("SELECT sha256, COUNT(DISTINCT jid) AS jid_count, GROUP_CONCAT(DISTINCT jid) AS jids FROM vault_avatars WHERE sha256 != '' GROUP BY sha256 HAVING jid_count > 1")
+    suspend fun getSharedAvatarHashes(): List<SharedAvatarHashRow>
+
+    @Query("SELECT group_jid FROM group_members WHERE member_jid = :jid OR phone_jid = :jid")
+    suspend fun getGroupJidsForMember(jid: String): List<String>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPrivacyRule(rule: PrivacyRuleEntity)
 

@@ -3,5 +3,6 @@
     <external-files-path name="wupp_downloads" path="Download/" />
     <external-files-path name="wupp_external_files" path="." />
     <files-path name="wupp_internal_files" path="." />
+    <external-media-path name="wupp_media" path="." />
     <cache-path name="wupp_cache" path="." />
 </paths>

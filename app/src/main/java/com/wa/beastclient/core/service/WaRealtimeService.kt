@@ -713,6 +713,7 @@ class WaRealtimeService : Service() {
         registerNetworkWatcher()
         initializeGoBridge()
         startSocketWatchdog()
+        startAvatarWatchlistLoop()
     }
 
     /**
@@ -2407,6 +2408,93 @@ class WaRealtimeService : Service() {
         }
     }
 
+    private data class AvatarMeta(
+        val pn: String,
+        val lid: String,
+        val pushname: String,
+        val about: String,
+        val groups: String
+    )
+
+    /** Resolves identity + group context for a JID at capture time (frozen into vault_avatars). */
+    private suspend fun avatarMetaFor(jid: String): AvatarMeta {
+        val pn = if (jid.endsWith("@s.whatsapp.net")) jid.substringBefore("@")
+            else persistedLidToPn[stripJidDevice(jid)]?.substringBefore("@").orEmpty()
+        val lid = if (jid.endsWith("@lid")) jid else ""
+        val pushname = pushnameCache[jid].orEmpty()
+        val about = runCatching { dao.getContact(jid)?.aboutText.orEmpty() }.getOrDefault("")
+        val groups = runCatching {
+            dao.getGroupJidsForMember(jid).mapNotNull { g ->
+                dao.getChat(g)?.name?.takeIf { it.isNotBlank() } ?: g.substringBefore("@")
+            }.distinct().joinToString("; ")
+        }.getOrDefault("")
+        return AvatarMeta(pn = pn, lid = lid, pushname = pushname, about = about, groups = groups)
+    }
+
+    /** Posts a notification when a watched contact changes their profile picture. */
+    private fun notifyAvatarWatchChange(jid: String, name: String, oldPath: String?, newPath: String) {
+        runCatching {
+            val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            ensureMessageNotificationChannel(mgr)
+            val launch = packageManager.getLaunchIntentForPackage(packageName)
+            val pi = if (launch != null) {
+                PendingIntent.getActivity(
+                    this,
+                    0,
+                    launch,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            } else null
+            val builder = NotificationCompat.Builder(this, MESSAGES_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_wupp)
+                .setContentTitle("Avatar changed: $name")
+                .setContentText("New profile picture saved to Media Vault")
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+            if (pi != null) builder.setContentIntent(pi)
+            mgr.notify(("avatar_watch_" + jid).hashCode(), builder.build())
+        }
+    }
+
+    /** Every 6h re-fetches the profile picture of every watched contact while connected. */
+    private fun startAvatarWatchlistLoop() {
+        serviceScope.launch {
+            while (true) {
+                delay(6 * 60 * 60 * 1000L)
+                runCatching {
+                    val cfg = StealthMatrixManager.config.value
+                    if (cfg.avatarVaultWatchJids.isEmpty()) return@runCatching
+                    if (!Whatsbridge.isConnected()) return@runCatching
+                    cfg.avatarVaultWatchJids.forEach { raw ->
+                        val jid = stripJidDevice(raw)
+                        if (!Whatsbridge.isConnected()) return@runCatching
+                        val fetched = runCatching { Whatsbridge.fetchFullProfilePicture(jid) }.getOrDefault("")
+                        if (fetched.isNotBlank()) {
+                            val meta = avatarMetaFor(jid)
+                            val name = dao.getChat(jid)?.name?.takeIf { it.isNotBlank() }
+                                ?: meta.pushname.ifBlank { jid.substringBefore("@") }
+                            EagerMediaVault.archiveAvatarWithMeta(
+                                context = applicationContext,
+                                sourcePath = fetched,
+                                jid = jid,
+                                displayName = name,
+                                timestampMs = System.currentTimeMillis(),
+                                allowLowRes = false,
+                                source = EagerMediaVault.AvatarCaptureSource.FETCH,
+                                pn = meta.pn,
+                                lid = meta.lid,
+                                pushname = meta.pushname,
+                                aboutText = meta.about,
+                                groups = meta.groups
+                            )
+                        }
+                        delay(400L)
+                    }
+                }
+            }
+        }
+    }
+
     private fun runAvatarVaultFetch(force: Boolean) {
         if (!force && !StealthMatrixManager.config.value.avatarVaultAutoFetchEnabled) return
         if (appOpenAvatarVaultJob?.isActive == true && !force) return
@@ -2496,6 +2584,7 @@ class WaRealtimeService : Service() {
                     if (SystemClock.elapsedRealtime() < rateLimitedUntilElapsedMs) return@launch
                     _avatarVaultFetchProgress.value = "Syncing pictures ${idx + 1}/${targets.size}…"
 
+                    val fetchMeta = avatarMetaFor(target.jid)
                     val existingPath = target.localAvatarPath?.takeIf { it.isNotBlank() }
                     if (existingPath != null) {
                         val existingFile = File(existingPath)
@@ -2503,13 +2592,19 @@ class WaRealtimeService : Service() {
                             existingFile.length() > 0L &&
                             !EagerMediaVault.isLowResAvatarFile(existingFile)
                         ) {
-                            EagerMediaVault.archiveAvatarToVault(
+                            EagerMediaVault.archiveAvatarWithMeta(
                                 context = applicationContext,
                                 sourcePath = existingPath,
                                 jid = target.jid,
                                 displayName = target.displayName,
                                 timestampMs = existingFile.lastModified(),
-                                allowLowRes = false
+                                allowLowRes = false,
+                                source = EagerMediaVault.AvatarCaptureSource.FETCH,
+                                pn = fetchMeta.pn,
+                                lid = fetchMeta.lid,
+                                pushname = fetchMeta.pushname,
+                                aboutText = fetchMeta.about,
+                                groups = fetchMeta.groups
                             )
                         }
                     }
@@ -2518,13 +2613,19 @@ class WaRealtimeService : Service() {
                         Whatsbridge.fetchFullProfilePicture(target.jid)
                     }.getOrDefault("")
                     if (fetchedPath.isNotBlank()) {
-                        EagerMediaVault.archiveAvatarToVault(
+                        EagerMediaVault.archiveAvatarWithMeta(
                             context = applicationContext,
                             sourcePath = fetchedPath,
                             jid = target.jid,
                             displayName = target.displayName,
                             timestampMs = System.currentTimeMillis(),
-                            allowLowRes = false
+                            allowLowRes = false,
+                            source = EagerMediaVault.AvatarCaptureSource.FETCH,
+                            pn = fetchMeta.pn,
+                            lid = fetchMeta.lid,
+                            pushname = fetchMeta.pushname,
+                            aboutText = fetchMeta.about,
+                            groups = fetchMeta.groups
                         )
                     }
                     delay(250L)
@@ -4337,29 +4438,50 @@ class WaRealtimeService : Service() {
             resolved == jid || stripped == rawJid || stripped == jid
         }
         val prevAvatarPath = dao.getChat(jid)?.avatarPath ?: dao.getContact(jid)?.avatarPath
+        val liveMeta = avatarMetaFor(jid)
         if (!excluded && !prevAvatarPath.isNullOrBlank() && prevAvatarPath != avatarPath) {
             val prevFile = File(prevAvatarPath)
             if (!EagerMediaVault.isLowResAvatarFile(prevFile)) {
-                EagerMediaVault.archiveAvatarToVault(
+                EagerMediaVault.archiveAvatarWithMeta(
                     context = applicationContext,
                     sourcePath = prevAvatarPath,
                     jid = jid,
                     displayName = name,
                     timestampMs = prevFile.lastModified().takeIf { it > 0L } ?: (ts - 1_000L).coerceAtLeast(1L),
-                    allowLowRes = false
+                    allowLowRes = false,
+                    source = EagerMediaVault.AvatarCaptureSource.LIVE,
+                    pn = liveMeta.pn,
+                    lid = liveMeta.lid,
+                    pushname = liveMeta.pushname,
+                    aboutText = liveMeta.about,
+                    groups = liveMeta.groups
                 )
             }
         }
         if (avatarPath.isNotBlank()) {
             if (!excluded) {
-                EagerMediaVault.archiveAvatarToVault(
+                EagerMediaVault.archiveAvatarWithMeta(
                     context = applicationContext,
                     sourcePath = avatarPath,
                     jid = jid,
                     displayName = name,
                     timestampMs = ts,
-                    allowLowRes = false
+                    allowLowRes = false,
+                    source = EagerMediaVault.AvatarCaptureSource.LIVE,
+                    pn = liveMeta.pn,
+                    lid = liveMeta.lid,
+                    pushname = liveMeta.pushname,
+                    aboutText = liveMeta.about,
+                    groups = liveMeta.groups
                 )
+            }
+            val watchCfg = StealthMatrixManager.config.value
+            val isWatched = watchCfg.avatarVaultWatchJids.any { w ->
+                val stripped = stripJidDevice(w)
+                stripped == jid || stripped == rawJid || w == jid
+            }
+            if (isWatched && watchCfg.avatarVaultWatchAlerts && prevAvatarPath != avatarPath) {
+                notifyAvatarWatchChange(jid, name, prevAvatarPath, avatarPath)
             }
             dao.updateChatAvatar(jid, avatarPath)
             dao.updateContactAvatar(jid, avatarPath)
@@ -4624,6 +4746,44 @@ class WaRealtimeService : Service() {
                 return
             }
             svc.runAvatarVaultFetch(force = force)
+        }
+
+        /** Fetches and archives the profile picture of every member of [groupJid]. */
+        fun triggerGroupAvatarFetch(context: Context, groupJid: String) {
+            val svc = instance ?: return
+            svc.serviceScope.launch(Dispatchers.IO) {
+                try {
+                    if (!runCatching { Whatsbridge.isConnected() }.getOrDefault(false)) return@launch
+                    val members = runCatching { svc.dao.getGroupMembersOnce(groupJid) }.getOrDefault(emptyList())
+                    val groupName = runCatching { svc.dao.getChat(groupJid)?.name.orEmpty() }.getOrDefault("")
+                    members.forEachIndexed { idx, m ->
+                        if (!runCatching { Whatsbridge.isConnected() }.getOrDefault(false)) return@launch
+                        val mj = m.displayJid()
+                        _avatarVaultFetchProgress.value = "Group pictures ${idx + 1}/${members.size}…"
+                        val fetched = runCatching { Whatsbridge.fetchFullProfilePicture(mj) }.getOrDefault("")
+                        if (fetched.isNotBlank()) {
+                            val meta = svc.avatarMetaFor(mj)
+                            EagerMediaVault.archiveAvatarWithMeta(
+                                context = context.applicationContext,
+                                sourcePath = fetched,
+                                jid = mj,
+                                displayName = meta.pushname.ifBlank { mj.substringBefore("@") },
+                                timestampMs = System.currentTimeMillis(),
+                                allowLowRes = false,
+                                source = EagerMediaVault.AvatarCaptureSource.GROUP,
+                                pn = meta.pn,
+                                lid = meta.lid,
+                                pushname = meta.pushname,
+                                aboutText = meta.about,
+                                groups = if (groupName.isNotBlank()) groupName else groupJid
+                            )
+                        }
+                        delay(250L)
+                    }
+                } finally {
+                    _avatarVaultFetchProgress.value = null
+                }
+            }
         }
 
         internal fun chunkForwardTargets(

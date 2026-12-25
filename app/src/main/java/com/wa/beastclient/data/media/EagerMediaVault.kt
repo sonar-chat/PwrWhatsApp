@@ -13,8 +13,14 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.media.ExifInterface
+import com.wa.beastclient.data.db.VaultAvatarEntity
 import com.wa.beastclient.data.db.WaDao
+import com.wa.beastclient.data.db.WaUiDatabase
 import com.wa.beastclient.domain.accounts.AccountManager
+import com.wa.beastclient.domain.stealth.StealthMatrixManager
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -99,13 +105,16 @@ object EagerMediaVault {
     fun vaultRootDir(context: Context): File {
         val oldRoot = File(AccountManager.dataDir(context), "vault")
         val extRoot = externalVaultRoot(context)
-        if (extRoot != null) {
-            val oldIsRealDir = oldRoot.exists() &&
-                !runCatching { java.nio.file.Files.isSymbolicLink(oldRoot.toPath()) }.getOrDefault(false)
-            if (!oldIsRealDir) {
-                extRoot.mkdirs()
-                return extRoot
-            }
+        val wantPrivate = StealthMatrixManager.config.value.vaultPrivateStorage
+        if (wantPrivate || extRoot == null) {
+            oldRoot.mkdirs()
+            return oldRoot
+        }
+        val oldIsRealDir = oldRoot.exists() &&
+            !runCatching { java.nio.file.Files.isSymbolicLink(oldRoot.toPath()) }.getOrDefault(false)
+        if (!oldIsRealDir) {
+            extRoot.mkdirs()
+            return extRoot
         }
         oldRoot.mkdirs()
         return oldRoot
@@ -123,28 +132,40 @@ object EagerMediaVault {
     }
 
     /**
-     * Moves an existing app-private `vault/` into the external media vault and leaves a symlink
-     * at the old path so absolute paths already stored in the DB keep resolving.
+     * Moves the vault between app-private storage and the external media dir (per the
+     * `vaultPrivateStorage` toggle) and leaves a symlink at the old path so absolute paths
+     * already stored in the DB keep resolving.
      */
     private fun migrateVaultToExternal(context: Context) {
         val extRoot = externalVaultRoot(context) ?: return
         val oldRoot = File(AccountManager.dataDir(context), "vault")
-        if (oldRoot.absolutePath == extRoot.absolutePath) return
-        val oldPath = oldRoot.toPath()
-        val isLink = runCatching { java.nio.file.Files.isSymbolicLink(oldPath) }.getOrDefault(false)
-        if (isLink || !oldRoot.exists()) return
+        val wantPrivate = StealthMatrixManager.config.value.vaultPrivateStorage
+        val target = if (wantPrivate) oldRoot else extRoot
+        val other = if (wantPrivate) extRoot else oldRoot
+        if (target.absolutePath == other.absolutePath) return
+        val targetIsLink = runCatching { java.nio.file.Files.isSymbolicLink(target.toPath()) }.getOrDefault(false)
+        val otherIsLink = runCatching { java.nio.file.Files.isSymbolicLink(other.toPath()) }.getOrDefault(false)
+        if (targetIsLink) runCatching { java.nio.file.Files.delete(target.toPath()) }
+        if (otherIsLink) { target.mkdirs(); return }
+        if (!other.exists()) { target.mkdirs(); return }
         runCatching {
-            copyDirRecursive(oldRoot, extRoot)
-            oldRoot.deleteRecursively()
+            copyDirRecursive(other, target)
+            other.deleteRecursively()
             try {
-                java.nio.file.Files.createSymbolicLink(oldPath, extRoot.toPath())
+                java.nio.file.Files.createSymbolicLink(other.toPath(), target.toPath())
             } catch (t: Throwable) {
-                // Symlink not allowed on this device: restore the private copy and keep using it.
-                copyDirRecursive(extRoot, oldRoot)
-                extRoot.deleteRecursively()
+                // Symlink not allowed on this device: restore the previous copy and keep using it.
+                copyDirRecursive(target, other)
+                target.deleteRecursively()
                 throw t
             }
         }
+    }
+
+    /** Re-runs the vault root migration after the privacy toggle changed. */
+    fun migrateVaultRootNow(context: Context) {
+        migrateVaultToExternal(context)
+        ensureDirectories(context)
     }
 
     fun mediaDir(context: Context): File = File(AccountManager.dataDir(context), "media").apply { mkdirs() }
@@ -297,6 +318,135 @@ object EagerMediaVault {
             allowLowRes = allowLowRes
         )
     }
+
+    /** Where an archived avatar came from (stored in vault_avatars.source). */
+    enum class AvatarCaptureSource { LIVE, FETCH, MANUAL, GROUP }
+
+    /** Reads a compact EXIF summary (camera, date, GPS, software) from a JPEG; "" if none. */
+    fun readExifSummary(file: File): String = runCatching {
+        val exif = ExifInterface(file.absolutePath)
+        val parts = ArrayList<String>()
+        fun add(label: String, tag: String) {
+            val v = exif.getAttribute(tag)?.trim().orEmpty()
+            if (v.isNotEmpty()) parts.add("$label=$v")
+        }
+        add("Make", ExifInterface.TAG_MAKE)
+        add("Model", ExifInterface.TAG_MODEL)
+        add("Software", ExifInterface.TAG_SOFTWARE)
+        add("Artist", ExifInterface.TAG_ARTIST)
+        add("DateTime", ExifInterface.TAG_DATETIME_ORIGINAL)
+        add("Desc", ExifInterface.TAG_IMAGE_DESCRIPTION)
+        val latLong = FloatArray(2)
+        if (exif.getLatLong(latLong)) {
+            parts.add("GPS=${"%.6f".format(latLong[0])},${"%.6f".format(latLong[1])}")
+        }
+        parts.joinToString("; ")
+    }.getOrDefault("")
+
+    /**
+     * Archives an avatar and records/refreshes its metadata row in `vault_avatars`
+     * (jid, pn, lid, pushname, about, groups, source, sha256, dims, size, exif, capturedAt).
+     */
+    suspend fun archiveAvatarWithMeta(
+        context: Context,
+        sourcePath: String?,
+        jid: String,
+        displayName: String,
+        timestampMs: Long = System.currentTimeMillis(),
+        allowLowRes: Boolean = false,
+        source: AvatarCaptureSource = AvatarCaptureSource.LIVE,
+        pn: String = "",
+        lid: String = "",
+        pushname: String = "",
+        aboutText: String = "",
+        groups: String = ""
+    ): File? {
+        val file = archiveAvatarToVault(
+            context = context,
+            sourcePath = sourcePath,
+            jid = jid,
+            displayName = displayName,
+            timestampMs = timestampMs,
+            allowLowRes = allowLowRes
+        ) ?: return null
+        runCatching {
+            val dao = WaUiDatabase.getInstance(context).waDao()
+            val existing = dao.getVaultAvatarByPath(file.absolutePath)
+            if (existing == null) {
+                val sha = runCatching { computeSha256(file) }.getOrDefault("")
+                val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                runCatching { BitmapFactory.decodeFile(file.absolutePath, opts) }
+                dao.insertVaultAvatar(
+                    VaultAvatarEntity(
+                        jid = jid,
+                        pn = pn,
+                        lid = lid,
+                        displayName = displayName,
+                        pushname = pushname,
+                        aboutText = aboutText,
+                        groups = groups,
+                        source = source.name,
+                        sha256 = sha,
+                        width = opts.outWidth.coerceAtLeast(0),
+                        height = opts.outHeight.coerceAtLeast(0),
+                        sizeBytes = file.length(),
+                        capturedAt = timestampMs.coerceAtLeast(1L),
+                        filePath = file.absolutePath,
+                        exif = readExifSummary(file)
+                    )
+                )
+            }
+            if (pn.isNotBlank() || lid.isNotBlank() || pushname.isNotBlank() || aboutText.isNotBlank() || groups.isNotBlank()) {
+                dao.updateVaultAvatarIdentity(
+                    jid = jid,
+                    pn = pn.ifBlank { existing?.pn.orEmpty() },
+                    lid = lid.ifBlank { existing?.lid.orEmpty() },
+                    displayName = displayName.ifBlank { existing?.displayName.orEmpty() },
+                    pushname = pushname.ifBlank { existing?.pushname.orEmpty() },
+                    aboutText = aboutText.ifBlank { existing?.aboutText.orEmpty() },
+                    groups = groups.ifBlank { existing?.groups.orEmpty() }
+                )
+            }
+        }
+        return file
+    }
+
+    /** CSV manifest for the avatar vault export (name, jid, pn, lid, pushname, about, groups, source, captured, sha256, dims, size, exif, path). */
+    fun buildAvatarManifestCsv(rows: List<VaultAvatarEntity>): String {
+        fun esc(v: String): String = "\"" + v.replace("\"", "\"\"") + "\""
+        val sb = StringBuilder()
+        sb.append("display_name,jid,pn,lid,pushname,about,groups,source,captured_at,sha256,width,height,size_bytes,exif,file_path\n")
+        rows.forEach { r ->
+            sb.append(listOf(
+                r.displayName, r.jid, r.pn, r.lid, r.pushname, r.aboutText, r.groups, r.source,
+                r.capturedAt.toString(), r.sha256, r.width.toString(), r.height.toString(),
+                r.sizeBytes.toString(), r.exif, r.filePath
+            ).joinToString(",") { esc(it) })
+            sb.append("\n")
+        }
+        return sb.toString()
+    }
+
+    /** Writes all vault avatars + manifest.csv into vault/exports/avatars_<ts>.zip. */
+    fun exportAvatarsZip(context: Context, rows: List<VaultAvatarEntity>): File? = runCatching {
+        val outDir = File(vaultRootDir(context), "exports").apply { mkdirs() }
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val zipFile = File(outDir, "avatars_${stamp}.zip")
+        ZipOutputStream(FileOutputStream(zipFile)).use { zos ->
+            zos.putNextEntry(ZipEntry("manifest.csv"))
+            zos.write(buildAvatarManifestCsv(rows).toByteArray(Charsets.UTF_8))
+            zos.closeEntry()
+            rows.forEach { r ->
+                val f = File(r.filePath)
+                if (f.exists() && f.isFile) {
+                    zos.putNextEntry(ZipEntry("avatars/${f.name}"))
+                    f.inputStream().use { it.copyTo(zos) }
+                    zos.closeEntry()
+                }
+            }
+        }
+        zipFile
+    }.getOrNull()
 
     /** Extracts a readable contact name from an archived avatar filename. */
     fun parseAvatarVaultDisplayTitle(file: File): String {

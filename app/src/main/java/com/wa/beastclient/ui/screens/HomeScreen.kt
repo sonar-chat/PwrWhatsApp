@@ -2509,6 +2509,11 @@ fun HomeScreen(
             }
             byCanon.entries.map { it.key to it.value }.sortedBy { it.second.lowercase() }
         }
+        val vaultGroups = remember(allChats) {
+            allChats.filter { it.isGroup }
+                .map { it.jid to it.name.ifBlank { it.jid.substringBefore("@") } }
+                .sortedBy { it.second.lowercase() }
+        }
         MediaVaultSheet(
             viewOnceMessages = voVault,
             statuses = statuses,
@@ -2534,6 +2539,19 @@ fun HomeScreen(
                     context = context,
                     force = true
                 )
+            },
+            avatarWatchJids = stealth.avatarVaultWatchJids,
+            avatarWatchAlerts = stealth.avatarVaultWatchAlerts,
+            vaultPrivateStorage = stealth.vaultPrivateStorage,
+            availableGroups = vaultGroups,
+            onUpdateAvatarWatchJids = { StealthMatrixManager.setAvatarVaultWatchJids(it) },
+            onToggleAvatarWatchAlerts = { StealthMatrixManager.setAvatarVaultWatchAlerts(it) },
+            onToggleVaultPrivateStorage = { priv ->
+                StealthMatrixManager.setVaultPrivateStorage(priv)
+                EagerMediaVault.migrateVaultRootNow(context)
+            },
+            onFetchGroupAvatars = { g ->
+                com.wa.beastclient.core.service.WaRealtimeService.triggerGroupAvatarFetch(context, g)
             }
         )
     }

@@ -29,9 +29,10 @@ import com.wa.beastclient.domain.accounts.AccountManager
         OrphanEventEntity::class,
         GroupMemberEntity::class,
         GroupMemberSyncEntity::class,
-        AccountCacheEntity::class
+        AccountCacheEntity::class,
+        VaultAvatarEntity::class
     ],
-    version = 23,
+    version = 24,
     exportSchema = true
 )
 abstract class WaUiDatabase : RoomDatabase() {
@@ -309,6 +310,26 @@ abstract class WaUiDatabase : RoomDatabase() {
             }
         }
 
+        /** Avatar vault metadata index (jid/pn/lid/pushname/about/groups/sha256/exif/timestamps). */
+        internal val MIGRATION_23_24 = object : Migration(23, 24) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `vault_avatars` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`jid` TEXT NOT NULL, `pn` TEXT NOT NULL, `lid` TEXT NOT NULL, " +
+                        "`display_name` TEXT NOT NULL, `pushname` TEXT NOT NULL, " +
+                        "`about_text` TEXT NOT NULL, `groups` TEXT NOT NULL, " +
+                        "`source` TEXT NOT NULL, `sha256` TEXT NOT NULL, " +
+                        "`width` INTEGER NOT NULL, `height` INTEGER NOT NULL, " +
+                        "`size_bytes` INTEGER NOT NULL, `captured_at` INTEGER NOT NULL, " +
+                        "`file_path` TEXT NOT NULL, `exif` TEXT NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_vault_avatars_jid_captured_at` ON `vault_avatars` (`jid`, `captured_at`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_vault_avatars_sha256` ON `vault_avatars` (`sha256`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_vault_avatars_file_path` ON `vault_avatars` (`file_path`)")
+            }
+        }
+
         fun getInstance(context: Context): WaUiDatabase {
             AccountManager.init(context)
             return INSTANCE ?: synchronized(this) {
@@ -339,7 +360,8 @@ abstract class WaUiDatabase : RoomDatabase() {
                         MIGRATION_19_20,
                         MIGRATION_20_21,
                         MIGRATION_21_22,
-                        MIGRATION_22_23
+                        MIGRATION_22_23,
+                        MIGRATION_23_24
                     )
                     .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                     .addCallback(ConnectionSetupCallback)
