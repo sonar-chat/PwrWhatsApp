@@ -2109,6 +2109,24 @@ interface WaDao {
     @Query("UPDATE intel_job_items SET status = 'error', updated_at = :now WHERE job_id = :jobId AND status = 'pending'")
     suspend fun cancelPendingIntelItems(jobId: String, now: Long)
 
+    @Insert
+    suspend fun insertPresenceWatchLog(row: PresenceWatchLogEntity)
+
+    @Query("SELECT * FROM presence_watch_log WHERE jid = :jid ORDER BY event_at DESC LIMIT 1")
+    suspend fun getLastPresenceWatchLog(jid: String): PresenceWatchLogEntity?
+
+    @Query("SELECT * FROM presence_watch_log WHERE jid = :jid AND event_at >= :fromMs AND event_at <= :toMs ORDER BY event_at ASC LIMIT :limit")
+    suspend fun getPresenceWatchLogs(jid: String, fromMs: Long, toMs: Long, limit: Int): List<PresenceWatchLogEntity>
+
+    @Query("SELECT * FROM presence_watch_log WHERE jid = :jid ORDER BY event_at ASC")
+    suspend fun getAllPresenceWatchLogs(jid: String): List<PresenceWatchLogEntity>
+
+    @Query("DELETE FROM presence_watch_log WHERE jid = :jid")
+    suspend fun deletePresenceWatchLogs(jid: String)
+
+    @Query("DELETE FROM presence_watch_log WHERE event_at < :cutoff")
+    suspend fun prunePresenceWatchLogs(cutoff: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPrivacyRule(rule: PrivacyRuleEntity)
 

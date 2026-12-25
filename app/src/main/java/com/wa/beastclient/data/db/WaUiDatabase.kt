@@ -33,9 +33,10 @@ import com.wa.beastclient.domain.accounts.AccountManager
         VaultAvatarEntity::class,
         LookupCacheEntity::class,
         IntelJobEntity::class,
-        IntelJobItemEntity::class
+        IntelJobItemEntity::class,
+        PresenceWatchLogEntity::class
     ],
-    version = 26,
+    version = 27,
     exportSchema = true
 )
 abstract class WaUiDatabase : RoomDatabase() {
@@ -365,6 +366,20 @@ abstract class WaUiDatabase : RoomDatabase() {
             }
         }
 
+        /** Presence watch timeline (online/offline events for watched numbers). */
+        internal val MIGRATION_26_27 = object : Migration(26, 27) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `presence_watch_log` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `jid` TEXT NOT NULL, " +
+                        "`phone` TEXT NOT NULL, `state` TEXT NOT NULL, `event_at` INTEGER NOT NULL, " +
+                        "`last_seen_at` INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_presence_watch_log_jid_event_at` ON `presence_watch_log` (`jid`, `event_at`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_presence_watch_log_phone` ON `presence_watch_log` (`phone`)")
+            }
+        }
+
         fun getInstance(context: Context): WaUiDatabase {
             AccountManager.init(context)
             return INSTANCE ?: synchronized(this) {
@@ -398,7 +413,8 @@ abstract class WaUiDatabase : RoomDatabase() {
                         MIGRATION_22_23,
                         MIGRATION_23_24,
                         MIGRATION_24_25,
-                        MIGRATION_25_26
+                        MIGRATION_25_26,
+                        MIGRATION_26_27
                     )
                     .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                     .addCallback(ConnectionSetupCallback)

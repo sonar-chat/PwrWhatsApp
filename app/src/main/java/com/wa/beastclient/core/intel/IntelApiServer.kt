@@ -3,6 +3,7 @@ package com.wa.beastclient.core.intel
 import android.content.Context
 import android.os.SystemClock
 import com.wa.beastclient.core.logging.AppLogManager
+import com.wa.beastclient.core.service.WaRealtimeService
 import com.wa.beastclient.data.db.IntelJobEntity
 import com.wa.beastclient.data.db.IntelJobItemEntity
 import com.wa.beastclient.data.db.LookupCacheEntity
@@ -329,6 +330,75 @@ object IntelApiServer {
                 Triple(200, JSONObject().put("job_id", id).put("status", "cancelled").toString(), "application/json")
             }
 
+            path == "/v1/presence/watch" && method == "GET" -> {
+                val jids = cfg.intel.presenceWatchJids.toList()
+                val arr = JSONArray()
+                jids.forEach { jid ->
+                    arr.put(presenceWatchSummary(app, jid))
+                }
+                Triple(200, JSONObject().put("count", jids.size).put("watched", arr).toString(), "application/json")
+            }
+
+            path == "/v1/presence/watch" && method == "POST" -> {
+                val obj = runCatching { JSONObject(body) }.getOrNull()
+                    ?: return Triple(400, JSONObject().put("error", "body must be {\"phones\":[...]}").toString(), "application/json")
+                val arr = obj.optJSONArray("phones")
+                    ?: return Triple(400, JSONObject().put("error", "phones array required").toString(), "application/json")
+                val phones = (0 until arr.length()).mapNotNull { normalizePhone(app, arr.optString(it)) }.distinct()
+                if (phones.isEmpty()) return Triple(400, JSONObject().put("error", "no valid phones").toString(), "application/json")
+                val jids = phones.map { "$it@s.whatsapp.net" }
+                val next = cfg.intel.presenceWatchJids + jids
+                StealthMatrixManager.setIntelPresenceWatchJids(next)
+                jids.forEach { jid -> runCatching { WaRealtimeService.subscribePresenceWatchJid(app, jid) } }
+                Triple(200, JSONObject()
+                    .put("added", JSONArray(jids))
+                    .put("count", next.size)
+                    .toString(), "application/json")
+            }
+
+            path == "/v1/presence/watch" && method == "DELETE" -> {
+                val phone = queryParams(query)["phone"] ?: return Triple(400, JSONObject().put("error", "phone required").toString(), "application/json")
+                val norm = normalizePhone(app, phone) ?: return Triple(400, JSONObject().put("error", "invalid phone").toString(), "application/json")
+                val jid = "$norm@s.whatsapp.net"
+                val next = cfg.intel.presenceWatchJids - jid
+                StealthMatrixManager.setIntelPresenceWatchJids(next)
+                Triple(200, JSONObject().put("removed", jid).put("count", next.size).toString(), "application/json")
+            }
+
+            path == "/v1/presence/timeline" && method == "GET" -> {
+                val params = queryParams(query)
+                val phone = params["phone"] ?: return Triple(400, JSONObject().put("error", "phone required").toString(), "application/json")
+                val norm = normalizePhone(app, phone) ?: return Triple(400, JSONObject().put("error", "invalid phone").toString(), "application/json")
+                val jid = "$norm@s.whatsapp.net"
+                val fromMs = params["from"]?.toLongOrNull() ?: 0L
+                val toMs = params["to"]?.toLongOrNull() ?: System.currentTimeMillis()
+                val limit = (params["limit"]?.toIntOrNull() ?: 500).coerceIn(1, 5000)
+                val events = dao.getPresenceWatchLogs(jid, fromMs, toMs, limit)
+                Triple(200, presenceTimelineJson(jid, norm, events, toMs), "application/json")
+            }
+
+            path == "/v1/presence/export" && method == "GET" -> {
+                val params = queryParams(query)
+                val phone = params["phone"] ?: return Triple(400, JSONObject().put("error", "phone required").toString(), "application/json")
+                val norm = normalizePhone(app, phone) ?: return Triple(400, JSONObject().put("error", "invalid phone").toString(), "application/json")
+                val jid = "$norm@s.whatsapp.net"
+                val events = dao.getAllPresenceWatchLogs(jid)
+                val format = params["format"] ?: "ndjson"
+                if (format == "csv") {
+                    val sb = StringBuilder("phone,state,event_at,event_iso,last_seen_at\n")
+                    events.forEach { e ->
+                        sb.append("+$norm,${e.state},${e.eventAt},${java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.US).format(java.util.Date(e.eventAt))},${e.lastSeenAt}\n")
+                    }
+                    Triple(200, sb.toString(), "text/csv; charset=utf-8")
+                } else {
+                    val sb = StringBuilder()
+                    events.forEach { e ->
+                        sb.append(JSONObject().put("phone", "+$norm").put("state", e.state).put("event_at", e.eventAt).put("last_seen_at", e.lastSeenAt).toString()).append("\n")
+                    }
+                    Triple(200, sb.toString(), "application/x-ndjson; charset=utf-8")
+                }
+            }
+
             path == "/v1/cache" && method == "GET" -> {
                 val phone = queryParams(query)["phone"] ?: return Triple(400, JSONObject().put("error", "phone required").toString(), "application/json")
                 val norm = normalizePhone(app, phone) ?: return Triple(400, JSONObject().put("error", "invalid phone").toString(), "application/json")
@@ -339,6 +409,88 @@ object IntelApiServer {
 
             else -> Triple(404, JSONObject().put("error", "not found").toString(), "application/json")
         }
+    }
+
+    private suspend fun presenceWatchSummary(app: Context, jid: String): JSONObject {
+        val dao = WaUiDatabase.getInstance(app).waDao()
+        val last = runCatching { dao.getLastPresenceWatchLog(jid) }.getOrNull()
+        val dayAgo = System.currentTimeMillis() - 24 * 3600_000L
+        val events = runCatching { dao.getPresenceWatchLogs(jid, dayAgo, System.currentTimeMillis(), 5000) }.getOrDefault(emptyList())
+        val onlineSec = onlineSeconds(events, System.currentTimeMillis())
+        return JSONObject()
+            .put("phone", "+" + jid.substringBefore("@"))
+            .put("jid", jid)
+            .put("last_state", last?.state ?: "")
+            .put("last_event_at", last?.eventAt ?: 0L)
+            .put("currently_online", last?.state == "ONLINE")
+            .put("online_seconds_24h", onlineSec)
+            .put("events_24h", events.size)
+    }
+
+    private fun onlineSeconds(events: List<com.wa.beastclient.data.db.PresenceWatchLogEntity>, nowMs: Long): Long {
+        var total = 0L
+        var onlineStart = 0L
+        events.forEach { e ->
+            if (e.state == "ONLINE") {
+                if (onlineStart == 0L) onlineStart = e.eventAt
+            } else {
+                if (onlineStart > 0L) {
+                    total += (e.eventAt - onlineStart).coerceAtLeast(0L)
+                    onlineStart = 0L
+                }
+            }
+        }
+        if (onlineStart > 0L) total += (nowMs - onlineStart).coerceAtLeast(0L)
+        return total / 1000L
+    }
+
+    private fun presenceTimelineJson(
+        jid: String,
+        phone: String,
+        events: List<com.wa.beastclient.data.db.PresenceWatchLogEntity>,
+        nowMs: Long
+    ): String {
+        val arr = JSONArray()
+        val spans = JSONArray()
+        var onlineStart = 0L
+        var lastSeen = 0L
+        events.forEach { e ->
+            arr.put(JSONObject().put("state", e.state).put("at", e.eventAt).put("last_seen_at", e.lastSeenAt))
+            if (e.state == "ONLINE") {
+                if (onlineStart == 0L) onlineStart = e.eventAt
+            } else {
+                if (e.lastSeenAt > 0L) lastSeen = e.lastSeenAt
+                if (onlineStart > 0L) {
+                    spans.put(JSONObject()
+                        .put("state", "ONLINE")
+                        .put("from", onlineStart)
+                        .put("to", e.eventAt)
+                        .put("duration_sec", ((e.eventAt - onlineStart).coerceAtLeast(0L)) / 1000L))
+                    onlineStart = 0L
+                }
+            }
+        }
+        if (onlineStart > 0L) {
+            spans.put(JSONObject()
+                .put("state", "ONLINE")
+                .put("from", onlineStart)
+                .put("to", 0L)
+                .put("duration_sec", ((nowMs - onlineStart).coerceAtLeast(0L)) / 1000L)
+                .put("ongoing", true))
+        }
+        val last = events.lastOrNull()
+        return JSONObject()
+            .put("phone", "+$phone")
+            .put("jid", jid)
+            .put("events_count", events.size)
+            .put("last_state", last?.state ?: "")
+            .put("last_event_at", last?.eventAt ?: 0L)
+            .put("last_seen_at", lastSeen)
+            .put("currently_online", last?.state == "ONLINE")
+            .put("online_seconds_total", onlineSeconds(events, nowMs))
+            .put("spans", spans)
+            .put("events", arr)
+            .toString()
     }
 
     private fun queryParams(query: String): Map<String, String> {

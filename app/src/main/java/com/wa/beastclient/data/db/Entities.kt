@@ -401,6 +401,25 @@ data class LookupCacheEntity(
     val updatedAt: Long
 )
 
+@Entity(
+    tableName = "presence_watch_log",
+    indices = [Index(value = ["jid", "event_at"]), Index(value = ["phone"])]
+)
+data class PresenceWatchLogEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0L,
+    @ColumnInfo(name = "jid")
+    val jid: String,
+    @ColumnInfo(name = "phone")
+    val phone: String,
+    @ColumnInfo(name = "state")
+    val state: String,
+    @ColumnInfo(name = "event_at")
+    val eventAt: Long,
+    @ColumnInfo(name = "last_seen_at")
+    val lastSeenAt: Long = 0L
+)
+
 @Entity(tableName = "intel_jobs", indices = [Index(value = ["created_at"])])
 data class IntelJobEntity(
     @PrimaryKey

@@ -218,6 +218,7 @@ import com.wa.beastclient.domain.appearance.HomeAppearanceManager
 import com.wa.beastclient.domain.appearance.DEFAULT_NAV_TAB_ORDER
 import com.wa.beastclient.domain.appearance.sanitizeNavTabOrder
 import com.wa.beastclient.domain.appearance.moveNavTab
+import com.wa.beastclient.ui.components.PresenceWatchDialog
 import com.wa.beastclient.ui.components.WuppSwitch
 import com.wa.beastclient.ui.components.GlassButtonSize
 import com.wa.beastclient.ui.components.GlassCapsuleAction
@@ -7379,6 +7380,7 @@ private fun ToolsVaultTab(
     var showDiagnosticsLogsDialog by rememberSaveable { mutableStateOf(false) }
     var pendingViewOnceModeToggle by remember { mutableStateOf<Boolean?>(null) }
     var showIntelApiDialog by remember { mutableStateOf(false) }
+    var showPresenceWatchDialog by remember { mutableStateOf(false) }
     // #349: (feature key, feature name, what to do after Continue)
     var pendingExperimental by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
     var settingsBackupMode by rememberSaveable { mutableStateOf<SettingsBackupMode?>(null) }
@@ -9377,6 +9379,13 @@ private fun ToolsVaultTab(
                             onClick = { showIntelApiDialog = true }
                         )
                         ExpressiveSegmentedActionRow(
+                            icon = WuppGlyphs.Ghost,
+                            title = "Presence watch",
+                            subtitle = if (stealth.intel.presenceWatchJids.isEmpty()) "Track online/offline timelines for selected numbers" else "${stealth.intel.presenceWatchJids.size} watched · online/offline timeline + API",
+                            position = ExpressiveSegmentPosition.MIDDLE,
+                            onClick = { showPresenceWatchDialog = true }
+                        )
+                        ExpressiveSegmentedActionRow(
                             icon = WuppGlyphs.Sticker,
                             title = appString(R.string.ui_sticker_studio_sticker_studio),
                             subtitle = appString(R.string.home_create_transparent_webp_stickers),
@@ -9785,6 +9794,25 @@ private fun ToolsVaultTab(
                 TextButton(onClick = { showIntelApiDialog = false }) {
                     Text(stringResource(R.string.common_cancel), color = colors.textSecondary)
                 }
+            }
+        )
+    }
+
+    if (showPresenceWatchDialog) {
+        PresenceWatchDialog(
+            onDismiss = { showPresenceWatchDialog = false },
+            onAddPhone = { raw ->
+                val digits = raw.filter { it.isDigit() }
+                if (digits.length in 7..15) {
+                    val jid = "$digits@s.whatsapp.net"
+                    val next = StealthMatrixManager.config.value.intel.presenceWatchJids + jid
+                    StealthMatrixManager.setIntelPresenceWatchJids(next)
+                    com.wa.beastclient.core.service.WaRealtimeService.subscribePresenceWatchJid(context, jid)
+                }
+            },
+            onRemoveJid = { jid ->
+                val next = StealthMatrixManager.config.value.intel.presenceWatchJids - jid
+                StealthMatrixManager.setIntelPresenceWatchJids(next)
             }
         )
     }

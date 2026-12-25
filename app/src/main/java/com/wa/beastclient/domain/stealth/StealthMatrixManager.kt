@@ -203,7 +203,9 @@ data class IntelApiConfig(
     val businessGapMs: Int = 1500,
     val maxAttempts: Int = 3,
     /** Hard cap of profile-picture IQ fetches per hour (sliding window). */
-    val avatarPerHour: Int = 2000
+    val avatarPerHour: Int = 2000,
+    /** Canonical JIDs whose online/offline presence is watched and logged to a timeline. */
+    val presenceWatchJids: Set<String> = emptySet()
 )
 
 data class GlobalStealthConfig(
@@ -612,6 +614,7 @@ object StealthMatrixManager {
     private const val KEY_INTEL_BUSINESS_GAP_MS = "intel_business_gap_ms"
     private const val KEY_INTEL_MAX_ATTEMPTS = "intel_max_attempts"
     private const val KEY_INTEL_AVATAR_PER_HOUR = "intel_avatar_per_hour"
+    private const val KEY_INTEL_PRESENCE_WATCH_JIDS = "intel_presence_watch_jids"
     private const val KEY_CONFIRM_STICKER_SEND = "confirm_sticker_send"
     private const val KEY_GROUP_MESSAGE_NOTIFICATIONS = "group_message_notifications"
     private const val KEY_GHOST_PROFILES_ENABLED = "ghost_profiles_enabled"
@@ -830,7 +833,8 @@ object StealthMatrixManager {
                 avatarGapMs = prefs.getInt(KEY_INTEL_AVATAR_GAP_MS, 1500),
                 businessGapMs = prefs.getInt(KEY_INTEL_BUSINESS_GAP_MS, 1500),
                 maxAttempts = prefs.getInt(KEY_INTEL_MAX_ATTEMPTS, 3),
-                avatarPerHour = prefs.getInt(KEY_INTEL_AVATAR_PER_HOUR, 2000)
+                avatarPerHour = prefs.getInt(KEY_INTEL_AVATAR_PER_HOUR, 2000),
+                presenceWatchJids = prefs.getStringSet(KEY_INTEL_PRESENCE_WATCH_JIDS, emptySet())?.toSet() ?: emptySet()
             ),
             confirmStickerSend = prefs.getBoolean(KEY_CONFIRM_STICKER_SEND, false),
             groupMessageNotifications = prefs.getBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, true),
@@ -924,6 +928,9 @@ object StealthMatrixManager {
 
     fun setIntelAvatarPerHour(n: Int) =
         updateConfig { it.copy(intel = it.intel.copy(avatarPerHour = n.coerceIn(50, 50_000))) }
+
+    fun setIntelPresenceWatchJids(jids: Set<String>) =
+        updateConfig { it.copy(intel = it.intel.copy(presenceWatchJids = jids.toSet())) }
 
     private fun writeConfig(editor: SharedPreferences.Editor, updated: GlobalStealthConfig): SharedPreferences.Editor =
             editor
@@ -1047,6 +1054,7 @@ object StealthMatrixManager {
                 .putInt(KEY_INTEL_BUSINESS_GAP_MS, updated.intel.businessGapMs)
                 .putInt(KEY_INTEL_MAX_ATTEMPTS, updated.intel.maxAttempts)
                 .putInt(KEY_INTEL_AVATAR_PER_HOUR, updated.intel.avatarPerHour)
+                .putStringSet(KEY_INTEL_PRESENCE_WATCH_JIDS, updated.intel.presenceWatchJids.toSet())
                 .putBoolean(KEY_CONFIRM_STICKER_SEND, updated.confirmStickerSend)
                 .putBoolean(KEY_GROUP_MESSAGE_NOTIFICATIONS, updated.groupMessageNotifications)
                 .putBoolean(KEY_GHOST_PROFILES_ENABLED, updated.ghostProfilesEnabled)

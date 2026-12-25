@@ -52,6 +52,7 @@ import com.wa.beastclient.data.db.UnreadMessageSenderTuple
 import com.wa.beastclient.data.db.MessageEntity
 import com.wa.beastclient.data.db.MessageReactionEntity
 import com.wa.beastclient.data.db.PresenceLogEntity
+import com.wa.beastclient.data.db.PresenceWatchLogEntity
 import com.wa.beastclient.data.db.ProfileHistoryEntity
 import com.wa.beastclient.data.db.StatusEntity
 import com.wa.beastclient.data.db.BULK_DB_TX_BATCH_SIZE
@@ -714,6 +715,7 @@ class WaRealtimeService : Service() {
         initializeGoBridge()
         startSocketWatchdog()
         startAvatarWatchlistLoop()
+        startPresenceWatchLoop()
         if (StealthMatrixManager.config.value.intel.enabled) {
             com.wa.beastclient.core.intel.IntelApiServer.start(applicationContext)
             com.wa.beastclient.core.intel.TunnelManager.start(applicationContext)
@@ -1743,6 +1745,7 @@ class WaRealtimeService : Service() {
                     "CONNECTED" -> {
                         terminalSyncHalted = false
                         rateLimitedUntilElapsedMs = 0L
+                        subscribePresenceWatchlist()
                     }
                     "LOGGED_OUT", "TEMPORARY_BAN", "STREAM_REPLACED" -> {
                         terminalSyncHalted = true
@@ -2457,6 +2460,30 @@ class WaRealtimeService : Service() {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
             if (pi != null) builder.setContentIntent(pi)
             mgr.notify(("avatar_watch_" + jid).hashCode(), builder.build())
+        }
+    }
+
+    /** Subscribes presence for every watched JID (called on connect + periodically). */
+    private fun subscribePresenceWatchlist() {
+        val jids = StealthMatrixManager.config.value.intel.presenceWatchJids.toList()
+        if (jids.isEmpty()) return
+        if (StealthMatrixManager.config.value.ghostPresence) return
+        serviceScope.launch(Dispatchers.IO) {
+            jids.forEach { jid ->
+                if (!runCatching { Whatsbridge.isConnected() }.getOrDefault(false)) return@launch
+                runCatching { Whatsbridge.subscribeContactPresence(jid) }
+                delay(300L)
+            }
+        }
+    }
+
+    /** Re-subscribes watched numbers every 5 minutes (presence subscriptions are per-session). */
+    private fun startPresenceWatchLoop() {
+        serviceScope.launch {
+            while (true) {
+                delay(5 * 60 * 1000L)
+                runCatching { subscribePresenceWatchlist() }
+            }
         }
     }
 
@@ -3986,14 +4013,38 @@ class WaRealtimeService : Service() {
                 ""
             }
         }
-        dao.insertPresenceLog(
-            PresenceLogEntity(
-                jid = jid,
-                contactName = name,
-                state = if (isOnline) "ONLINE" else "OFFLINE",
-                timestamp = ts
+        // Presence watch: only watched numbers are logged (keeps presence_logs small).
+        val watch = StealthMatrixManager.config.value.intel.presenceWatchJids
+        val watchedJid = watch.firstOrNull { w ->
+            val wu = stripJidDevice(w).substringBefore("@")
+            wu == jid.substringBefore("@") || (altJid.isNotBlank() && wu == altJid.substringBefore("@"))
+        }
+        if (watchedJid != null) {
+            val state = if (isOnline) "ONLINE" else "OFFLINE"
+            val last = runCatching { dao.getLastPresenceWatchLog(watchedJid) }.getOrNull()
+            val duplicate = last != null && last.state == state && (ts - last.eventAt) < 15_000L
+            if (!duplicate) {
+                runCatching {
+                    dao.insertPresenceWatchLog(
+                        PresenceWatchLogEntity(
+                            jid = watchedJid,
+                            phone = watchedJid.substringBefore("@"),
+                            state = state,
+                            eventAt = ts,
+                            lastSeenAt = reportedLastSeen
+                        )
+                    )
+                }
+            }
+            dao.insertPresenceLog(
+                PresenceLogEntity(
+                    jid = jid,
+                    contactName = name,
+                    state = state,
+                    timestamp = ts
+                )
             )
-        )
+        }
     }
 
     private suspend fun handleChatPresence(json: JSONObject) {
@@ -4735,6 +4786,14 @@ class WaRealtimeService : Service() {
             if (!selectedOnly && canonJid.endsWith("@g.us")) return false
             if (selectedOnly && canonJid !in selectedSet) return false
             return true
+        }
+
+        /** Subscribes presence for a single watched JID right away (called when added to watchlist). */
+        fun subscribePresenceWatchJid(context: Context, jid: String) {
+            val svc = instance ?: return
+            svc.serviceScope.launch(Dispatchers.IO) {
+                runCatching { Whatsbridge.subscribeContactPresence(jid) }
+            }
         }
 
         /** Starts/stops the localhost Intel API server + Cloudflare tunnel. */
