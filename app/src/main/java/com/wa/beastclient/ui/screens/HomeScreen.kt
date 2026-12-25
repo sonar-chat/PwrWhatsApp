@@ -7358,7 +7358,6 @@ private fun ToolsVaultTab(
     var showProfileEditorDialog by remember { mutableStateOf(false) }
     var showDiagnosticsLogsDialog by rememberSaveable { mutableStateOf(false) }
     var pendingViewOnceModeToggle by remember { mutableStateOf<Boolean?>(null) }
-    var pendingAndroidIdentityRelink by remember { mutableStateOf(false) }
     // #349: (feature key, feature name, what to do after Continue)
     var pendingExperimental by remember { mutableStateOf<Triple<String, String, () -> Unit>?>(null) }
     var settingsBackupMode by rememberSaveable { mutableStateOf<SettingsBackupMode?>(null) }
@@ -8211,19 +8210,6 @@ private fun ToolsVaultTab(
                                         }
                                     }
                                 }
-                            )
-                        }
-                        // PwrWhatsApp mod: WhatsApp only delivers View Once content to Android-class
-                        // companions (Baileys "android browser" trick). Links made before this build
-                        // present as Chrome/Web; re-link with the same account to get Android identity.
-                        if (!bridgeStatus.isAndroidCompanion) {
-                            ExpressiveSegmentedActionRow(
-                                icon = WuppGlyphs.PhoneShield,
-                                title = "Android identity for View Once",
-                                subtitle = "Re-link this account as an Android device so WhatsApp delivers View Once media",
-                                position = ExpressiveSegmentPosition.BOTTOM,
-                                enabled = !bridgeStatus.hasPendingModeMigration,
-                                onClick = { pendingAndroidIdentityRelink = true }
                             )
                         }
                     }
@@ -9686,46 +9672,6 @@ private fun ToolsVaultTab(
             },
             dismissButton = {
                 TextButton(onClick = { pendingViewOnceModeToggle = null }) {
-                    Text(stringResource(R.string.common_cancel), color = colors.textSecondary)
-                }
-            }
-        )
-    }
-
-    if (pendingAndroidIdentityRelink) {
-        AlertDialog(
-            onDismissRequest = { pendingAndroidIdentityRelink = false },
-            containerColor = colors.elevatedBar,
-            title = {
-                Text(
-                    text = "Re-link as Android identity?",
-                    color = colors.textPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = "PwrWhatsApp starts a fresh link that tells WhatsApp this device is an Android phone " +
-                        "(the \"android browser\" trick). Scan the QR or use the phone number from WhatsApp → Linked devices " +
-                        "with the SAME account. Your local chats, saved media and settings are kept; the old link is logged out. " +
-                        "Without this, WhatsApp keeps sending View Once media as \"withheld keys\" stubs.",
-                    color = colors.textSecondary,
-                    fontSize = WuppTextSize.BodySmall,
-                    lineHeight = 19.sp
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingAndroidIdentityRelink = false
-                        viewModel.relinkForViewOnceMode(false)
-                    }
-                ) {
-                    Text(text = "Re-link", color = colors.brightGreen, fontWeight = FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingAndroidIdentityRelink = false }) {
                     Text(stringResource(R.string.common_cancel), color = colors.textSecondary)
                 }
             }

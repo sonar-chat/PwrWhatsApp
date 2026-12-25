@@ -120,24 +120,19 @@ pub async fn init_client(runtime: Arc<BridgeRuntime>, files_dir: String) -> Resu
             runtime.emit_log("[DIAG] WEB_VERSION_CACHE_HEALED reason=non_web_version_in_store");
         }
 
-        // PwrWhatsApp mod (Baileys PR #2201 "android browser" trick): claim an Android phone
-        // identity on the standard companion link so WhatsApp includes View Once media content
-        // in the fanout for this device (web-class companions only get an unavailable stub).
-        // Mirrors Baileys Browsers.android('13'): DeviceProps.os=13, version=10.15.7,
-        // platformType=ANDROID_PHONE + ClientPayload userAgent platform=ANDROID, no webInfo.
         let mut device_os_ver = AppVersion::default();
         device_os_ver.primary = Some(10);
-        device_os_ver.secondary = Some(15);
-        device_os_ver.tertiary = Some(7);
+        device_os_ver.secondary = Some(0);
+        device_os_ver.tertiary = Some(0);
         Bot::builder()
             .with_backend(backend)
             .with_http_client(tracked_ureq())
             .with_presence_policy(PresencePolicy::Manual)
             .with_device_props(
                 DevicePropsOverride::new()
-                    .with_os("13")
+                    .with_os("Windows")
                     .with_version(device_os_ver)
-                    .with_platform_type(PlatformType::ANDROID_PHONE),
+                    .with_platform_type(PlatformType::CHROME),
             )
             .on_event(move |event, client| {
                 let rt_clone = Arc::clone(&rt_events);
@@ -216,9 +211,11 @@ pub async fn init_client(runtime: Arc<BridgeRuntime>, files_dir: String) -> Resu
             .android_app_version
             .write()
             .unwrap_or_else(|e| e.into_inner()) = None;
-        client.set_client_profile(ClientProfile::android("13")).await;
+        let mut profile = ClientProfile::web();
+        profile.os_version = "10.0.0".to_string();
+        client.set_client_profile(profile).await;
         runtime.emit_log(format!(
-            "[DIAG] INIT mode=WEB_COMPANION_WS_ANDROID_IDENTITY loggedIn={is_logged_in} deviceSlot={device_slot}"
+            "[DIAG] INIT mode=WEB_COMPANION_WS loggedIn={is_logged_in} deviceSlot={device_slot}"
         ));
     }
 
@@ -434,24 +431,19 @@ pub async fn logout_session_at_dir(runtime: &BridgeRuntime, session_dir: String)
             .await
     } else {
         let backend = db.store(1);
-        // PwrWhatsApp mod (Baileys PR #2201 "android browser" trick): claim an Android phone
-        // identity on the standard companion link so WhatsApp includes View Once media content
-        // in the fanout for this device (web-class companions only get an unavailable stub).
-        // Mirrors Baileys Browsers.android('13'): DeviceProps.os=13, version=10.15.7,
-        // platformType=ANDROID_PHONE + ClientPayload userAgent platform=ANDROID, no webInfo.
         let mut device_os_ver = AppVersion::default();
         device_os_ver.primary = Some(10);
-        device_os_ver.secondary = Some(15);
-        device_os_ver.tertiary = Some(7);
+        device_os_ver.secondary = Some(0);
+        device_os_ver.tertiary = Some(0);
         Bot::builder()
             .with_backend(backend)
             .with_http_client(tracked_ureq())
             .with_presence_policy(PresencePolicy::Manual)
             .with_device_props(
                 DevicePropsOverride::new()
-                    .with_os("13")
+                    .with_os("Windows")
                     .with_version(device_os_ver)
-                    .with_platform_type(PlatformType::ANDROID_PHONE),
+                    .with_platform_type(PlatformType::CHROME),
             )
             .on_event(on_temp_event)
             .build()
@@ -473,7 +465,9 @@ pub async fn logout_session_at_dir(runtime: &BridgeRuntime, session_dir: String)
         return true;
     }
     if android_companion.is_none() {
-        temp_client.set_client_profile(ClientProfile::android("13")).await;
+        let mut profile = ClientProfile::web();
+        profile.os_version = "10.0.0".to_string();
+        temp_client.set_client_profile(profile).await;
     }
 
     let device_slot = snap.pn.as_ref().map(|j| j.device).unwrap_or(0);
