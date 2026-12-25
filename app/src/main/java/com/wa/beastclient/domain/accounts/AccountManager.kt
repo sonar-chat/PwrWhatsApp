@@ -237,6 +237,11 @@ object AccountManager {
         runCatching {
             val dir = File(context.applicationContext.filesDir, "accounts/$cleanId")
             if (dir.exists()) dir.deleteRecursively()
+            // PwrWhatsApp mod: vault now lives in external media storage — remove it too.
+            context.applicationContext.externalMediaDirs?.firstOrNull()?.let { ext ->
+                val extVault = File(ext, "accounts/$cleanId/vault")
+                if (extVault.exists()) extVault.deleteRecursively()
+            }
         }
         ACCOUNT_PREF_BASES.forEach { base ->
             runCatching {

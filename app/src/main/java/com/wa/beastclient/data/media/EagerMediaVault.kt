@@ -65,14 +65,16 @@ object EagerMediaVault {
     private val pendingWaveformIds = ConcurrentHashMap.newKeySet<String>()
 
     fun ensureDirectories(context: Context) {
+        migrateVaultToExternal(context)
         val base = AccountManager.dataDir(context)
+        val vault = vaultRootDir(context)
         listOf(
             File(base, "media"),
-            File(base, "vault/viewonce"),
-            File(base, "vault/status"),
-            File(base, "vault/avatars"),
-            File(base, "vault/calls"),
-            File(base, "vault/custom"),
+            File(vault, "viewonce"),
+            File(vault, "status"),
+            File(vault, "avatars"),
+            File(vault, "calls"),
+            File(vault, "custom"),
             File(base, "stickers/custom"),
             File(base, "stickers/favorites"),
             File(context.filesDir, "models")
@@ -81,10 +83,74 @@ object EagerMediaVault {
         }
     }
 
+    /**
+     * PwrWhatsApp mod: the vault lives in the app's external media directory
+     * (`/storage/emulated/0/Android/media/<pkg>/vault`) so any phone file browser can open it
+     * directly. Falls back to app-private storage when external media is unavailable.
+     */
+    private fun externalVaultRoot(context: Context): File? {
+        val ext = context.externalMediaDirs?.firstOrNull() ?: return null
+        val rel = runCatching {
+            AccountManager.dataDir(context).relativeTo(context.filesDir).path
+        }.getOrDefault("")
+        return if (rel.isBlank()) File(ext, "vault") else File(ext, "$rel/vault")
+    }
+
+    fun vaultRootDir(context: Context): File {
+        val oldRoot = File(AccountManager.dataDir(context), "vault")
+        val extRoot = externalVaultRoot(context)
+        if (extRoot != null) {
+            val oldIsRealDir = oldRoot.exists() &&
+                !runCatching { java.nio.file.Files.isSymbolicLink(oldRoot.toPath()) }.getOrDefault(false)
+            if (!oldIsRealDir) {
+                extRoot.mkdirs()
+                return extRoot
+            }
+        }
+        oldRoot.mkdirs()
+        return oldRoot
+    }
+
+    private fun copyDirRecursive(src: File, dst: File) {
+        if (!src.exists()) return
+        if (src.isDirectory) {
+            dst.mkdirs()
+            src.listFiles()?.forEach { child -> copyDirRecursive(child, File(dst, child.name)) }
+        } else if (src.isFile) {
+            dst.parentFile?.mkdirs()
+            runCatching { src.copyTo(dst, overwrite = true) }
+        }
+    }
+
+    /**
+     * Moves an existing app-private `vault/` into the external media vault and leaves a symlink
+     * at the old path so absolute paths already stored in the DB keep resolving.
+     */
+    private fun migrateVaultToExternal(context: Context) {
+        val extRoot = externalVaultRoot(context) ?: return
+        val oldRoot = File(AccountManager.dataDir(context), "vault")
+        if (oldRoot.absolutePath == extRoot.absolutePath) return
+        val oldPath = oldRoot.toPath()
+        val isLink = runCatching { java.nio.file.Files.isSymbolicLink(oldPath) }.getOrDefault(false)
+        if (isLink || !oldRoot.exists()) return
+        runCatching {
+            copyDirRecursive(oldRoot, extRoot)
+            oldRoot.deleteRecursively()
+            try {
+                java.nio.file.Files.createSymbolicLink(oldPath, extRoot.toPath())
+            } catch (t: Throwable) {
+                // Symlink not allowed on this device: restore the private copy and keep using it.
+                copyDirRecursive(extRoot, oldRoot)
+                extRoot.deleteRecursively()
+                throw t
+            }
+        }
+    }
+
     fun mediaDir(context: Context): File = File(AccountManager.dataDir(context), "media").apply { mkdirs() }
-    fun viewOnceVaultDir(context: Context): File = File(AccountManager.dataDir(context), "vault/viewonce").apply { mkdirs() }
-    fun statusVaultDir(context: Context): File = File(AccountManager.dataDir(context), "vault/status").apply { mkdirs() }
-    fun avatarVaultDir(context: Context): File = File(AccountManager.dataDir(context), "vault/avatars").apply { mkdirs() }
+    fun viewOnceVaultDir(context: Context): File = File(vaultRootDir(context), "viewonce").apply { mkdirs() }
+    fun statusVaultDir(context: Context): File = File(vaultRootDir(context), "status").apply { mkdirs() }
+    fun avatarVaultDir(context: Context): File = File(vaultRootDir(context), "avatars").apply { mkdirs() }
 
     const val AVATAR_HD_MIN_DIMENSION_PX = 300
 
@@ -238,8 +304,8 @@ object EagerMediaVault {
         val firstSegment = stem.substringBefore("__")
         return firstSegment.replace('_', ' ').trim().ifBlank { stem }
     }
-    fun callRecordingsVaultDir(context: Context): File = File(AccountManager.dataDir(context), "vault/calls").apply { mkdirs() }
-    fun customVaultRootDir(context: Context): File = File(AccountManager.dataDir(context), "vault/custom").apply { mkdirs() }
+    fun callRecordingsVaultDir(context: Context): File = File(vaultRootDir(context), "calls").apply { mkdirs() }
+    fun customVaultRootDir(context: Context): File = File(vaultRootDir(context), "custom").apply { mkdirs() }
     fun customStickersDir(context: Context): File = File(AccountManager.dataDir(context), "stickers/custom").apply { mkdirs() }
     fun favoriteStickersDir(context: Context): File = File(AccountManager.dataDir(context), "stickers/favorites").apply { mkdirs() }
 

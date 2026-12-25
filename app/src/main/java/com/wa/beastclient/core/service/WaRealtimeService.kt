@@ -9466,9 +9466,9 @@ class WaRealtimeService : Service() {
             val vaultBytes = if (mediaRoot.exists()) {
                 folderByteSize(mediaRoot)
             } else {
-                listOf("media", "vault", "stickers")
+                listOf("media", "stickers")
                     .map { File(dataRoot, it) }
-                    .sumOf { folderByteSize(it) }
+                    .sumOf { folderByteSize(it) } + folderByteSize(EagerMediaVault.vaultRootDir(appCtx))
             }
             val cacheBytes = folderByteSize(appCtx.cacheDir)
             return WuppStorageStats(

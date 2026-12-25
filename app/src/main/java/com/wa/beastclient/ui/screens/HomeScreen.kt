@@ -1,5 +1,6 @@
 package com.wa.beastclient.ui.screens
 
+import com.wa.beastclient.data.media.EagerMediaVault
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wa.beastclient.core.i18n.appString
 
@@ -3554,7 +3555,7 @@ private object AvatarDirIndex {
     }
 
     private fun relist(context: android.content.Context, now: Long) {
-        files = listOf(File(context.filesDir, "media/avatars"), File(context.filesDir, "vault/avatars"))
+        files = listOf(File(context.filesDir, "media/avatars"), EagerMediaVault.avatarVaultDir(context))
             .filter { it.isDirectory }
             .flatMap { dir -> dir.listFiles()?.filter { it.isFile }.orEmpty() }
         listedAt = now
