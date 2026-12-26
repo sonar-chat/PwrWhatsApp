@@ -207,11 +207,9 @@ fun MediaVaultSheet(
     avatarWatchJids: Set<String> = emptySet(),
     avatarWatchAlerts: Boolean = true,
     vaultPrivateStorage: Boolean = false,
-    availableGroups: List<Pair<String, String>> = emptyList(),
     onUpdateAvatarWatchJids: (Set<String>) -> Unit = {},
     onToggleAvatarWatchAlerts: (Boolean) -> Unit = {},
-    onToggleVaultPrivateStorage: (Boolean) -> Unit = {},
-    onFetchGroupAvatars: (String) -> Unit = {}
+    onToggleVaultPrivateStorage: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val colors = LocalWaColors.current
@@ -239,7 +237,6 @@ fun MediaVaultSheet(
     var sharedHashRows by remember { mutableStateOf<List<SharedAvatarHashRow>>(emptyList()) }
     var showSharedDialog by remember { mutableStateOf(false) }
     var timelineJid by remember { mutableStateOf<String?>(null) }
-    var showGroupPicker by remember { mutableStateOf(false) }
     var avatarExportBusy by remember { mutableStateOf(false) }
 
     LaunchedEffect(avatarFetchProgress) {
@@ -717,7 +714,6 @@ fun MediaVaultSheet(
                         avatarMeta = avatarMeta,
                         sharedHashRows = sharedHashRows,
                         availableContacts = availableContacts,
-                        availableGroups = availableGroups,
                         avatarWatchJids = avatarWatchJids,
                         avatarWatchAlerts = avatarWatchAlerts,
                         avatarAutoFetchEnabled = avatarAutoFetchEnabled,
@@ -734,7 +730,6 @@ fun MediaVaultSheet(
                         onUpdateAvatarWatchJids = onUpdateAvatarWatchJids,
                         onToggleAvatarWatchAlerts = onToggleAvatarWatchAlerts,
                         onToggleVaultPrivateStorage = onToggleVaultPrivateStorage,
-                        onFetchGroupAvatars = onFetchGroupAvatars,
                         onExportFileToGallery = onExportFileToGallery
                     )
                 } else {
@@ -913,14 +908,6 @@ fun MediaVaultSheet(
                                     border = BorderStroke(1.dp, colors.accentGreen.copy(alpha = 0.55f))
                                 ) {
                                     Text("Shared (${sharedHashRows.size})", fontSize = WuppTextSize.Label)
-                                }
-                                OutlinedButton(
-                                    onClick = { showGroupPicker = true },
-                                    enabled = availableGroups.isNotEmpty(),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentGreen, disabledContentColor = colors.textSecondary),
-                                    border = BorderStroke(1.dp, colors.accentGreen.copy(alpha = 0.55f))
-                                ) {
-                                    Text("Fetch group members…", fontSize = WuppTextSize.Label)
                                 }
                                 OutlinedButton(
                                     onClick = { avatarPickerSearch = ""; avatarPickerMode = AvatarContactPickerMode.WATCH },
@@ -1339,13 +1326,6 @@ fun MediaVaultSheet(
     if (showSharedDialog) {
         SharedAvatarsDialog(rows = sharedHashRows, onDismiss = { showSharedDialog = false })
     }
-    if (showGroupPicker) {
-        GroupPickerDialog(
-            groups = availableGroups,
-            onPick = { g -> showGroupPicker = false; onFetchGroupAvatars(g) },
-            onDismiss = { showGroupPicker = false }
-        )
-    }
 }
 
 private data class AvatarContactSummary(
@@ -1366,7 +1346,6 @@ private fun AvatarIntelPanel(
     avatarMeta: Map<String, VaultAvatarEntity>,
     sharedHashRows: List<SharedAvatarHashRow>,
     availableContacts: List<Pair<String, String>>,
-    availableGroups: List<Pair<String, String>>,
     avatarWatchJids: Set<String>,
     avatarWatchAlerts: Boolean,
     avatarAutoFetchEnabled: Boolean,
@@ -1383,7 +1362,6 @@ private fun AvatarIntelPanel(
     onUpdateAvatarWatchJids: (Set<String>) -> Unit,
     onToggleAvatarWatchAlerts: (Boolean) -> Unit,
     onToggleVaultPrivateStorage: (Boolean) -> Unit,
-    onFetchGroupAvatars: (String) -> Unit,
     onExportFileToGallery: (File, String, String) -> Unit
 ) {
     val context = LocalContext.current
@@ -1393,7 +1371,6 @@ private fun AvatarIntelPanel(
     var tab by remember { mutableStateOf(0) }
     var search by remember { mutableStateOf("") }
     var showSettings by remember { mutableStateOf(false) }
-    var showGroupPicker by remember { mutableStateOf(false) }
     var detailJid by remember { mutableStateOf<String?>(null) }
     var exportBusy by remember { mutableStateOf(false) }
 
@@ -1541,17 +1518,6 @@ private fun AvatarIntelPanel(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                OutlinedButton(
-                    onClick = { showGroupPicker = true },
-                    enabled = availableGroups.isNotEmpty(),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = colors.accentGreen,
-                        disabledContentColor = colors.textSecondary
-                    ),
-                    border = BorderStroke(1.dp, colors.accentGreen.copy(alpha = 0.55f))
-                ) {
-                    Text("Fetch group members…", fontSize = WuppTextSize.Label)
-                }
             }
         } else if (tab == 1) {
             if (sharedHashRows.isEmpty()) {
@@ -1666,13 +1632,6 @@ private fun AvatarIntelPanel(
                 }
             },
             confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done", color = colors.accentGreen) } }
-        )
-    }
-    if (showGroupPicker) {
-        GroupPickerDialog(
-            groups = availableGroups,
-            onPick = { g -> showGroupPicker = false; onFetchGroupAvatars(g) },
-            onDismiss = { showGroupPicker = false }
         )
     }
     detailJid?.let { jid ->
@@ -1943,59 +1902,6 @@ private fun SharedAvatarsDialog(rows: List<SharedAvatarHashRow>, onDismiss: () -
                             Text("${r.jidCount} accounts · ${r.sha256.take(16)}", color = colors.accentGreen, fontSize = WuppTextSize.Label, fontWeight = FontWeight.SemiBold, fontFamily = mono)
                             r.jids.split(",").forEach { j ->
                                 Text(j.trim(), color = colors.textSecondary, fontSize = WuppTextSize.Caption, fontFamily = mono)
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close", color = colors.accentGreen) } }
-    )
-}
-
-@Composable
-private fun GroupPickerDialog(
-    groups: List<Pair<String, String>>,
-    onPick: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val colors = LocalWaColors.current
-    val mono = LocalWaMonoFamily.current
-    var query by remember { mutableStateOf("") }
-    val filtered = remember(groups, query) {
-        val q = query.trim().lowercase()
-        if (q.isBlank()) groups else groups.filter { (jid, name) ->
-            name.lowercase().contains(q) || jid.substringBefore("@").contains(q)
-        }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = colors.elevatedBar,
-        title = { Text("Fetch group members", color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = WuppTextSize.Title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "Fetches the profile picture of every member of the chosen group into the avatar vault.",
-                    color = colors.textSecondary,
-                    fontSize = WuppTextSize.Label
-                )
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null, tint = colors.textSecondary) },
-                    placeholder = { Text("Search groups") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                LazyColumn(modifier = Modifier.fillMaxWidth().height(260.dp)) {
-                    items(filtered, key = { it.first }) { (jid, name) ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { onPick(jid) }.padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(name, color = colors.textPrimary, fontSize = WuppTextSize.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(jid.substringBefore("@"), color = colors.textSecondary, fontSize = WuppTextSize.Label, fontFamily = mono)
                             }
                         }
                     }

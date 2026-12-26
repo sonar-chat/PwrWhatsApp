@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wa.beastclient.core.intel.AppExporter
 import com.wa.beastclient.core.intel.IntelApiServer
 import com.wa.beastclient.core.intel.TunnelManager
 import com.wa.beastclient.core.service.WaRealtimeService
@@ -67,6 +69,7 @@ import com.wa.beastclient.ui.theme.WuppTextSize
 import com.wa.beastclient.ui.theme.contrastingContentColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -109,7 +112,7 @@ fun IntelConsoleSheet(
     val mono = LocalWaMonoFamily.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val stealth by StealthMatrixManager.config.collectAsStateWithLifecycle()
-    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
+    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 2)) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -131,7 +134,7 @@ fun IntelConsoleSheet(
                     Icon(com.wa.beastclient.ui.icons.WuppGlyphs.Signal, null, tint = colors.accentGreen, modifier = Modifier.width(22.dp).height(22.dp))
                     Column {
                         Text("Intel console", color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = WuppTextSize.TitleLarge)
-                        Text("Lookup API · presence watch · avatars", color = colors.textSecondary, fontSize = WuppTextSize.Label)
+                        Text("Lookup API · presence watch · exports · avatars", color = colors.textSecondary, fontSize = WuppTextSize.Label)
                     }
                 }
                 IconButton(onClick = onDismiss) {
@@ -142,7 +145,7 @@ fun IntelConsoleSheet(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf(0 to "API server", 1 to "Presence watch").forEach { (idx, label) ->
+                listOf(0 to "API server", 1 to "Presence watch", 2 to "Export").forEach { (idx, label) ->
                     FilterChip(
                         selected = tab == idx,
                         onClick = { tab = idx },
@@ -161,8 +164,10 @@ fun IntelConsoleSheet(
             }
             if (tab == 0) {
                 ApiServerTab(context, stealth, mono)
-            } else {
+            } else if (tab == 1) {
                 PresenceTab(context, mono)
+            } else {
+                ExportTab(context)
             }
             Spacer(Modifier.height(20.dp))
         }
@@ -441,5 +446,127 @@ private fun PresenceTimelineInline(jid: String, context: Context, mono: FontFami
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ExportTab(context: Context) {
+    val colors = LocalWaColors.current
+    val mono = LocalWaMonoFamily.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("") }
+    var groups by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var showGroupList by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        groups = withContext(Dispatchers.IO) {
+            runCatching {
+                WaUiDatabase.getInstance(context).waDao().getAllChatsOnce()
+                    .filter { it.isGroup }
+                    .map { it.jid to it.name.ifBlank { it.jid.substringBefore("@") } }
+                    .sortedBy { it.second.lowercase() }
+            }.getOrDefault(emptyList())
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().height(420.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            "ZIPs are written to Android/media/com.wupp.app/vault/exports — visible in any file manager.",
+            color = colors.textSecondary,
+            fontSize = WuppTextSize.Label
+        )
+        Button(
+            onClick = {
+                if (busy) return@Button
+                busy = true
+                status = "Exporting everything…"
+                scope.launch {
+                    val r = withContext(Dispatchers.IO) { AppExporter.exportEverything(context) }
+                    status = if (r != null) "Saved ${r.file.name} (${r.file.length() / 1024} KB · ${r.files} files · ${r.members} members)" else "Export failed"
+                    busy = false
+                }
+            },
+            enabled = !busy,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.accentGreen,
+                contentColor = colors.accentGreen.contrastingContentColor(),
+                disabledContainerColor = colors.accentGreen.copy(alpha = 0.35f),
+                disabledContentColor = colors.textSecondary
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Export everything (ZIP)", fontSize = WuppTextSize.Label, fontWeight = FontWeight.SemiBold) }
+
+        Button(
+            onClick = {
+                if (busy) return@Button
+                busy = true
+                status = "Exporting all groups…"
+                scope.launch {
+                    val r = withContext(Dispatchers.IO) { AppExporter.exportGroups(context, null) }
+                    status = if (r != null) "Saved ${r.file.name} (${r.file.length() / 1024} KB · ${r.groups} groups · ${r.members} members · ${r.files} avatars)" else "Export failed"
+                    busy = false
+                }
+            },
+            enabled = !busy,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.accentGreen,
+                contentColor = colors.accentGreen.contrastingContentColor(),
+                disabledContainerColor = colors.accentGreen.copy(alpha = 0.35f),
+                disabledContentColor = colors.textSecondary
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Export all groups + members + avatars (ZIP)", fontSize = WuppTextSize.Label, fontWeight = FontWeight.SemiBold) }
+
+        OutlinedButton(
+            onClick = { showGroupList = true },
+            enabled = !busy && groups.isNotEmpty(),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentGreen, disabledContentColor = colors.textSecondary),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Export one group…", fontSize = WuppTextSize.Label) }
+
+        if (status.isNotBlank()) {
+            Text(status, color = colors.textPrimary, fontSize = WuppTextSize.Label, fontFamily = mono)
+        }
+        Text(
+            "Everything = groups + members + chats + contacts + messages (20k) + avatars + statuses + presence + lookup cache + vault media (calls, status, view-once, custom).",
+            color = colors.textSecondary,
+            fontSize = WuppTextSize.Caption
+        )
+    }
+
+    if (showGroupList) {
+        AlertDialog(
+            onDismissRequest = { showGroupList = false },
+            containerColor = colors.elevatedBar,
+            title = { Text("Pick a group to export", color = colors.textPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                LazyColumn(modifier = Modifier.fillMaxWidth().height(320.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(groups, key = { it.first }) { (jid, name) ->
+                        Text(
+                            name,
+                            color = colors.textPrimary,
+                            fontSize = WuppTextSize.Body,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                showGroupList = false
+                                if (!busy) {
+                                    busy = true
+                                    status = "Exporting group…"
+                                    scope.launch {
+                                        val r = withContext(Dispatchers.IO) { AppExporter.exportGroups(context, jid) }
+                                        status = if (r != null) "Saved ${r.file.name} (${r.file.length() / 1024} KB · ${r.members} members · ${r.files} avatars)" else "Export failed"
+                                        busy = false
+                                    }
+                                }
+                            }.padding(vertical = 6.dp)
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showGroupList = false }) { Text("Close", color = colors.accentGreen) } }
+        )
     }
 }

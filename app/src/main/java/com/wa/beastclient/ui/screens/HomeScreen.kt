@@ -2514,11 +2514,6 @@ fun HomeScreen(
             }
             byCanon.entries.map { it.key to it.value }.sortedBy { it.second.lowercase() }
         }
-        val vaultGroups = remember(allChats) {
-            allChats.filter { it.isGroup }
-                .map { it.jid to it.name.ifBlank { it.jid.substringBefore("@") } }
-                .sortedBy { it.second.lowercase() }
-        }
         MediaVaultSheet(
             startAtAvatars = openVaultAtAvatars,
             viewOnceMessages = voVault,
@@ -2549,15 +2544,11 @@ fun HomeScreen(
             avatarWatchJids = stealth.avatarVaultWatchJids,
             avatarWatchAlerts = stealth.avatarVaultWatchAlerts,
             vaultPrivateStorage = stealth.vaultPrivateStorage,
-            availableGroups = vaultGroups,
             onUpdateAvatarWatchJids = { StealthMatrixManager.setAvatarVaultWatchJids(it) },
             onToggleAvatarWatchAlerts = { StealthMatrixManager.setAvatarVaultWatchAlerts(it) },
             onToggleVaultPrivateStorage = { priv ->
                 StealthMatrixManager.setVaultPrivateStorage(priv)
                 EagerMediaVault.migrateVaultRootNow(context)
-            },
-            onFetchGroupAvatars = { g ->
-                com.wa.beastclient.core.service.WaRealtimeService.triggerGroupAvatarFetch(context, g)
             }
         )
     }
@@ -9412,6 +9403,13 @@ private fun ToolsVaultTab(
                             subtitle = if (stealth.intel.presenceWatchJids.isEmpty()) "Track online/offline timelines for numbers" else "${stealth.intel.presenceWatchJids.size} watched · online/offline timeline",
                             position = ExpressiveSegmentPosition.MIDDLE,
                             onClick = { intelConsoleTab = 1; showIntelConsole = true }
+                        )
+                        ExpressiveSegmentedActionRow(
+                            icon = WuppGlyphs.Bulb,
+                            title = "Export data",
+                            subtitle = "Groups + members + avatars + everything → ZIP",
+                            position = ExpressiveSegmentPosition.MIDDLE,
+                            onClick = { intelConsoleTab = 2; showIntelConsole = true }
                         )
                         ExpressiveSegmentedActionRow(
                             icon = WuppGlyphs.Vault,

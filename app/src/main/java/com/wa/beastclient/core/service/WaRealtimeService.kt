@@ -2603,10 +2603,36 @@ class WaRealtimeService : Service() {
                     )
                 }
 
+                // Group participants: numbers that never got a DM chat/contact row.
+                val groupMembers = runCatching { dao.getAllGroupMembersOnce() }.getOrDefault(emptyList())
+                for (member in groupMembers) {
+                    val jid = resolveCanon(member.displayJid())
+                    if (!isAvatarVaultTargetEligible(jid, cfg.avatarVaultSelectedOnly, selectedSet, excludedSet)) {
+                        continue
+                    }
+                    val contact = contactsByJid[jid]
+                    val chat = chatsByJid[jid]
+                    val displayName = com.wa.beastclient.domain.contacts.ParticipantDisplayResolver.resolveDisplayName(
+                        jid = jid,
+                        explicitName = chat?.name?.ifBlank { pushnameCache[jid].orEmpty() } ?: pushnameCache[jid].orEmpty(),
+                        chatsByJid = chatsByJid,
+                        contactsByJid = contactsByJid,
+                        lidToPn = persistedLidToPn
+                    )
+                    orderedTargets.putIfAbsent(
+                        jid,
+                        AvatarTarget(
+                            jid = jid,
+                            displayName = displayName,
+                            localAvatarPath = chat?.avatarPath ?: contact?.avatarPath
+                        )
+                    )
+                }
+
                 val targets = if (cfg.avatarVaultSelectedOnly) {
                     orderedTargets.values.toList()
                 } else {
-                    orderedTargets.values.take(120)
+                    orderedTargets.values.take(2000)
                 }
                 if (targets.isEmpty()) return@launch
 

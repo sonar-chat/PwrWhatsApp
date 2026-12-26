@@ -2054,6 +2054,18 @@ interface WaDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertLookupCache(row: LookupCacheEntity)
 
+    @Query("SELECT * FROM lookup_cache ORDER BY updated_at DESC")
+    suspend fun getAllLookupCacheOnce(): List<LookupCacheEntity>
+
+    @Query("SELECT * FROM profile_history ORDER BY captured_at ASC")
+    suspend fun getAllProfileHistoryOnce(): List<ProfileHistoryEntity>
+
+    @Query("SELECT * FROM messages ORDER BY timestamp ASC LIMIT :limit")
+    suspend fun getAllMessagesOnce(limit: Int): List<MessageEntity>
+
+    @Query("SELECT * FROM presence_logs ORDER BY timestamp ASC LIMIT 10000")
+    suspend fun getAllPresenceLogsOnce(): List<PresenceLogEntity>
+
     @Query("SELECT * FROM lookup_cache WHERE phone = :phone LIMIT 1")
     suspend fun getLookupCache(phone: String): LookupCacheEntity?
 
@@ -2111,6 +2123,9 @@ interface WaDao {
 
     @Insert
     suspend fun insertPresenceWatchLog(row: PresenceWatchLogEntity)
+
+    @Query("SELECT * FROM group_members LIMIT 5000")
+    suspend fun getAllGroupMembersOnce(): List<GroupMemberEntity>
 
     @Query("SELECT * FROM presence_watch_log WHERE jid = :jid ORDER BY event_at DESC LIMIT 1")
     suspend fun getLastPresenceWatchLog(jid: String): PresenceWatchLogEntity?
