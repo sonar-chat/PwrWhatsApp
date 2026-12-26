@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -881,6 +882,8 @@ fun MediaVaultSheet(
                                     Text(if (avatarSortByName) "Sort: Name" else "Sort: Newest", fontSize = WuppTextSize.Label)
                                 }
                                 OutlinedButton(
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentGreen),
+                                    border = BorderStroke(1.dp, colors.accentGreen.copy(alpha = 0.55f)),
                                     onClick = {
                                         if (!avatarExportBusy) {
                                             avatarExportBusy = true
@@ -904,13 +907,26 @@ fun MediaVaultSheet(
                                 ) {
                                     Text(if (avatarExportBusy) "Exporting…" else "Export ZIP+CSV", fontSize = WuppTextSize.Label)
                                 }
-                                OutlinedButton(onClick = { showSharedDialog = true }) {
+                                OutlinedButton(
+                                    onClick = { showSharedDialog = true },
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentGreen),
+                                    border = BorderStroke(1.dp, colors.accentGreen.copy(alpha = 0.55f))
+                                ) {
                                     Text("Shared (${sharedHashRows.size})", fontSize = WuppTextSize.Label)
                                 }
-                                OutlinedButton(onClick = { showGroupPicker = true }, enabled = availableGroups.isNotEmpty()) {
-                                    Text("Fetch group…", fontSize = WuppTextSize.Label)
+                                OutlinedButton(
+                                    onClick = { showGroupPicker = true },
+                                    enabled = availableGroups.isNotEmpty(),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentGreen, disabledContentColor = colors.textSecondary),
+                                    border = BorderStroke(1.dp, colors.accentGreen.copy(alpha = 0.55f))
+                                ) {
+                                    Text("Fetch group members…", fontSize = WuppTextSize.Label)
                                 }
-                                OutlinedButton(onClick = { avatarPickerSearch = ""; avatarPickerMode = AvatarContactPickerMode.WATCH }) {
+                                OutlinedButton(
+                                    onClick = { avatarPickerSearch = ""; avatarPickerMode = AvatarContactPickerMode.WATCH },
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentGreen),
+                                    border = BorderStroke(1.dp, colors.accentGreen.copy(alpha = 0.55f))
+                                ) {
                                     Text("Watchlist (${avatarWatchJids.size})", fontSize = WuppTextSize.Label)
                                 }
                             }
@@ -1417,9 +1433,16 @@ private fun AvatarIntelPanel(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("${contacts.size} contacts · ${avatarFiles.size} photos", color = colors.textSecondary, fontSize = WuppTextSize.Label)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = { showSettings = true }) { Text("Settings", fontSize = WuppTextSize.Label) }
+                TextButton(
+                    onClick = { showSettings = true },
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.accentGreen)
+                ) { Text("Settings", fontSize = WuppTextSize.Label) }
                 TextButton(
                     enabled = !exportBusy,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = colors.accentGreen,
+                        disabledContentColor = colors.textSecondary
+                    ),
                     onClick = {
                         if (!exportBusy) {
                             exportBusy = true
@@ -1464,6 +1487,8 @@ private fun AvatarIntelPanel(
                     onClick = { tab = idx },
                     label = { Text(label, fontSize = WuppTextSize.Label) },
                     colors = FilterChipDefaults.filterChipColors(
+                        containerColor = colors.appSurface,
+                        labelColor = colors.textPrimary,
                         selectedContainerColor = colors.pillActiveBg,
                         selectedLabelColor = colors.accentGreen
                     )
@@ -1502,18 +1527,30 @@ private fun AvatarIntelPanel(
                 Button(
                     onClick = onFetchAvatarsNow,
                     enabled = avatarFetchProgress == null,
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentGreen)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.accentGreen,
+                        contentColor = colors.accentGreen.contrastingContentColor(),
+                        disabledContainerColor = colors.accentGreen.copy(alpha = 0.35f),
+                        disabledContentColor = colors.textSecondary
+                    )
                 ) {
                     Text(
                         avatarFetchProgress ?: "Fetch all",
-                        color = colors.accentGreen.contrastingContentColor(),
                         fontSize = WuppTextSize.Label,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                OutlinedButton(onClick = { showGroupPicker = true }, enabled = availableGroups.isNotEmpty()) {
-                    Text("Fetch group…", fontSize = WuppTextSize.Label)
+                OutlinedButton(
+                    onClick = { showGroupPicker = true },
+                    enabled = availableGroups.isNotEmpty(),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = colors.accentGreen,
+                        disabledContentColor = colors.textSecondary
+                    ),
+                    border = BorderStroke(1.dp, colors.accentGreen.copy(alpha = 0.55f))
+                ) {
+                    Text("Fetch group members…", fontSize = WuppTextSize.Label)
                 }
             }
         } else if (tab == 1) {
@@ -1934,9 +1971,14 @@ private fun GroupPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = colors.elevatedBar,
-        title = { Text("Fetch group members' pictures", color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = WuppTextSize.Title) },
+        title = { Text("Fetch group members", color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = WuppTextSize.Title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Fetches the profile picture of every member of the chosen group into the avatar vault.",
+                    color = colors.textSecondary,
+                    fontSize = WuppTextSize.Label
+                )
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
